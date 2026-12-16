@@ -27,7 +27,8 @@ one problem, **so that** I can see what each one knows and why the trained one w
 - [x] [example 24](../../examples/24_balance_three_ways.py): keys 1, 2, 3 pick who plays; a for the training's lines
 - [x] the controller is `control.PID` (FP-88) on the lean, reset each episode; the trained policy is
   `cross_entropy` (example 15) on the same `Balance` environment
-- [x] the verdict compares means over the same starts only, and says how many
+- [x] the verdict compares means over the same starts only, and says how many; a tie at the limit is called that
+- [x] a kick test tells apart players who both reach the limit (coordination's review)
 - [x] the trained policy is tested on starts it never trained on (1, 2, 3, ... against 1000 to 1078)
 - [x] [the 3-hour page](../learn/ladder/3_hours_balance.md): predict, play, explain; every number on it is tested
 
@@ -37,6 +38,9 @@ one problem, **so that** I can see what each one knows and why the trained one w
 - Measured on starts 1 to 10: the PID with D lasts 16.7 s (500 steps) on all ten, never leaning further than its
   start; P alone lasts 3.9 s on average (2.3 to 5.2 s), swinging wider each time; the trained policy, 12
   generations, lasts 16.7 s on all ten. Its training: 720 episodes, 630 failed.
-- Tests: `tests/test_balance_three_ways.py`, 5.
+- Coordination's review: 16.7 s for both is the episode's limit, not a tie. Now said on the page, in the verdict
+  ("time cannot tell you apart") and on the scoreboard ("the limit"); and a kick test separates them: on the same
+  ten starts, the controller survives a kick of 72 °/s on average, the trained policy 55 °/s.
+- Tests: `tests/test_balance_three_ways.py`, 7.
 - "In Play" is not here: Play does not exist yet. The sketch is the desktop version; the page says so.
 - The hand cannot be tested; the verdict's logic is, with made-up hand results.
