@@ -26,7 +26,7 @@ The draft's physics column says `ideal` is "a rigid body with exact contact". Ne
 | Engine | Contact as solved | What a learner can see |
 |---|---|---|
 | MuJoCo (3D) | soft: bodies sink into each other by a small, solver-set amount, and friction is a cone made of a few planes | a 20 cm box resting on the ground sits 0.1 mm into it (measured for this review); a heavy stack settles slowly |
-| Box2D (2D) | rigid, but with a thin skin (Box2D's linear slop, 5 mm at the engine's scale) and sub-steps | shapes rest a hair apart; very fast bodies can pass through thin ones |
+| Box2D v3 (2D) | soft too: contacts are stiff springs (30 Hz, Box2D's `contactHertz`), solved in sub-steps | shapes settle into each other slightly; very fast bodies can pass through thin ones |
 
 So suggest:
 
