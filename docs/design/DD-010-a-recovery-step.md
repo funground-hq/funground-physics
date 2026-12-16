@@ -165,6 +165,9 @@ That points at path step 4, the body, before path steps 2 and 3. The figure woul
 
 A learned step (path step 3) would meet the same three limits on this body.
 
+Path step 4 was then measured: [DD-011](DD-011-what-if-bodies-for-a-step.md). No body change tried gets the step
+to half.
+
 ## A proposed done line for SIM-30
 
 > One scripted step catches a push that standing still and every ankle-and-hip response do not survive, on at least
