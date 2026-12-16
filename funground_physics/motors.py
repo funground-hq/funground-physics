@@ -27,7 +27,8 @@ turns there. Give it a load heavier than its stall torque and it stops short, or
     servo.target = 45                                # degrees, clockwise; kept inside the servo's travel
     servo.stalled                                    # True while it is stuck at its full torque
 
-The numbers come from a datasheet, and `world.assumptions()` says which. Sheets for the same part differ from seller
+Each number says where it comes from, in `world.assumptions()`: a part you have checked against its sheet is labelled
+"datasheet"; SG90 and MG996R here are "typical" until someone does. Sheets for the same part differ from seller
 to seller (an SG90's stall torque is given as 1.2 to 1.8 kgf·cm): for your own part, use its own sheet, or measure.
 Plain Python: the 2D world (Box2D) and the 3D world (MuJoCo) each give it a hinge to drive.
 """
@@ -66,11 +67,16 @@ class MotorSpec:
         return self.stall_torque * min(1.0, max(0.0, 1.0 - speed / self.top_speed))
 
 
-# Two common hobby servos, from TowerPro's sheets as copies of them give them (16 Dec 2026). Sellers' sheets differ.
+# Two common hobby servos. Their numbers are TowerPro's figures as commonly published, found by a web search on
+# 16 Dec 2026 that quoted copies of the sheets; no datasheet file was read, so they are labelled "typical", not
+# "datasheet", until someone checks them against one. Sellers' sheets differ.
+UNCHECKED = "not yet checked against a datasheet file"
 SG90 = MotorSpec.from_datasheet("SG90 micro servo", 1.8, 0.10, travel=(-90.0, 90.0), volts=4.8,
-                                source="TowerPro SG90 datasheet, at 4.8 V")
+                                source=f"TowerPro's SG90 figure as commonly published, at 4.8 V; {UNCHECKED}",
+                                label="typical")
 MG996R = MotorSpec.from_datasheet("MG996R servo", 9.4, 0.17, travel=(-60.0, 60.0), volts=4.8,
-                                  source="TowerPro MG996R datasheet, at 4.8 V")
+                                  source=f"TowerPro's MG996R figure as commonly published, at 4.8 V; {UNCHECKED}",
+                                  label="typical")
 
 
 class _Drive:

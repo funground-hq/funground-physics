@@ -27,7 +27,8 @@ one problem, **so that** I can see what each one knows and why the trained one w
 - [x] [example 24](../../examples/24_balance_three_ways.py): keys 1, 2, 3 pick who plays; a for the training's lines
 - [x] the controller is `control.PID` (FP-88) on the lean, reset each episode; the trained policy is
   `cross_entropy` (example 15) on the same `Balance` environment
-- [x] the verdict compares means over the same starts only, and says how many
+- [x] the verdict compares means over the same starts only, and says how many; a tie at the limit is called that
+- [x] a kick test tells apart players who both reach the limit (coordination's review)
 - [x] the trained policy is tested on starts it never trained on (1, 2, 3, ... against 1000 to 1078)
 - [x] [the 3-hour page](../learn/ladder/3_hours_balance.md): predict, play, explain; every number on it is tested
 
@@ -37,7 +38,10 @@ one problem, **so that** I can see what each one knows and why the trained one w
 - Measured on starts 1 to 10: the PID with D lasts 16.7 s (500 steps) on all ten, never leaning further than its
   start; P alone lasts 3.9 s on average (2.3 to 5.2 s), swinging wider each time; the trained policy, 12
   generations, lasts 16.7 s on all ten. Its training: 720 episodes, 630 failed.
-- Tests: `tests/test_balance_three_ways.py`, 5.
+- Coordination's review: 16.7 s for both is the episode's limit, not a tie. Now said on the page, in the verdict
+  ("time cannot tell you apart") and on the scoreboard ("the limit"); and a kick test separates them: on the same
+  ten starts, the controller survives a kick of 72 °/s on average, the trained policy 55 °/s.
+- Tests: `tests/test_balance_three_ways.py`, 7.
 - "In Play" is not here: Play does not exist yet. The sketch is the desktop version; the page says so.
 - The hand cannot be tested; the verdict's logic is, with made-up hand results.
 
@@ -47,7 +51,7 @@ Scope, from the queue row ("A top speed and torque from a datasheet, labelled as
 overload"):
 1. A motor or servo has a stall torque, a top speed and (a servo) a travel, from a named datasheet.
 2. Its torque falls with its speed; a servo turns to a target within its travel; overloaded, it stalls and says so.
-3. Every number is an ADR-P3 line labelled `datasheet` or `simplified`, in 2D and 3D.
+3. Every number is an ADR-P3 line saying its source, labelled `datasheet`, `typical` or `simplified`, in 2D and 3D.
 
 **As** a learner building an arm, **I want** the servo I can buy, with its limits, **so that** what works on screen
 works on my desk, and I can predict when it will not.
@@ -72,8 +76,13 @@ works on my desk, and I can predict when it will not.
 - Sheets differ: copies of TowerPro's own sheets give the SG90 1.8 kgf·cm and 0.1 s/60°, and the MG996R 9.4 kgf·cm,
   0.17 s/60° and ±60° of travel, at 4.8 V; sellers' sheets give other numbers (an SG90 at 1.2 kgf·cm, an MG996R
   at 0.19 s/60° and 180°). The module and the learn chapter say so.
+- Coordination's review asked whether the figures were read from a datasheet file. They were not: a web search
+  quoted copies of TowerPro's sheets, and fetching the PDFs failed (their hosts are outside this session's
+  network). So SG90 and MG996R are labelled `typical`, "as commonly published; not yet checked against a datasheet
+  file". A part a learner checks against its own sheet is labelled `datasheet` (tested). Coordination has put
+  "check the servo figures" on Samir's list.
 - Found: a 300 g weight welded to a 15 g arm rings by ±2° in Box2D (the weld goes soft); a 60 g arm does not.
-- Tests: `tests/test_motors.py`, 10. The whole suite: 317 passed, 20 skipped without core; 335 passed, 2 skipped with
+- Tests: `tests/test_motors.py`, 11. The whole suite: 320 passed, 20 skipped without core (after merging FP-89's fix); 335 passed, 2 skipped with
   PR #40's clock.
 
 ### FP-91 (SIM-4): A solid becomes something to collide with (points: 2)

@@ -7,7 +7,9 @@
 #   3  trained     a policy the computer learned by trying (example 15), before the window opened
 # Every player starts its episodes from the same seeds (1, 2, 3, ...), so episode 3 is the same start for all
 # three. The scoreboard compares them only on the episodes both have played: a fair race, not a lucky one.
-# A perfect episode lasts 500 steps, 16.7 s. Press a for what the trained policy's score rests on.
+# An episode stops after 500 steps, 16.7 s: two players who both reach it are not told apart by time. So before
+# the window opens, the controller and the trained policy also take a kick test: on the same ten starts, the pole
+# is kicked 2 s in, harder and harder, until it falls. Press k to kick the pole yourself, a for the training's lines.
 
 import textwrap
 
@@ -21,24 +23,55 @@ GENERATIONS = 12             # how long the computer trains: more is slower, and
 SEED = 1                     # the first episode's seed, for every player
 STEPS_A_SECOND = 30          # the agent decides 30 times a second
 
-lean = PID(target=0.0, kp=KP, kd=KD)            # brings the lean (degrees) back to 0: upright
+KICK = 60                    # degrees a second: how hard k kicks the pole
+
+
+def pid_rule(env):
+    """A PID controller for env's pole. Its output brings the lean back to 0. A pole leaning right comes back when
+    its foot moves right, under it: so the cart is pushed the opposite way to the output. Only three pushes exist:
+    left, none, right."""
+    lean = PID(target=0.0, kp=KP, kd=KD)        # brings the lean (degrees) back to 0: upright
+
+    def rule(observation):
+        position, speed, angle, spin = observation
+        if env.steps == 0:
+            lean.reset()                         # a new episode: forget the last one's falling speed
+        push = -lean(angle * 30, 1 / STEPS_A_SECOND)   # the angle comes in thirtieths of 30°: × 30 makes degrees
+        return 2 if push > 0 else 0 if push < 0 else 1
+    return rule
+
+
 balance = Balance()                              # the controller's own cart and pole
+controller = pid_rule(balance)
 
 
-def controller(observation):
-    """The PID's output brings the lean back to 0. A pole leaning right comes back when its foot moves right,
-    under it: so the cart is pushed the opposite way to the output. Only three pushes exist: left, none, right."""
-    position, speed, angle, spin = observation
-    if balance.steps == 0:
-        lean.reset()                             # a new episode: forget the last one's falling speed
-    push = -lean(angle * 30, 1 / STEPS_A_SECOND)  # the angle comes in thirtieths of 30°: × 30 makes degrees
-    return 2 if push > 0 else 0 if push < 0 else 1
+def hardest_kick(make_rule, seed: int) -> int:
+    """The hardest kick (°/s, in tens) the pole survives on this start: kicked 2 s in, then 8 s to recover."""
+    survived = 0
+    for kick in range(10, 310, 10):
+        env = Balance()
+        rule = make_rule(env)
+        observation, _ = env.reset(seed=seed)
+        for step in range(10 * STEPS_A_SECOND):
+            if step == 2 * STEPS_A_SECOND:
+                env.pole.spin = env.pole.spin + kick
+            observation, _, fell, _, _ = env.step(rule(observation))
+            if fell:
+                return survived
+        survived = kick
+    return survived
 
 
 print("training: the computer plays", GENERATIONS, "generations of 30 policies ...")
 trained = cross_entropy(Balance(), generations=GENERATIONS, population=30, elite=6)
 lines = [str(line) for line in trained.training.lines()]
 print(*lines, sep="\n")
+kicks = {"controller": [hardest_kick(pid_rule, SEED + i) for i in range(10)],
+         "trained": [hardest_kick(lambda env: trained, SEED + i) for i in range(10)]}
+kick_line = ("kick test, the same 10 starts: the hardest kick it survives, on average: "
+             f"controller {sum(kicks['controller']) / 10:.0f} °/s, trained {sum(kicks['trained']) / 10:.0f} °/s")
+print(kick_line)
+lines.append(kick_line)
 
 players = {
     "you": Player(Balance(), None, seed=SEED, show_numbers=True),
@@ -67,13 +100,16 @@ def verdict() -> str:
     both, you, them = fair("you", "trained")
     if both == 0:
         return "play an episode yourself (1), and watch one trained (3): then they can be compared"
+    if you == them == seconds(500):
+        return (f"on the same {both} start{'s' if both > 1 else ''}, you and the trained policy both held the pole "
+                "for the whole 16.7 s episode: time cannot tell you apart. Press k to kick it")
     word = "longer than" if them > you else "as long as" if them == you else "less long than"
     return (f"on the same {both} start{'s' if both > 1 else ''}, the trained policy balances {word} you: "
             f"{them:.1f} s against {you:.1f} s")
 
 
 def setup():
-    f.size(600, 560)
+    f.size(600, 610)
 
 
 def draw():
@@ -81,7 +117,7 @@ def draw():
     f.no_stroke()
     f.fill(0, 0, 0, 170)
     f.text_size(13)
-    f.text(f"now playing: {playing}     keys: 1 you · 2 controller · 3 trained · a: the training's lines",
+    f.text(f"now playing: {playing}     keys: 1 you · 2 controller · 3 trained · k kick · a lines",
            12, 385)
     draw_scores(400)
     if show_lines:
@@ -100,15 +136,18 @@ def draw_scores(top: float) -> None:
         times = [seconds(r) for r in player.results]
         summary = (f"{len(times)} episodes · best {max(times):.1f} s · mean {sum(times) / len(times):.1f} s"
                    if times else "no episodes yet")
+        if times and max(times) == seconds(500):
+            summary = summary.replace(f"best {seconds(500):.1f} s", "best 16.7 s (the limit)")
         f.fill(0)
         f.text(who, 12, y)
         f.text(summary, 90, y)
         f.fill(COLOURS[who])
-        for i, t in enumerate(times[-40:]):
+        for i, t in enumerate(times[-26:]):
             h = 22 * t / seconds(500)
-            f.rect(350 + i * 6, y + 4 - h, 4, h)
+            f.rect(440 + i * 6, y + 4 - h, 4, h)
     f.fill(0)
-    f.text(verdict(), 12, top + 148)
+    for i, row in enumerate(textwrap.wrap(kick_line, 92) + textwrap.wrap(verdict(), 92)):
+        f.text(row, 12, top + 146 + 16 * i)
 
 
 def draw_lines() -> None:
@@ -127,6 +166,9 @@ def key_pressed():
         playing = ("you", "controller", "trained")[int(f.key) - 1]
     elif f.key == "a":
         show_lines = not show_lines
+    elif f.key == "k":
+        pole = players[playing].env.pole
+        pole.spin = pole.spin + KICK
 
 
 f.run()
