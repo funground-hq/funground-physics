@@ -91,3 +91,47 @@ In order of cost, each to be measured before the next:
 - The servos are FP-90's MG996R figures, labelled typical: not yet checked against a datasheet file.
 - The figure is the stand-in (0.97 kg, masses given in code), not a measured robot.
 - 10 test seeds is small: 7 of 10 could be 5 or 9 on another ten.
+
+## FP-95, step 1: score on more episodes (measured 16 Dec 2026)
+
+DD-009's cheapest step: score every set of weights on 10 episodes, not 3, so a lucky 3 cannot win.
+
+| Upright at push 4, seeds 1 to 10 | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| CEM, 3 episodes (above) | 7 | 7 | 4 |
+| CEM, 10 episodes (140 to 156 s to train) | 7 | 7 | 4 |
+| CEM, 10 episodes: the final average, not the best set | 3 | 4 | 4 |
+| CEM, 3 episodes: the best of 7 candidates, chosen on 20 other seeds (500 to 519) | 7 | 7 | 5 |
+
+**No gain.** Looking inside the runs shows why: the sets of weights that test best were found in the **first
+generation**, close to "stand still"; the later generations, the ones CEM learned its way to, stand no better and
+often worse. On seeds 500 to 519, the average of the last generation stands 0 to 8 of 20, where standing still
+stands 6 and the hand rule 9. The search is not climbing: more careful scoring cannot fix that.
+
+### Why it falls: one shape of fall
+
+Standing still on seeds 1 to 20, every fall is the same: **backwards**, 45° to 53°, never sideways, whatever the
+push's direction. One run step by step (seed 2, pushed forward at 2 s):
+
+```
+  t (s)   2.0   2.2   2.27   2.4   2.47   2.6   2.8   3.0    3.2
+  lean    0°    +8°   +9°    +4°   −2°    −9°   −15°  −21°   −41°  → down
+          pushed onto its toes ─┘   falls back ─┘  past its heel, and over
+  every joint angle: 0.0° all the way: the servos hold; the figure rocks as one stiff block
+```
+
+- The two feet side by side make it **wide sideways**, so it never falls that way.
+- Front to back, the balance point is **6 cm behind the toe but only 4 cm in front of the heel**: tipping over the
+  heel takes 13° of lean, over the toe 19°. A push forward rocks it onto its toes, and the swing back carries it over
+  the heel.
+- So the job is not to resist the push, it is to **stop the swing back**: a move that needs the right timing, which
+  a linear policy finding its way through mostly-falling episodes does not find.
+
+A fixed crouch (hips and ankles bent d°, knees 2d°) helps a little, seeds 500 to 519, push 4:
+
+| crouch | 0° | 10° | 20° | 30° |
+|---|---|---|---|---|
+| standing still | 6 | 6 | 10 | 10 |
+| hand rule | 9 | 9 | 10 | 0 |
+
+That is step 2's question: with the knees as a fifth action, does training find more?
