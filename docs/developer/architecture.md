@@ -151,7 +151,8 @@ In 3D one more thing happens per step: `mj_forward` recomputes derived positions
 
 | Module | Responsibility | Imports |
 |---|---|---|
-| `_clock.py` | `FixedClock`, mixed into both worlds: `time`, `steps`, `step_size`, the accumulator, `dropped_seconds`; `join(clock)`, `advance_to`, `publish` for core's clock (FP-ADR-0035) | nothing (core's clock is duck-typed) |
+| `_clock.py` | `FixedClock`, mixed into both worlds: `time`, `steps`, `step_size`, the accumulator, `dropped_seconds`; `join(clock)`, `advance_to`, `publish` for core's clock (FP-ADR-0035); `on_step`, called before each fixed step | nothing (core's clock is duck-typed) |
+| `control.py` | `OnOff`, `Proportional`, `PID`: one call per step, each kept as a `Reading`; `summary()` | pure Python |
 | `_world2d.py` | `World`: units, body/joint makers, layers, events, queries, snapshot/reset, drag | `_box2d`, `_body2d`, `_joints2d`, `_draw2d` |
 | `_body2d.py` | `Body`: shapes, pose/velocity in pixels, push/thrust/twist, material, layers | `_box2d` |
 | `_joints2d.py` | joint wrappers; degrees clockwise, sign flips | `_box2d` |

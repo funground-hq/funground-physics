@@ -34,6 +34,7 @@ class FixedClock:
         self.dropped_seconds = 0.0      # simulated seconds the catch-up cap cut, since the last reset
         self._own_alpha = 1.0
         self._scene_clock = None        # core's Clock, once joined (FP-85)
+        self.on_step = None             # called before every fixed step: a controller's place (FP-88)
 
     @property
     def _alpha(self) -> float:
@@ -91,11 +92,21 @@ class FixedClock:
         self._waiting = min(wanted, cap)
         steps = 0
         while self._waiting >= h - TOLERANCE:
-            self._step(remember=self._waiting < 2 * h - TOLERANCE)
+            self._hooked_step(remember=self._waiting < 2 * h - TOLERANCE)
             self._waiting -= h
             steps += 1
         self._alpha = min(1.0, max(0.0, self._waiting / h))
         return steps
+
+    def _hooked_step(self, remember: bool = False) -> None:
+        """One fixed step, with `on_step` first (FP-88): thrust and twist given in on_step act for this step only."""
+        if self.on_step is None:
+            self._step(remember=remember)
+            return
+        self.on_step()
+        self._step(remember=remember)
+        for body in self._bodies:
+            body._clear_pending()
 
     # ---- a domain of core's simulation clock (FP-85; core's ADR-P2)
     @property
@@ -125,7 +136,7 @@ class FixedClock:
     def advance_to(self, t: float) -> None:
         """The scene's clock's call: take the steps that bring this world's time to t (one, on the clock's lattice)."""
         while self.time < t - TOLERANCE:
-            self._step(remember=True)
+            self._hooked_step(remember=True)
             self._after_steps(1)
         self._own_alpha = 1.0
 
