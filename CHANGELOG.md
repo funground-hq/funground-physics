@@ -23,6 +23,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- A learning environment can run on core's simulation clock: `env.join(clock, policy, seed)`; it publishes each
+  agent step's observation, never blended (FP-87).
 - Every training run says its reward, its tries, its seed, the seeds its episodes used, and how episodes failed:
   `policy.training.lines()` (FP-86). The player shows the episode's seed.
 - A 2D or 3D world can join core's simulation clock as a domain: `world.join(clock)` (FP-85).

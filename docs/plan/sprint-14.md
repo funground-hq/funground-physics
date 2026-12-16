@@ -42,7 +42,32 @@ its seed and when it failed, **so that** I know what the trained agent rests on,
 
 ### FP-87 (SIM-1): One environment contract on the core clock (points: 2)
 
-**Status:** planned, stacked on FP-86 and FP-85.
+There is no card for SIM-1 in funground-product's `roadmap/backlog/cards`. Scope, from its line in `queue.md`
+and coordination's message:
+1. An `Environment` runs on core's `Clock` as a domain: reset, step, observe, act, reward, in one contract.
+2. Physics' environment tests pass on it.
+3. Observations never blend (ADR-P2).
+
+**As** Play running a learning scene, **I want** an environment to step with the scene's one clock, **so that**
+training and watching use the same steps, at any frame rate.
+
+**Acceptance criteria**
+- [x] `env.join(clock, policy, seed)`: one physics step per clock step; an agent step every `frame_skip`; episodes
+  follow one another with seed + 1
+- [x] `step(action)` and the clock run one path: every built-in environment gives the same episodes either way
+- [x] `publish()` gives the agent step's observation: never a drawing blend, never mid agent step
+- [x] while joined, `step()` refuses and `reset()` follows the clock; a step size that differs is refused
+- [x] tested against core's own `Clock` (PR #40) and a stand-in
+
+**Design:** [FP-ADR-0036](../adr/0036-an-environment-on-cores-clock.md) · **Status:** done, waits for funground
+PR #40
+
+**Done notes:**
+- With PR #40's code at f90a9cb on the path: `tests/test_env_on_clock.py` 21 of 21, and the whole suite 305
+  passed, 2 skipped. Without it (CI today): 287 passed, 20 skipped.
+- The environment is the domain, not its world: a fresh world each episode is what makes a seed repeatable, and
+  core's clock cannot remove a domain.
+- Not here: the player still keeps its own accumulator; it moves with Play's scene runner.
 
 ### FP-88 (PHY-14, desktop first): A controller toolkit (points: 2)
 
