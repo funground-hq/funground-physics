@@ -107,7 +107,9 @@ cup = solid.revolve([(0, 0), (30, 0), (32, 60), (28, 60), (26, 4), (0, 4)], side
 body = world.mesh((0, 0, 0.005), solid.mesh_resource(cup), collide="pieces",
                   density=1.24, volume=cup.volume / 1e9)          # PLA plastic; mm³ → m³
 print(body.mass)               # 0.0654 kg: what the printed cup will weigh
-print(body.approximations)     # how it collides, and how its faces approximate the round cup
+print(body.label)              # "simplified": it collides as boxes, not as the round cup you see
+for line in world.assumptions():
+    print(line.label, "·", line)
 ```
 
 - **`volume=`**: without it, a body weighs what its collision shape holds (the hull, or the boxes). With
@@ -115,9 +117,52 @@ print(body.approximations)     # how it collides, and how its faces approximate 
 - **`body.approximations`**: one sentence for each way the body differs from what it looks like. Here: "collides
   as 47 boxes…", and from the solid, "a revolved shape of radius 32 mm turns in 48 steps: at most 0.0685 mm
   inside the true curve". Nothing is hidden; the picture, the physics and the printer each see a slightly
-  different cup, and you are told how.
+  different cup, and you are told how. The next section says how to read all of these.
 
 Example 20 drops a steel ball into a printed cup, and saves it for a slicer.
+
+## How far to trust it
+
+A simulation always leaves something out. FunGround tells you what, with numbers, so you can judge a result for
+yourself. Three things to ask a world:
+
+```python
+print(body.label)                  # how far to trust this body: "ideal" or "simplified"
+for line in world.assumptions():   # what the whole world leaves out, a line each
+    print(line.label, line.about, "·", line)
+for problem in world.problems():   # what went wrong, or is not known
+    print(problem.kind, "·", problem)
+```
+
+**Labels.** Every body has one of four:
+
+| Label | Means | For example |
+|---|---|---|
+| `ideal` | it collides as exactly what you see | a ball, a box, a capsule; a mesh with no dents |
+| `simplified` | something is left out on purpose, and a line says what and by how much | a cup that collides as its hull: "collides as its convex hull, 800 cm³ … the solid itself is 352 cm³" |
+| `typical` | a number nobody gave, from a common material or funground's default | "2 bodies have funground's default friction, 0.8" |
+| `datasheet` | a number from one named part's datasheet | (none yet) |
+
+**The world's own lines come first**, because they apply to every body:
+
+- "contact is soft: resting bodies sink about 0.1 mm into each other". No real engine has perfectly hard contact.
+- "time moves in 60 steps a second; anything quicker than a step is not seen".
+- "bodies are drawn between the last two steps…". The picture is smoothed; the numbers are not.
+- the defaults in use: friction, density, bounce, motor strength. Give your own to make them yours.
+
+Each line has `about`: `model` (what is solved), `collision` (the shape contacts are found with), `view` (only the
+picture). Every number in a line is in `line.values`, with its unit.
+
+**Problems** are sentences of three kinds:
+
+| Kind | Means | For example |
+|---|---|---|
+| diagnostic | physics checked a rule and it broke | "ball #3 moves 33.3 cm in one step, more than its own size, 2 cm: it may pass through thin things" |
+| engine failure | the engine could not go on; its own words, no guessed cause | "MuJoCo could not continue at step 812: its speeds were not numbers (mjWARN_BADQVEL)…" |
+| unknown | something physics cannot check | "physics cannot check that the 6 pieces given cover the solid" |
+
+`world.on_problem = print` prints each one as it is found. A 2D world has the same `assumptions()` and
+`problems()`; its bodies are all `ideal`, because Box2D's shapes are exactly what is drawn.
 
 ## Joints and motors in 3D
 

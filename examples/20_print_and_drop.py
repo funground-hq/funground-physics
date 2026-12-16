@@ -30,9 +30,10 @@ def setup():
     world.view.target, world.view.distance, world.view.above = (0, 0, 0.03), 0.35, 35
     body = world.mesh((0, 0, 0.005), solid.mesh_resource(cup), collide="pieces", color="darkorange",
                       density=PLA, volume=cup.volume / 1e9)            # mm³ to m³
-    print(f"the cup weighs {body.mass * 1000:.1f} g")
-    for sentence in body.approximations:
-        print("·", sentence)
+    print(f"the cup weighs {body.mass * 1000:.1f} g; it is {body.label}")
+    for line in world.assumptions():             # what the world leaves out, and how far off (the honest model)
+        print(f"· {line.label}: {line}")
+    world.on_problem = lambda problem: print(f"! {problem.kind}: {problem}")
 
 
 def drop_ball():

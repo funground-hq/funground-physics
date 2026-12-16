@@ -17,8 +17,9 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterable
 
-from . import _box2d as engine
+from . import _box2d as engine, _honest2d
 from ._exact import cos_sin_degrees
+from ._watch import Watch
 from ._body2d import Body
 from ._box2d import ALL_LAYERS
 from ._joints2d import Hinge, Joint, Rod, Slider, Spring, Weld, WheelJoint
@@ -61,6 +62,8 @@ class World:
         self.steps = 0                      # fixed steps taken since the start or the last reset
         self.on_touch: Callable[[Body, Body], None] | None = None     # called as two bodies begin to touch
         self.on_sense: Callable[[Body, Body], None] | None = None     # called as a body enters a sensor
+        self.on_problem: Callable | None = None     # called with each problem as it is first found (FP-80)
+        self._watch = Watch()
         self._engine = engine.Engine(self._gravity_vector(gravity), substeps)
         self._bodies: list[Body] = []
         self._joints: list[Joint] = []
@@ -358,6 +361,17 @@ class World:
         for body in self._bodies:
             engine.set_filter(body.native, *self._filter_of(body.layer))
 
+    # ---- how far to trust it (FP-78, FP-80, core's ADR-P3)
+    def problems(self) -> list:
+        """What went wrong, a sentence each (honest.Explanation), in the order found. Box2D reports no
+        failures itself, so physics checks every frame for positions that are not numbers."""
+        return list(self._watch.found)
+
+    def assumptions(self) -> list:
+        """What this world leaves out, a line each (honest.Assumption): soft contact, the step size, how it is
+        drawn, and numbers nobody gave. Every 2D body collides as exactly what is drawn, so bodies add none."""
+        return _honest2d.world_lines(self)
+
     # ---- time
     def step(self) -> None:
         """One fixed step of step_size seconds, paused or not: for stepping by hand.
@@ -369,6 +383,7 @@ class World:
         self._alpha = 1.0
         for body in self._bodies:
             body._clear_pending()
+        _honest2d.check(self)
 
     def _step(self, remember: bool = False) -> None:
         if remember and self.smooth:          # only before the frame's last step: that is all drawing needs
@@ -412,6 +427,8 @@ class World:
         self._alpha = min(1.0, max(0.0, self._waiting / self.step_size))
         for body in self._bodies:
             body._clear_pending()
+        if steps:
+            _honest2d.check(self)
         return steps
 
     def snapshot(self) -> dict:
@@ -440,6 +457,7 @@ class World:
         self._waiting = 0.0
         self._previous, self._alpha = {}, 1.0
         self._touches, self._sensed = [], []
+        self._watch = Watch()
 
     # ---- what happened
     def touches(self) -> list[tuple[Body, Body]]:

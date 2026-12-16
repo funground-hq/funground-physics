@@ -24,6 +24,7 @@ except ImportError:
 from . import _colors, _mujoco as engine
 from ._math import euler_from_quat, quat_between, quat_from_euler, quat_rotate, quat_to_matrix
 from .._exact import norm as _exact_norm
+from . import _honest3d, _problems3d
 from ._mesh import Mesh, capsule as capsule_mesh, tiles, unit_box, unit_cylinder, unit_sphere
 from ._render import View, draw_frame
 from ._scene import Camera, Frame, Instance, Light, Scene, Segment, Shadow
@@ -91,7 +92,25 @@ class Body:
         self.name = ""
         self.visible = True
         self.outline = False
-        self.approximations: tuple[str, ...] = ()   # how it differs from what it looks like (the honest model)
+        self._collision = None              # ("hull" | "pieces" | "given", details), for world.mesh's bodies
+        self._volume = None                 # the solid's exact volume, when given (FP-75)
+        self._solid_lines: tuple[str, ...] = ()   # a solid resource's own approximations, as it gives them
+
+    # ---- how far to trust it (the honest model: FP-78, FP-79, core's ADR-P3)
+    @property
+    def label(self) -> str:
+        """"ideal" when it collides as exactly what is drawn, "simplified" when not: see body.assumptions()."""
+        return _honest3d.body_label(self)
+
+    def assumptions(self) -> tuple:
+        """The body's own lines: how it collides and what it weighs, when that differs from what is drawn. Each
+        is an honest.Assumption: its text, label, what it is about, and the values its numbers come from."""
+        return _honest3d.body_lines(self)
+
+    @property
+    def approximations(self) -> tuple[str, ...]:
+        """How it collides, a sentence, then a solid resource's own approximations (FP-75)."""
+        return tuple(line.text for line in self.assumptions() if line.about == "collision") + self._solid_lines
 
     def _add(self, part: Part) -> "Body":
         self.parts.append(part)
@@ -367,6 +386,8 @@ class World:
         self.shadows = True
         self.show_joints = False
         self.on_touch: Callable[[Body, Body], None] | None = None
+        self.on_problem: Callable | None = None   # called with each problem as it is first found (FP-80)
+        self._watch = _problems3d.Watch()
         self._gravity = self._gravity_vector(gravity)
         self._bodies: list[Body] = []
         self._joints: list[Joint] = []
@@ -443,11 +464,19 @@ class World:
             removed = [body for body in old.body_ids if body not in current]
             joined = {j.a for j in self._joints} | {j.b for j in self._joints}
             if not joined.intersection(added):
-                self._built = engine.update(old, self, added, removed)
+                try:
+                    self._built = engine.update(old, self, added, removed)
+                except engine.CompileFailed as error:
+                    _problems3d.compile_failed(self, error)
+                    raise
                 self._builds["incremental"] += 1
                 self._after_build(old)
                 return
-        self._built = engine.build(self, self.substeps)
+        try:
+            self._built = engine.build(self, self.substeps)
+        except engine.CompileFailed as error:
+            _problems3d.compile_failed(self, error)
+            raise
         self._builds["full"] += 1
         if old is not None:
             engine.copy_state(old, self._built, self._bodies, self._joints)
@@ -543,25 +572,24 @@ class World:
         instead of what its hull or pieces hold. `body.approximations` says, a sentence each, how it collides
         and, for a resource, how its faces approximate the solid.
         """
-        from ._pieces import box_pieces
+        from ._pieces import box_cell, box_pieces
         source = mesh
         mesh = _as_mesh(mesh)
         body = self._new(self._kind(fixed, scripted), position, quat_from_euler(*rotation))
         material = dict(color=color, density=density, friction=friction, bounce=bounce)
         if isinstance(collide, str) and collide == "hull":
             pieces, volumes = [Part("mesh", (1,), mesh=mesh, **material)], [1.0]
-            said = "collides as its convex hull: dents and hollows are filled in"
+            how, info = "hull", {}
         elif isinstance(collide, str) and collide == "pieces":
             boxes = box_pieces(mesh, detail)
             pieces = [Part("box", size, position=centre, visible=False, **material) for centre, size in boxes]
             volumes = [float(np.prod(size)) for _, size in boxes]
-            said = (f"collides as {len(boxes)} boxes that fill it, from a grid of at most {detail} cells across "
-                    f"(voxel pieces): edges are steps of up to one cell")
+            how, info = "pieces", {"cell": box_cell(mesh, detail)}
         elif isinstance(collide, (list, tuple)) and collide and not isinstance(collide, str):
             shapes = [_as_mesh(piece) for piece in collide]
             pieces = [Part("mesh", (1,), mesh=shape, visible=False, **material) for shape in shapes]
             volumes = [abs(shape.volume) for shape in shapes]
-            said = f"collides as the {len(shapes)} convex pieces given"
+            how, info = "given", {}
         else:
             raise ValueError('collide is "hull", "pieces" or a list of convex pieces')
         if volume is not None:                       # the solid's exact mass, shared by the pieces' own volumes
@@ -570,8 +598,9 @@ class World:
                 raise ValueError("the collision pieces have no volume")
             for part, share in zip(pieces, volumes):
                 part.mass = total * share / whole
-            said += f"; it weighs what its exact volume does ({float(volume):.6g} m³)"
-        body.approximations = (said, *tuple(getattr(source, "approximations", ()) or ()))
+            body._volume = float(volume)
+        body._collision = (how, {**info, "mesh": mesh, "density": float(density), "volumes": volumes})
+        body._solid_lines = tuple(getattr(source, "approximations", ()) or ())
         if not (isinstance(collide, str) and collide == "hull"):
             body.parts.append(Part("mesh", (1,), mesh=mesh, collide=False, **{**material, "density": 0.0}))
         body.parts.extend(pieces)
@@ -622,6 +651,18 @@ class World:
         """Fix `a` to `b` (or to the world) where it is now."""
         return self._join("weld", a, b, a._start_pos, (0, 0, 1), None, None, 0.0, 0.0)
 
+    # ---- how far to trust it (FP-78, FP-80, core's ADR-P3)
+    def problems(self) -> list:
+        """What went wrong or is not known, a sentence each (honest.Explanation), in the order found: engine
+        failures (MuJoCo's own status, never a guessed cause), diagnostics (a body too fast for its size, masses
+        far apart, a motor at its limit), then unknowns (what physics cannot check). Each is reported once."""
+        return list(self._watch.found) + _problems3d.unknowns(self)
+
+    def assumptions(self) -> list:
+        """What this world leaves out, a line each (honest.Assumption): the world's own first (soft contact, the
+        step size, how it is drawn, numbers nobody gave), then each body's (how it collides, what it weighs)."""
+        return _honest3d.world_lines(self)
+
     # ---- time
     def close(self) -> None:
         """Let go of the compiled model now (MuJoCo has no limit on worlds; this only frees memory sooner)."""
@@ -638,6 +679,7 @@ class World:
         self._alpha = 1.0
         for body in self._bodies:
             body._clear_pending()
+        _problems3d.after_update(self, self._built, 1)
 
     def _step(self, remember: bool = False) -> None:
         b = self._ensure()
@@ -650,6 +692,7 @@ class World:
         engine.forward(b)              # MuJoCo's positions lag its state by a step until this recomputes them
         self.time += self.step_size
         self.steps += 1
+        _problems3d.after_step(self, b)
         now = set(self._pairs_now())
         begun = [p for p in now - self._touching
                  if p[1] is GROUND or (p[0] is not GROUND and p[0].id < p[1].id)]
@@ -680,6 +723,8 @@ class World:
         self._alpha = min(1.0, max(0.0, self._waiting / self.step_size))
         for body in self._bodies:
             body._clear_pending()
+        if steps:
+            _problems3d.after_update(self, self._built, steps)
         return steps
 
     def reset(self) -> None:
@@ -689,6 +734,7 @@ class World:
         self.time, self.steps, self._waiting = 0.0, 0, 0.0
         self._previous, self._alpha = None, 1.0
         self._touching, self._touches = set(), []
+        self._watch = _problems3d.Watch()
         self._ensure()
 
     def snapshot(self) -> dict:

@@ -48,6 +48,7 @@ FP-ADR-0001…0018 were made in Sprint 1 and recorded after the fact. They were 
 | [FP-ADR-0030](0030-the-demo-is-a-static-site-on-a-gh-pages-branch.md) | The demo is a static site on a gh-pages branch | Accepted | 8 |
 | [FP-ADR-0031](0031-live-mesh-messages-carry-their-arrays-as-transferred-buffers.md) | Live mesh messages carry their arrays as transferred buffers | Accepted | 10 |
 | [FP-ADR-0032](0032-a-mesh-weighs-its-convex-hull-or-its-given-volume.md) | A mesh weighs its convex hull, or the volume it is given | Accepted | 10 |
+| [FP-ADR-0034](0034-physics-follows-the-honest-model-with-a-stand-in-for-cores-types.md) | Physics follows core's honest model, with a stand-in for core's types | Accepted (in review) | 11 |
 
 **In short:** one decision per file, numbered, with a status. Change a decision by superseding it, never by
 deleting it.
