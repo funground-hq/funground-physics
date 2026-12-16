@@ -102,6 +102,9 @@ print(lift.summary())   # overshoot, the error left, when it settled
 Example 23 lifts three blocks to 2 m, one per rule, and plots the three errors. What it measured: on-off never
 settles; proportional stops 0.49 m short (gravity, 9.8, divided by kp, 20); PID settles in about 3.2 s.
 
+To put the three side by side on the pole, by hand, with a PID and trained, follow the 3-hour path
+[balance three ways](ladder/3_hours_balance.md) (example 24).
+
 ## Step 3: let the computer find the weights
 
 **Random search** tries random weights and keeps the best. Simple, slow.
