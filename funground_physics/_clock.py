@@ -8,6 +8,13 @@
     Time cut by the cap is not lost silently: `dropped_seconds` counts it.
   * Paused (`running` False), `update()` empties the accumulator and draws the latest step (alpha 1), so nothing
     jumps when it runs again. `step()` still takes one step.
+
+On core's simulation clock (FP-85; core's ADR-P2, funground PR #40), a world is a **domain**: `world.join(clock)`
+adds it, the clock calls `advance_to(t)` and `publish()` at each of its steps, and drawing blends by the clock's
+alpha. The clock keeps one step size for the whole run and owns time, so while joined, setting `step_size` or
+`time`, and `update()`, `step()`, `reset()` and `restore()`, refuse with a sentence saying what to do instead.
+A world on its own keeps them all. A joined world's `reset()` works once its clock is back at step 0 (a clock
+reset calls each domain's `reset()`); before that it refuses and points to the clock.
 """
 from __future__ import annotations
 
@@ -25,7 +32,17 @@ class FixedClock:
         self._time_at = 0.0
         self._waiting = 0.0             # the accumulator: real seconds not yet stepped
         self.dropped_seconds = 0.0      # simulated seconds the catch-up cap cut, since the last reset
-        self._alpha = 1.0
+        self._own_alpha = 1.0
+        self._scene_clock = None        # core's Clock, once joined (FP-85)
+
+    @property
+    def _alpha(self) -> float:
+        """How far between the last two steps to draw: the scene clock's, once joined."""
+        return self._scene_clock.alpha if self._scene_clock is not None else self._own_alpha
+
+    @_alpha.setter
+    def _alpha(self, value: float) -> None:
+        self._own_alpha = value
 
     @property
     def time(self) -> float:
@@ -34,6 +51,7 @@ class FixedClock:
 
     @time.setter
     def time(self, value: float) -> None:
+        self._refuse_on_clock("set time", "the scene's clock owns time: it moves only as the clock steps")
         self._time_at, self._steps_at = float(value), self.steps
 
     @property
@@ -45,6 +63,8 @@ class FixedClock:
     def step_size(self, value: float) -> None:
         if value <= 0:
             raise ValueError("step_size must be above 0")
+        self._refuse_on_clock("change step_size", f"the scene's clock keeps one step for the whole run, "
+                                                  f"{self._step_size:g} s")
         self._time_at, self._steps_at = self.time, self.steps
         self._step_size = float(value)
 
@@ -76,3 +96,51 @@ class FixedClock:
             steps += 1
         self._alpha = min(1.0, max(0.0, self._waiting / h))
         return steps
+
+    # ---- a domain of core's simulation clock (FP-85; core's ADR-P2)
+    @property
+    def clock(self):
+        """The scene's clock this world joined, or None while it keeps its own time."""
+        return self._scene_clock
+
+    def join(self, clock) -> None:
+        """Step with the scene's clock from now on (core's ADR-P2): the clock calls advance_to() and publish().
+
+        The clock's step must be this world's step_size. The world's time becomes the clock's.
+        """
+        if self._scene_clock is clock:
+            return
+        if self._scene_clock is not None:
+            raise RuntimeError("this world is already on a scene's clock; a world steps with one clock only")
+        if not all(hasattr(clock, name) for name in ("add", "h", "t", "alpha")):
+            raise TypeError(f"join() takes the scene's clock (add, h, t, alpha); {type(clock).__name__} is not one")
+        if abs(clock.h - self._step_size) > TOLERANCE * 1e-3:
+            raise ValueError(f"this world steps {self._step_size:g} s and the clock {clock.h:g} s: make the world "
+                             f"with step_size={clock.h!r} so the two agree")
+        self._time_at, self._steps_at = float(clock.t), self.steps
+        self._waiting = 0.0
+        clock.add(self)
+        self._scene_clock = clock
+
+    def advance_to(self, t: float) -> None:
+        """The scene's clock's call: take the steps that bring this world's time to t (one, on the clock's lattice)."""
+        while self.time < t - TOLERANCE:
+            self._step(remember=True)
+            self._after_steps(1)
+        self._own_alpha = 1.0
+
+    def publish(self) -> dict:
+        """What this world says at the clock's step: its time and steps, and where each named body is."""
+        return {"time": self.time, "steps": self.steps, **self._named_poses()}
+
+    def _refuse_reset_on_clock(self) -> None:
+        """A joined world resets when its clock has: core's working default is a Clock.reset() that puts t and n
+        back to 0, then calls reset() on every domain (coordination, 16 Dec). Before that, the world refuses."""
+        if self._scene_clock is not None and self._scene_clock.n != 0:
+            self._refuse_on_clock("reset() on its own", "the scene's clock owns time, and it does not go back",
+                                  "reset the clock, which resets every world on it")
+
+    def _refuse_on_clock(self, what: str, why: str, instead: str = "") -> None:
+        if self._scene_clock is not None:
+            raise RuntimeError(f"this world is on the scene's clock, so it cannot {what}: {why}"
+                               + (f"; {instead}" if instead else ""))

@@ -375,11 +375,20 @@ class World(FixedClock):
         Thrust and twist given since the last step act during this one, then stop (in update() they act for
         every step of the frame instead).
         """
+        self._refuse_on_clock("step()", "the scene's clock steps it", "call the clock's step()")
         self._step()
         self._alpha = 1.0
+        self._after_steps(1)
+
+    def _after_steps(self, steps: int) -> None:
+        """After a step by hand or the scene clock's: thrust and twist stop, and the poses are checked."""
         for body in self._bodies:
             body._clear_pending()
         _honest2d.check(self)
+
+    def _named_poses(self) -> dict:
+        """For publish(): each named body's (x, y, angle), in pixels and degrees."""
+        return {b.name: (b.x, b.y, b.angle) for b in self._bodies if b.name}
 
     def _step(self, remember: bool = False) -> None:
         if remember and self.smooth:          # only before the frame's last step: that is all drawing needs
@@ -404,6 +413,7 @@ class World(FixedClock):
 
         Returns how many steps were taken. Does nothing while `running` is False.
         """
+        self._refuse_on_clock("update()", "the scene's clock steps it", "call the clock's tick(seconds) each frame")
         self._touches = []
         self._sensed = []
         if not self.running:
@@ -427,6 +437,7 @@ class World(FixedClock):
 
     def restore(self, snapshot: dict) -> None:
         """Put back a snapshot(). Bodies made since are left alone; bodies removed since stay removed."""
+        self._refuse_on_clock("restore()", "the scene's clock owns time, and it does not go back")
         for body in self._bodies:
             saved = snapshot["bodies"].get(id(body))
             if saved is not None:
@@ -438,6 +449,7 @@ class World(FixedClock):
 
     def reset(self) -> None:
         """Put every body back where it was made, still, and the clock to 0."""
+        self._refuse_reset_on_clock()
         for body in self._bodies:
             engine.set_pose(body.native, *body._start)
             engine.set_velocity(body.native, 0.0, 0.0, 0.0)

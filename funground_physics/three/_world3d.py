@@ -686,11 +686,20 @@ class World(FixedClock):
         Thrust and twist given since the last step act during this one, then stop (in update() they act for
         every step of the frame instead).
         """
+        self._refuse_on_clock("step()", "the scene's clock steps it", "call the clock's step()")
         self._step()
         self._alpha = 1.0
+        self._after_steps(1)
+
+    def _after_steps(self, steps: int) -> None:
+        """After a step by hand or the scene clock's: thrust and twist stop, and the checks run."""
         for body in self._bodies:
             body._clear_pending()
-        _problems3d.after_update(self, self._built, 1)
+        _problems3d.after_update(self, self._built, steps)
+
+    def _named_poses(self) -> dict:
+        """For publish(): each named body's position, in metres."""
+        return {b.name: b.position for b in self._bodies if b.name}
 
     def _step(self, remember: bool = False) -> None:
         b = self._ensure()
@@ -715,6 +724,7 @@ class World(FixedClock):
 
     def update(self, seconds: float | None = None) -> int:
         """Move on by this frame's time (f.delta_time unless given), in fixed steps. Returns the steps taken."""
+        self._refuse_on_clock("update()", "the scene's clock steps it", "call the clock's tick(seconds) each frame")
         self._touches = []
         if not self.running:
             for body in self._bodies:
@@ -733,6 +743,7 @@ class World(FixedClock):
 
     def reset(self) -> None:
         """Back to how everything was made, the clock to 0."""
+        self._refuse_reset_on_clock()
         self._built = None
         self._dirty = True
         self._reset_clock()
@@ -747,6 +758,7 @@ class World(FixedClock):
                 "model": b.model}
 
     def restore(self, snap: dict) -> None:
+        self._refuse_on_clock("restore()", "the scene's clock owns time, and it does not go back")
         b = self._ensure()
         if snap["model"] is not b.model:
             raise ValueError("this snapshot was taken before bodies were added or removed")

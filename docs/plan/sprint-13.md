@@ -5,7 +5,7 @@
 | Dates | 2026-12-16 |
 | Goal | The 3D world states how MuJoCo shares friction and bounce, and that there is no air, as the 2D world does since FP-83; a physics world can run as a domain of core's simulation clock |
 | Capacity | 3 points (coordination's "go" of 16 Dec: ADR-P1 to P3 accepted by default; building only, nothing merged) |
-| Status | in progress, on branches, each with a pull request for coordination to review |
+| Status | done, on branches, each with a pull request for coordination to review |
 
 ## Stories
 
@@ -48,4 +48,24 @@ bodies share friction and bounce, **so that** I can explain a slide or a bounce 
 
 ### FP-85: A physics world as a domain of core's simulation clock (points: 2)
 
-**Status:** planned. Stacked on funground PR #40 (core's `Clock`, ADR-P2), which is not merged.
+**As** a scene that steps circuits and physics together, **I want** a physics world to step with core's one
+clock, **so that** every domain reaches the same times, and nothing a learner sets can make them disagree.
+
+**Acceptance criteria**
+- [x] `world.join(clock)`; `advance_to(t)` and `publish()`, as core's ADR-P2 asks of a domain (2D and 3D)
+- [x] while joined, setting `step_size` and `time`, `update()`, `step()`, `reset()` and `restore()` refuse,
+  each with a sentence saying why and what to do instead; a world on its own keeps them
+- [x] the same states on the clock as on its own, at any frame rate
+- [x] tested against core's own `Clock` (funground PR #40) and a stand-in that keeps its contract
+
+**Design:** [FP-ADR-0035](../adr/0035-a-world-on-cores-clock-is-a-domain.md) · **Status:** done, waits for
+funground PR #40
+
+**Done notes:**
+- Built on branch `fp-85-clock-domain`, stacked on FP-84. Physics does not import core's clock (duck-typed:
+  `add`, `h`, `t`, `alpha`), so nothing breaks before PR #40 merges. CI installs FunGround's `main`, which has
+  no clock yet, so there the 9 core tests skip and the 10 stand-in tests run. Here, with PR #40's code at
+  f90a9cb on the path, all 19 pass, and the whole suite gives 272 passed, 1 skipped.
+- A scene's reset is an ADR-P2 question with core. Following coordination's working default (`Clock.reset()`
+  zeroes the clock, then resets every domain), a joined world resets once its clock is at step 0, and otherwise
+  refuses, pointing to the clock.
