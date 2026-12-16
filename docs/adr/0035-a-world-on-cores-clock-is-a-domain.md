@@ -34,7 +34,10 @@
 - **Drawing blends by the clock's `alpha`**, so pause and catch-up look the same in every domain.
 - **While joined, these refuse** with a `RuntimeError` that says why and what to call instead: setting
   `step_size` ("the scene's clock keeps one step for the whole run"), setting `time`, `update()` (tick the
-  clock), `step()` (the clock's `step()`), `reset()` and `restore()` (the clock's time does not go back).
+  clock), `step()` (the clock's `step()`), and `restore()` (the clock's time does not go back).
+- **`reset()` follows the clock.** Coordination's working default for core is a `Clock.reset()` that puts `t` and
+  `n` back to 0 and then calls `reset()` on every domain. So a joined world resets once its clock is at step 0,
+  and before that refuses with "reset the clock, which resets every world on it".
 - **Duck-typed.** Physics does not import `funground._simulation`: any object with `add`, `h`, `t` and `alpha`
   can be joined, so physics still runs with a FunGround that has no clock yet.
 
@@ -43,8 +46,9 @@
   frame rate: `tests/test_clock_domain.py`, against core's own `Clock` (PR #40 at f90a9cb) and a stand-in
   that keeps ADR-P2's contract. The core tests skip until funground has the clock.
 - A world on its own is unchanged: every FP-77 test still passes.
-- `reset()` of a scene on a clock is not decided here: it is the scene's, and core's ADR-P2 does not have it
-  yet. Until it does, a joined world refuses.
+- A scene's reset is core's to decide (coordination has taken it to core as an ADR-P2 question). Until core's
+  `Clock` has `reset()`, nothing can bring a joined world's clock back to 0, so its own `reset()` refuses; the
+  stand-in clock in the tests has the working default, and the test of it skips for core's clock until then.
 - Learning loops (`funground_physics.learn`) keep their own worlds, off any clock: an episode resets.
 
 **Alternatives.**

@@ -66,4 +66,6 @@ funground PR #40
   `add`, `h`, `t`, `alpha`), so nothing breaks before PR #40 merges. CI installs FunGround's `main`, which has
   no clock yet, so there the 9 core tests skip and the 10 stand-in tests run. Here, with PR #40's code at
   f90a9cb on the path, all 19 pass, and the whole suite gives 272 passed, 1 skipped.
-- Open for core: a scene's `reset()`. ADR-P2 has none, so a joined world refuses its own.
+- A scene's reset is an ADR-P2 question with core. Following coordination's working default (`Clock.reset()`
+  zeroes the clock, then resets every domain), a joined world resets once its clock is at step 0, and otherwise
+  refuses, pointing to the clock.

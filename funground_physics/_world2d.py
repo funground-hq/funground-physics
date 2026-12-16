@@ -449,7 +449,7 @@ class World(FixedClock):
 
     def reset(self) -> None:
         """Put every body back where it was made, still, and the clock to 0."""
-        self._refuse_on_clock("reset()", "the scene's clock owns time, and it does not go back")
+        self._refuse_reset_on_clock()
         for body in self._bodies:
             engine.set_pose(body.native, *body._start)
             engine.set_velocity(body.native, 0.0, 0.0, 0.0)

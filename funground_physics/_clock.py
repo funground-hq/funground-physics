@@ -13,7 +13,8 @@ On core's simulation clock (FP-85; core's ADR-P2, funground PR #40), a world is 
 adds it, the clock calls `advance_to(t)` and `publish()` at each of its steps, and drawing blends by the clock's
 alpha. The clock keeps one step size for the whole run and owns time, so while joined, setting `step_size` or
 `time`, and `update()`, `step()`, `reset()` and `restore()`, refuse with a sentence saying what to do instead.
-A world on its own keeps them all.
+A world on its own keeps them all. A joined world's `reset()` works once its clock is back at step 0 (a clock
+reset calls each domain's `reset()`); before that it refuses and points to the clock.
 """
 from __future__ import annotations
 
@@ -131,6 +132,13 @@ class FixedClock:
     def publish(self) -> dict:
         """What this world says at the clock's step: its time and steps, and where each named body is."""
         return {"time": self.time, "steps": self.steps, **self._named_poses()}
+
+    def _refuse_reset_on_clock(self) -> None:
+        """A joined world resets when its clock has: core's working default is a Clock.reset() that puts t and n
+        back to 0, then calls reset() on every domain (coordination, 16 Dec). Before that, the world refuses."""
+        if self._scene_clock is not None and self._scene_clock.n != 0:
+            self._refuse_on_clock("reset() on its own", "the scene's clock owns time, and it does not go back",
+                                  "reset the clock, which resets every world on it")
 
     def _refuse_on_clock(self, what: str, why: str, instead: str = "") -> None:
         if self._scene_clock is not None:

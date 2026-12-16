@@ -743,7 +743,7 @@ class World(FixedClock):
 
     def reset(self) -> None:
         """Back to how everything was made, the clock to 0."""
-        self._refuse_on_clock("reset()", "the scene's clock owns time, and it does not go back")
+        self._refuse_reset_on_clock()
         self._built = None
         self._dirty = True
         self._reset_clock()

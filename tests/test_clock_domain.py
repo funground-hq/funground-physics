@@ -58,6 +58,11 @@ class StandIn:
         self._step()
         self.alpha = 1.0
 
+    def reset(self):                                           # coordination's working default for core's reset
+        self.n, self.acc, self.alpha = 0, 0.0, 0.0
+        for d in self.domains:
+            d.reset()
+
 
 def core_clock(step=H):
     simulation = pytest.importorskip("funground._simulation", reason="core's Clock is funground PR #40, not merged")
@@ -106,12 +111,26 @@ def test_while_joined_the_world_refuses_what_belongs_to_the_clock(make):
     snap = w.snapshot()
     w.join(clock)
     for attempt in (lambda: setattr(w, "step_size", 1 / 120), lambda: setattr(w, "time", 3.0), lambda: w.update(H),
-                    w.step, w.reset, lambda: w.restore(snap)):
+                    w.step, lambda: w.restore(snap)):
         with pytest.raises(RuntimeError, match="on the scene's clock"):
             attempt()
     with pytest.raises(RuntimeError, match="one step for the whole run"):
         w.step_size = 1 / 120
     assert w.steps == 0 and w.step_size == H
+
+
+@pytest.mark.parametrize("make", CLOCKS)
+def test_a_joined_world_resets_with_its_clock_and_not_on_its_own(make):
+    w, clock = scene(), make()
+    start = w.state_hash()
+    w.join(clock)
+    clock.tick(H * 3)
+    with pytest.raises(RuntimeError, match="reset the clock, which resets every world on it"):
+        w.reset()
+    if not hasattr(clock, "reset"):
+        pytest.skip("core's Clock has no reset() yet (an ADR-P2 question with core)")
+    clock.reset()
+    assert w.steps == 0 and w.time == 0.0 and w.state_hash() == start
 
 
 def test_a_world_on_its_own_keeps_its_setters():
