@@ -58,9 +58,9 @@ def test_2d_world_says_its_contact_step_drawing_and_defaults_first():
     assert texts[0].startswith("contact is soft") and "30 Hz" in texts[0]
     assert texts[1] == "time moves in 60 steps a second; anything quicker than a step is not seen"
     assert lines[2].about == "view"
-    assert "1 body has funground's default friction, 0.6" in texts      # the box's friction was given
-    assert "2 bodies have funground's default density, 1" in texts
-    assert "1 body has funground's default bounce, 0: it does not bounce back" in texts
+    assert "1 moving body and 4 fixed ones have funground's default friction, 0.6" in texts   # the box's was given
+    assert "2 bodies have funground's default density, 1" in texts                # a fixed body's weight does nothing
+    assert "1 moving body and 4 fixed ones have funground's default bounce, 0" in texts
     assert all(line.subject == "world" for line in lines)
 
 
@@ -303,3 +303,21 @@ def test_a_quiet_world_has_no_problems():
     for _ in range(120):
         w.update(1 / 60)
     assert [p.kind for p in w.problems()] == []
+
+
+def test_2d_world_says_how_touching_bodies_share_numbers_and_that_there_is_no_air():
+    w = world2d()
+    texts = [line.text for line in w.assumptions()]
+    assert any("share friction as √(a × b)" in t and "the larger of their two bounces" in t for t in texts)
+    assert "a body that hits slower than 1 m/s does not bounce at all" in texts
+    assert any(t.startswith("there is no air") for t in texts)
+    for body in w.bodies:
+        if body.kind == "dynamic":
+            body.drag = 0.1
+    assert not any(line.text.startswith("there is no air") for line in w.assumptions())
+
+
+def test_2d_a_moving_bodys_default_bounce_says_it_does_not_bounce_back_when_nothing_fixed_has_the_default():
+    w = World()
+    w.ball(100, 100, 30)
+    assert "1 body has funground's default bounce, 0: it does not bounce back" in [line.text for line in w.assumptions()]

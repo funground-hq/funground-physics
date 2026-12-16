@@ -62,6 +62,11 @@ world.speed = 0.5        # slow motion
 world.running = False    # paused (world.step() then moves on one step by hand)
 ```
 
+`world.time` is the simulated time in seconds: exactly `world.steps × 1/60`. If the computer stalls (you drag
+the window, a phone is busy), the world catches up at most 8 steps in one frame, so it does not leap. The time
+it skipped is not hidden: `world.dropped_seconds` adds it up. If that number grows while you time a fall, the
+computer was too slow, not the physics wrong.
+
 Screens refresh at their own rate (60, 90, 120 times a second…), which does not line up with the 1/60 s
 steps. So the world *draws* each body between its last two steps, by how far the clock is into the next one:
 motion looks smooth on any screen, and the physics is untouched. `world.smooth = False` turns this off. To

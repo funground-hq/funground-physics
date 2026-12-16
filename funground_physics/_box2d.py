@@ -52,6 +52,18 @@ def _contact_hertz() -> float:
 CONTACT_HERTZ = _contact_hertz()
 
 
+def _bounce_threshold() -> float:
+    """Below this speed (m/s), Box2D v3 does not bounce a body at all (its default restitution threshold, 1)."""
+    try:
+        from box2d._box2d import lib
+        return float(lib.b2DefaultWorldDef().restitutionThreshold)
+    except Exception:
+        return 1.0
+
+
+BOUNCE_THRESHOLD = _bounce_threshold()
+
+
 class Engine:
     """One Box2D world."""
 
