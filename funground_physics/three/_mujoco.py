@@ -451,6 +451,11 @@ def set_control(built: Built, joint, value: float) -> None:
     built.data.ctrl[built.actuator_ids[joint]] = value
 
 
+def set_force_limit(built: Built, joint, value: float) -> None:
+    """The most force or torque a motor may use from now on (FP-90: a real motor has less the faster it turns)."""
+    built.model.actuator_forcerange[built.actuator_ids[joint]] = (-value, value)
+
+
 def actuator_force(built: Built, joint) -> float:
     return float(built.data.actuator_force[built.actuator_ids[joint]])
 
