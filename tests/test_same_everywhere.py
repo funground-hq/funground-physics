@@ -15,10 +15,10 @@ import pytest
 
 pytest.importorskip("mujoco")
 
-RECORDED = {"state_hash": "d80da3a37621a342", "cup_state_hash": "00a0926e17ee96dd",
+RECORDED = {"state_hash": "6f9fe4ee304a3218", "cup_state_hash": "00a0926e17ee96dd",
             "churn_state_hash": "90c7e85d3c164f59"}
 if sys.platform == "win32":
-    RECORDED = {**RECORDED, "state_hash": "7890bf612cc6d2c5", "churn_state_hash": "2a2f92535a734abf"}
+    RECORDED = {**RECORDED, "state_hash": "9440778110488b18", "churn_state_hash": "2a2f92535a734abf"}
 
 
 def test_the_pyodide_check_scenes_give_the_same_digests():

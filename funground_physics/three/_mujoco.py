@@ -71,12 +71,28 @@ def free_speeds(built, bodies) -> np.ndarray:
     return out
 
 
+BOUNCE_DAMPING = 100.0       # measured (FP-84): rebound speed / impact speed ~ exp(-damping / BOUNCE_DAMPING)
+
+
+def no_air(world) -> bool:
+    """MuJoCo's medium (option density and viscosity) is empty unless set: then nothing slows a body but contact."""
+    built = getattr(world, "_built", None)
+    if built is None:
+        return True                    # not built yet: funground never sets a medium
+    opt = built.model.opt
+    return float(opt.density) == 0.0 and float(opt.viscosity) == 0.0
+
+
 def bounce_solref(bounce: float):
-    """MuJoCo has no restitution; a contact is a stiff spring with damping. Less damping bounces more:
-    measured, rebound speed ~ exp(-damping / 50), so this damping gives roughly `bounce` back (0..1)."""
+    """MuJoCo has no restitution; a contact is a stiff spring with damping. Less damping bounces more: measured,
+    rebound speed ~ exp(-damping / 100) of the impact speed, so this damping keeps about `bounce` of it (0..1).
+
+    Measured (FP-84) for a 20 cm ball and box dropped 0.3 to 3 m, bounces 0.3 to 0.9: the speed kept is `bounce`
+    give or take 0.07 at 60 and 240 steps a second, and 0.13 at 30 (`_honest3d.bounce_line` says so). Before FP-84
+    the scale was 50, which kept about the square root of `bounce`: 0.6 kept 0.76."""
     if bounce <= 0:
         return None
-    return [-20000.0, -50.0 * -math.log(min(bounce, 0.999))]
+    return [-20000.0, -BOUNCE_DAMPING * -math.log(min(bounce, 0.999))]
 
 
 class Built:
