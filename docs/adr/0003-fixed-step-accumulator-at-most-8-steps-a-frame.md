@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted |
+| Status | Accepted; refined by [FP-ADR-0033](0033-time-is-steps-times-the-step-size.md) (time from steps, pause, dropped time) |
 | Date | 2026-12-15 (recorded after the fact, in Sprint 1) |
 | Sprint | 1 |
 | Was | D3 in the old `docs/developer/decisions.md` |

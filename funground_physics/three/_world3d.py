@@ -23,12 +23,12 @@ except ImportError:
 
 from . import _colors, _mujoco as engine
 from ._math import euler_from_quat, quat_between, quat_from_euler, quat_rotate, quat_to_matrix
+from .._clock import FixedClock
 from .._exact import norm as _exact_norm
 from ._mesh import Mesh, capsule as capsule_mesh, tiles, unit_box, unit_cylinder, unit_sphere
 from ._render import View, draw_frame
 from ._scene import Camera, Frame, Instance, Light, Scene, Segment, Shadow
 
-MAX_STEPS_PER_UPDATE = 8
 _ids = itertools.count(1)
 
 
@@ -345,7 +345,7 @@ class Eye:
         return Camera(self.eye, self.target, (0.0, 0.0, 1.0), self.fov)
 
 
-class World:
+class World(FixedClock):
     """A 3D physics world, drawn with funground.
 
     world = World()
@@ -355,12 +355,10 @@ class World:
     """
 
     def __init__(self, gravity: float | Sequence[float] = 9.8, step_size: float = 1 / 60, substeps: int = 8) -> None:
-        self.step_size = float(step_size)
+        self._start_clock(step_size)       # time, steps, the accumulator (funground_physics/_clock.py)
         self.substeps = int(substeps)
         self.speed = 1.0
         self.running = True
-        self.time = 0.0
-        self.steps = 0
         self.view = Eye()
         self.light = Light()
         self.background = (236, 240, 244)
@@ -374,7 +372,6 @@ class World:
         self._ground_size = 0.0
         self._built = None
         self._dirty = True
-        self._waiting = 0.0
         self._touching: set[tuple[Body, Body]] = set()
         self._touches: list[tuple[Body, Body]] = []
         self._scene = Scene()
@@ -388,7 +385,6 @@ class World:
         self._incremental = True            # add and remove free bodies by recompiling (FP-ADR-0026)
         self._full_change = False           # a change since the last build that only a full rebuild can apply
         self._builds = {"full": 0, "incremental": 0}
-        self._alpha = 1.0                   # how far the clock is into the next step: 1 draws the newest state
 
     # ---- gravity and the model
     @staticmethod
@@ -648,7 +644,6 @@ class World:
         engine.step(b, self.substeps)
         engine.clear_forces(b)
         engine.forward(b)              # MuJoCo's positions lag its state by a step until this recomputes them
-        self.time += self.step_size
         self.steps += 1
         now = set(self._pairs_now())
         begun = [p for p in now - self._touching
@@ -666,18 +661,12 @@ class World:
         if not self.running:
             for body in self._bodies:
                 body._clear_pending()
-            return 0
+            return self._advance(0.0)       # paused: empties the accumulator, draws the latest step
         if seconds is None:
             if f is None:
                 raise TypeError("without FunGround there is no frame clock: pass update() the seconds")
             seconds = f.delta_time
-        self._waiting = min(self._waiting + max(seconds, 0.0) * self.speed, MAX_STEPS_PER_UPDATE * self.step_size)
-        steps = 0
-        while self._waiting >= self.step_size - 1e-9:
-            self._step(remember=self._waiting < 2 * self.step_size - 1e-9)
-            self._waiting -= self.step_size
-            steps += 1
-        self._alpha = min(1.0, max(0.0, self._waiting / self.step_size))
+        steps = self._advance(seconds)
         for body in self._bodies:
             body._clear_pending()
         return steps
@@ -686,8 +675,8 @@ class World:
         """Back to how everything was made, the clock to 0."""
         self._built = None
         self._dirty = True
-        self.time, self.steps, self._waiting = 0.0, 0, 0.0
-        self._previous, self._alpha = None, 1.0
+        self._reset_clock()
+        self._previous = None
         self._touching, self._touches = set(), []
         self._ensure()
 
@@ -703,8 +692,8 @@ class World:
         b.data.qpos[:] = snap["qpos"]
         b.data.qvel[:] = snap["qvel"]
         engine.forward(b)
-        self.time, self.steps = snap["time"], snap["steps"]
-        self._previous, self._alpha = None, 1.0
+        self._set_clock(snap["time"], snap["steps"])
+        self._previous = None
 
     def state_hash(self) -> int:
         return engine.state_hash(self._ensure())
