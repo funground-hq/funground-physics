@@ -70,7 +70,7 @@ and guesses no cause. The steps before it keep their diagnostics, which the lear
 
 | Engine | Status | Kind | Sentence (template) |
 |---|---|---|---|
-| MuJoCo | `mjWARN_BADQACC` | engine failure | "MuJoCo could not continue at step {n}: accelerations were not numbers (mjWARN_BADQACC). The world was put back to its last good step." |
+| MuJoCo | `mjWARN_BADQACC` | engine failure | "MuJoCo could not continue at step {n}: accelerations were not numbers (mjWARN_BADQACC). MuJoCo put the world back to its start." |
 | MuJoCo | `mjWARN_BADQPOS`, `mjWARN_BADQVEL` | engine failure | the same, naming positions or speeds |
 | MuJoCo | `mjWARN_CONTACTFULL`, `mjWARN_CNSTRFULL` | engine failure | "MuJoCo ran out of room for contacts at step {n} ({count} of {max}); some touches were left out" |
 | MuJoCo | `mjWARN_BADCTRL` | engine failure | "MuJoCo was given a motor command that is not a number at step {n}" |
