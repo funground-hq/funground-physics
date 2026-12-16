@@ -106,3 +106,27 @@ def test_with_a_6_cm_heel_standing_still_survives_the_training_push():
         run_episode(env, STILL, seed=seed)
         return env.steps == Stand.max_steps and not env.done()
     assert sum(stood(s) for s in SEEDS) == 10            # DD-009 step 4: 10 of 10, where the 4 cm heel stands 3
+
+
+def test_a_push_5_along_the_feet_cannot_be_caught_with_ankles_and_hips():
+    """FP-98: seed 2's first push (344°) tips the 6 cm-heel figure forward; standing still falls, and so does the
+    strongest response there is: ankles and hips at the ends of their travel the moment it leans 3°."""
+    class FullTravel(Stand):
+        RANGE = 60.0
+
+    def lasts(env_class, ankle, hip):
+        env = env_class(push=5, heel=0.06)
+        obs, _ = env.reset(seed=2)
+        while True:
+            lean = obs[0] * 30
+            way = (1 if lean > 0 else -1) if abs(lean) > 3 else 0
+            obs, _, terminated, truncated, _ = env.step([ankle * way, 0.0, hip * way, 0.0])
+            if terminated or truncated:
+                return env.steps, terminated
+
+    still = lasts(Stand, 0, 0)
+    assert still[1] and still[0] < 100                        # it falls within a second of the push at 2 s
+    for ankle in (-1, 1):
+        for hip in (-1, 1):
+            steps, fell = lasts(FullTravel, ankle, hip)
+            assert fell and steps <= still[0] + 3            # a tenth of a second longer, at best

@@ -315,3 +315,46 @@ What it found:
 - So no learner here, linear or neural, yet keeps the stand-in up better than doing nothing. The next question is
   not the learner but the body: whether this figure, with these servos, *can* recover from push 5 at all. A
   controller written by hand that recovers would answer it; if none can, the test is asking the impossible.
+
+## FP-98: can the body recover at all? (measured 16 Dec 2026)
+
+Neither learner beat standing still at push 5, so FP-98 asked the body, with controllers written by hand
+(`tools/recover_stand.py`, about two minutes):
+
+**1. An ankle-then-hip recovery controller**, the two classic balance strategies, built from FP-88's PIDs: each
+ankle answers its lean with a PID, and past a set lean the hips join in. 90 settings were tuned on seeds 500 to 519
+(both directions of hip, gains from gentle to stiff, hips always on or from 5°).
+
+| 6 cm heel, push 5 | seeds 500 to 519 (tuning) | seeds 1 to 10 | seeds 1 to 40 |
+|---|---|---|---|
+| standing still | 6 | 4 | 15 |
+| the best of 90 recovery controllers | 6 | 4 | 16 |
+| controllers better than standing still | **0 of 90** | | |
+
+**2. The strongest response there is.** When it leans 3°, ankles and hips go at once to the ends of their travel
+(ankles 45°, hips 60°: three times the actions' 20°), in all nine combinations of directions. On the six pushes
+standing still does not survive for a second (seeds 2, 9, 10, 11, 12 and 15), every one of the 54 runs falls. The
+best combination, ankles and hips both with the lean, holds on 0 to 3 agent steps longer (at most 0.1 s). No servo
+stalls: it is not too weak, the joints cannot move the body enough, fast enough.
+
+The pushes it cannot survive are the ones **along its feet**, forward or backward (344°, 347°, 167°, 206°, 163°,
+171°: 0° is forward). Sideways, its two feet make it wide, and it survives without help.
+
+**3. At push 4, with the heel as built (4 cm)**, seeds 1 to 10: standing still 3, the recovery controller 3, the
+hand rule (ankles against the lean) **5**. So at push 4 a better answer exists, and a learner can be asked to find
+one.
+
+### Conclusion
+
+**Push 5 needs a step; the test as written asks too much.** No controller with ankles and hips, written or
+learned, can keep this figure up when it is pushed 0.5 m/s along its feet, and with a 6 cm heel standing still
+already survives everything else. SIM-27's 9 of 10 at push 5 is not a learning problem until the figure can step.
+
+### Proposed done line for SIM-27
+
+> At push 4 with the stand-in as built, on seeds 1 to 10 never trained on, the trained policy stands more episodes
+> than standing still (3), and the reward, the tries and the failures are shown with honest lines.
+
+The hand rule shows that 5 is reachable; whether more is, nobody has shown. Once a figure can take a step, a second
+line can ask for push 5 again. "9 of 10" should come back only when something, written or learned, has shown it can
+be done.
