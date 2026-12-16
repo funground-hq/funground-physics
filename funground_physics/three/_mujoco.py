@@ -386,6 +386,11 @@ def clear_forces(built: Built) -> None:
     built.data.xfrc_applied[:] = 0
 
 
+def centre_of_mass(built: Built, body) -> np.ndarray:
+    """The body's centre of mass, in the world frame (metres)."""
+    return built.data.xipos[built.body_ids[body]].copy()
+
+
 def mass(built: Built, body) -> float:
     return float(built.model.body_mass[built.body_ids[body]])
 

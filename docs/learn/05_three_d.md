@@ -121,6 +121,22 @@ for line in world.assumptions():
 
 Example 20 drops a steel ball into a printed cup, and saves it for a slicer.
 
+**Will it tip?** Every body has a **balance point**, its *centre of mass*: it behaves as if all its weight were
+there. `body.balance_point` gives it, in metres, in the world. A cup standing on its base goes over once its
+balance point passes beyond the edge of the base. To find the angle, tilt the floor, not the cup:
+
+```python
+table = world.tilt_table(body)       # a board under the cup turns slowly about the edge of its base
+# every frame, after world.update():
+table.update()
+if table.tipped_at is not None:
+    print(table.result())            # "it went over at 50.4°; its balance point predicts 49°"
+```
+
+The cup is never moved by hand: physics alone decides when it goes over. A low stop at the edge keeps it from
+sliding, and the floor turns at 2° a second. That is a choice of model, and `world.assumptions()` says so. In
+example 20, press **t**.
+
 ## How far to trust it
 
 A simulation always leaves something out. FunGround tells you what, with numbers, so you can judge a result for

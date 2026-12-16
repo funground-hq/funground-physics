@@ -198,6 +198,12 @@ class Body:
     def mass(self) -> float:
         return engine.mass(self.built, self)
 
+    @property
+    def balance_point(self) -> tuple[float, float, float]:
+        """The body's centre of mass, in the world, in metres: the point its weight acts as if it were all there.
+        A body resting on its base tips over once this point passes beyond the edge of the base."""
+        return tuple(float(v) for v in engine.centre_of_mass(self.built, self))
+
     # ---- moving it
     def push(self, velocity_change) -> None:
         """Change its velocity at once by (vx, vy, vz) metres a second (a kick, a jump), whatever its mass."""
@@ -388,6 +394,7 @@ class World:
         self.on_touch: Callable[[Body, Body], None] | None = None
         self.on_problem: Callable | None = None   # called with each problem as it is first found (FP-80)
         self._watch = _problems3d.Watch()
+        self._line_sources: list = []       # more of the world's lines (a tilt table's), called by assumptions()
         self._gravity = self._gravity_vector(gravity)
         self._bodies: list[Body] = []
         self._joints: list[Joint] = []
@@ -652,6 +659,13 @@ class World:
         return self._join("weld", a, b, a._start_pos, (0, 0, 1), None, None, 0.0, 0.0)
 
     # ---- how far to trust it (FP-78, FP-80, core's ADR-P3)
+    def tilt_table(self, body: Body, *, rate: float = 2.0, stop: float = 0.003):
+        """Tilt the floor under `body` slowly, about the edge of its base, until it goes over (FP-81). Call the
+        table's update() every frame; table.tipped_at is the angle it went over at, table.predicted what its
+        balance point says. The body is never moved by hand: physics alone decides when it goes over."""
+        from ._tilt import TiltTable
+        return TiltTable(self, body, rate=rate, stop=stop)
+
     def problems(self) -> list:
         """What went wrong or is not known, a sentence each (honest.Explanation), in the order found: engine
         failures (MuJoCo's own status, never a guessed cause), diagnostics (a body too fast for its size, masses

@@ -114,6 +114,8 @@ def world_lines(world) -> list[Assumption]:
         lines.append(Assumption("view", "simplified", "bodies are drawn between the last two steps, so motion looks "
                                 "smooth; the numbers you read are the latest step's", (), "world"))
     lines.extend(default_lines(world))
+    for source in world._line_sources:
+        lines.extend(source())
     for body in world._bodies:
         lines.extend(body_lines(body))
     return lines
