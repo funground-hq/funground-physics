@@ -27,6 +27,10 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `Stand(push_seconds=)`: a push can last longer than SIM-27's 0.1 s (FP-101).
+- `tools/scripted_step.py`: a planned scripted recovery step, from the capture point (FP-101). On SIM-27's push 4 it
+  stands on 4 of the 27 seeds where standing still falls, and falls on 8 of the 13 where standing still stands. It
+  falls short of half; [DD-010](docs/design/DD-010-a-recovery-step.md) says why.
 - `tools/step_spike.py`: a first try at a scripted recovery step (FP-100). It catches 1 of the 6 pushes that need
   one; [DD-010](docs/design/DD-010-a-recovery-step.md) plans the cheapest way to a real step.
 - `tools/check_sim27.py`: SIM-27's adopted done line, checked: at push 4 the trained policy stands 23 of 40
