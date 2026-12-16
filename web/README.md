@@ -16,7 +16,7 @@ Python runs the 3D world in a Web Worker; three.js draws it on the page. The des
 
 ## On the web
 
-The demo is published as a static site (ADR-0030): https://funground-hq.github.io/funground-physics/, with the
+The demo is published as a static site (FP-ADR-0030): https://funground-hq.github.io/funground-physics/, with the
 phone test at `web/phone_test.html`. [docs/developer/browser.md](../docs/developer/browser.md#the-public-site)
 says how it is built, checked and published.
 
@@ -42,7 +42,7 @@ PYODIDE_DIR=... MUJOCO_WHEEL=... node tools/check_demo.mjs    # the whole path, 
 PYODIDE_DIR=... MUJOCO_WHEEL=... node tools/check_input.mjs   # mouse drag, orbit, wheel and a touch drag
 ```
 
-## Input (DD-005, ADR-0029)
+## Input (DD-005, FP-ADR-0029)
 
 The page does not send events to the worker. It keeps the pointer as a state and sends a snapshot,
 `{x, y, pressed, width, height, zoom}`, with each `tick`; the worker calls the sketch's

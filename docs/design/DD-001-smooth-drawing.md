@@ -4,11 +4,11 @@
 |---|---|
 | Stories | FP-23 |
 | Status | Accepted |
-| ADRs | [ADR-0021](../adr/0021-draw-a-blend-of-the-last-two-steps.md) |
+| ADRs | [FP-ADR-0021](../adr/0021-draw-a-blend-of-the-last-two-steps.md) |
 
 ## Problem
 
-Physics moves in fixed steps of 1/60 s (ADR-0003). A screen refreshes at its own rate: 60, 90, 120 or 144 Hz,
+Physics moves in fixed steps of 1/60 s (FP-ADR-0003). A screen refreshes at its own rate: 60, 90, 120 or 144 Hz,
 or unevenly when the browser is busy. On a 90 Hz screen some frames take one step and some none, so a body
 that moves steadily is *drawn* jerkily: still, jump, jump, still…
 
@@ -32,7 +32,7 @@ that moves steadily is *drawn* jerkily: still, jump, jump, still…
 | A. Draw the newest state (today) | simple, no lag | judders whenever frame and step rates differ |
 | B. **Blend the last two states** by how far the clock is into the next step | smooth, exact for steady motion, physics untouched | drawn up to one step (16.7 ms) behind |
 | C. Extrapolate from the newest state by velocity | no lag | overshoots at every bounce and collision, so bodies poke into walls |
-| D. Variable time step | always matches the frame | breaks determinism (ADR-0017) and stability |
+| D. Variable time step | always matches the frame | breaks determinism (FP-ADR-0017) and stability |
 
 **Chosen: B.** This is the standard method from "Fix Your Timestep!" (Glenn Fiedler). One step of lag is too
 small to notice; walls poking through (C) and losing determinism (D) are not.

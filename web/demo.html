@@ -33,7 +33,7 @@ const statusLine = document.getElementById("status");
 const viewer = new Viewer(canvas, { preserveDrawingBuffer: params.has("check") });
 const worker = new Worker("./worker.js", { type: "module" });
 
-// The pointer (mouse, touch or pen) as a state, sent as a snapshot with each tick (ADR-0029, DD-005).
+// The pointer (mouse, touch or pen) as a state, sent as a snapshot with each tick (FP-ADR-0029, DD-005).
 const pointers = new Map();                    // pointerId -> [x, y], while pressed
 let last = [0, 0], zoom = 1, pinch = null, pinched = false;   // pinched: stays until every finger lifts
 const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };

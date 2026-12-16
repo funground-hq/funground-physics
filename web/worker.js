@@ -1,11 +1,11 @@
-// The physics side of the browser demo (DD-002, ADR-0023): Pyodide in a Web Worker.
+// The physics side of the browser demo (DD-002, FP-ADR-0023): Pyodide in a Web Worker.
 //
 // a sketch may also define pointer(world, x, y, pressed, width, height, zoom) to handle input itself, and
 // status(world) -> a small JSON-able dict that the page keeps as demo.status (for checks).
 // page -> worker  {type: "start", pyodide, wheel, package, sketch, options}   URLs; options: the page's query
 //                                                                             string, as sketch.options
 //                 {type: "tick", seconds, pointer}                    one at a time: the page waits for the reply;
-//                   pointer: {x, y, pressed, width, height, zoom}, a snapshot (ADR-0029), or null
+//                   pointer: {x, y, pressed, width, height, zoom}, a snapshot (FP-ADR-0029), or null
 // worker -> page  {type: "status", text}
 //                 {type: "ready", timings}
 //                 {type: "messages", json, stepMs, steps, wireMs}    json: the wire messages, one JSON string;

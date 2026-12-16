@@ -1,13 +1,13 @@
-# ADR-0028: The project lives in its own repository, funground-hq/funground-physics, with CI on
+# FP-ADR-0028: The project lives in its own repository, funground-hq/funground-physics, with CI on
 
 | | |
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-16 |
 | Sprint | 6 |
-| Story / design | FP-58; supersedes [ADR-0020](0020-temporary-home-on-a-branch.md) |
+| Story / design | FP-58; supersedes [FP-ADR-0020](0020-temporary-home-on-a-branch.md) |
 
-**Context.** ADR-0020 kept the project on a branch of `funground-hq/funground` until its own public repository
+**Context.** FP-ADR-0020 kept the project on a branch of `funground-hq/funground` until its own public repository
 could be made. That repository now exists: https://github.com/funground-hq/funground-physics.
 
 **Decision.**
@@ -23,7 +23,7 @@ could be made. That repository now exists: https://github.com/funground-hq/fungr
 
 **Consequences.**
 - Every push is tested on three operating systems. This is also the first check, on Windows and macOS, that
-  `test_the_same_bits_as_everywhere_else` holds (ADR-0027, backlog FP-53).
+  `test_the_same_bits_as_everywhere_else` holds (FP-ADR-0027, backlog FP-53).
 - Links in docs and the package metadata point at the new repository.
 
 **Alternatives.**

@@ -167,7 +167,7 @@ def _index(world, model, data, spec, meshes, geom_parts, spec_bodies) -> Built:
 
 
 def update(built: Built, world, added: list, removed: list) -> Built:
-    """Add and remove free-standing bodies (no joints) in the kept spec and recompile it (FP-61, ADR-0026).
+    """Add and remove free-standing bodies (no joints) in the kept spec and recompile it (FP-61, FP-ADR-0026).
     MuJoCo carries the state of everything that stays. The old Built is used up."""
     spec = built.spec
     for body in removed:

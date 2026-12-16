@@ -1,4 +1,4 @@
-// The three.js viewer for the 3D IR wire format (DD-002, ADR-0022, ADR-0023).
+// The three.js viewer for the 3D IR wire format (DD-002, FP-ADR-0022, FP-ADR-0023).
 //
 //   const viewer = new Viewer(canvas);
 //   for (const message of messages) viewer.apply(message);   // "mesh" once per key, then "frame"

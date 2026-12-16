@@ -1,4 +1,4 @@
-"""FP-31 and ADR-0024: the 3D IR as wire messages, and the 3D core without FunGround."""
+"""FP-31 and FP-ADR-0024: the 3D IR as wire messages, and the 3D core without FunGround."""
 import json
 import subprocess
 import sys
@@ -73,7 +73,7 @@ def test_a_newer_wire_version_is_refused():
 
 
 def test_physics_and_learning_run_without_funground():
-    # ADR-0024: hide FunGround, then use 2D, learning and 3D: build, step, train, colour and serialise.
+    # FP-ADR-0024: hide FunGround, then use 2D, learning and 3D: build, step, train, colour and serialise.
     code = """
 import sys
 sys.modules["funground"] = None                       # import funground now raises ImportError
@@ -164,7 +164,7 @@ def test_the_fast_path_sends_the_same_messages():
     for name, world in _assorted_worlds():
         sender, slow_sent = WireSender(), set()
         for k in range(12):
-            world.update(1 / 60 * (0.5 if k % 3 else 1.5))       # uneven frames: blended poses (ADR-0021)
+            world.update(1 / 60 * (0.5 if k % 3 else 1.5))       # uneven frames: blended poses (FP-ADR-0021)
             frame, scene = world.frame()
             background = None if world.background is None else from_wire_background(world)
             slow = to_wire(frame, scene, slow_sent, n=sender.n, time=world.time, background=background)
@@ -189,4 +189,4 @@ def test_the_frame_is_unchanged_by_the_fast_path():
     assert kinds[4:6] == ["Instance", "Shadow"]                                # the ball and its shadow
     assert kinds[6:] == ["Instance"]                                           # the fixed box: no shadow
     inst = [i for i in world.frame()[0].of(Instance) if i.id == ball.id][0]
-    assert inst.position == pytest.approx(world.drawn_position(ball), abs=1e-9)   # blended (ADR-0021)
+    assert inst.position == pytest.approx(world.drawn_position(ball), abs=1e-9)   # blended (FP-ADR-0021)

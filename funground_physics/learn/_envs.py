@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 
-try:                                       # only draw_extras() needs FunGround (ADR-0024)
+try:                                       # only draw_extras() needs FunGround (FP-ADR-0024)
     import funground as f
 except ImportError:
     f = None

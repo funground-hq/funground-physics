@@ -17,9 +17,9 @@
 **Acceptance criteria**
 - [x] `docs/process/` describes the lifecycle, Definitions of Ready and Done, and has templates
 - [x] `docs/plan/` has the epics, a page per sprint and a backlog
-- [x] D1–D18 are ADR-0001–0018, one file each, with an index; `decisions.md` points to them
+- [x] D1–D18 are FP-ADR-0001–0018, one file each, with an index; `decisions.md` points to them
 
-**Design:** none needed · **ADRs:** ADR-0019 · **Status:** done
+**Design:** none needed · **ADRs:** FP-ADR-0019 · **Status:** done
 
 **Done notes:** `docs/process/` (lifecycle, DoR/DoD, 4 templates); `docs/plan/` (epics, sprints 1–4, backlog);
 `docs/adr/` has 0001–0018, one file each, plus an index. `decisions.md` links each D to its ADR. Commit `af69b16`.
@@ -34,7 +34,7 @@
 - [x] `ci/run_checks.sh` runs the tests, the examples and the docs link check, and exits non-zero on failure
 - [x] `ci/github-actions.yml` runs the same checks on Linux, Windows and macOS (to activate after the move)
 
-**Design:** none needed · **ADRs:** ADR-0020 · **Status:** done
+**Design:** none needed · **ADRs:** FP-ADR-0020 · **Status:** done
 
 **Done notes:** branch pushed and its tip checked against the local one; `/home/user/git/funground-physics.git`
 mirrors it (it does not outlive the container). `ci/run_checks.sh` runs the tests and `tools/check_links.py`,
@@ -67,7 +67,7 @@ it does not judder when frames and steps do not line up.
 - [x] physics results are unchanged: `state_hash` is the same with and without smoothing
 - [x] a test steps at 1/90 s frames and checks that drawn positions move evenly
 
-**Design:** [DD-001](../design/DD-001-smooth-drawing.md) · **ADRs:** [ADR-0021](../adr/0021-draw-a-blend-of-the-last-two-steps.md) · **Status:** done
+**Design:** [DD-001](../design/DD-001-smooth-drawing.md) · **ADRs:** [FP-ADR-0021](../adr/0021-draw-a-blend-of-the-last-two-steps.md) · **Status:** done
 
 **Done notes:** in 2D and 3D. Tests: even motion at 1/90 s frames with `smooth` on and judder with it off;
 `state_hash` the same either way; `move_to` drawn at once; the 3D frame's instance uses the blended pose.

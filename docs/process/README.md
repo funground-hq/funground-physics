@@ -3,7 +3,7 @@
 funground-physics is built in **sprints** of **stories**. Every story starts from a plan, and a bigger one
 also gets a design. Every decision that would be costly to reverse is written down as an **ADR**. The
 process lives in this repository as Markdown, next to the code it describes ("docs as code"), so a reviewer
-sees the plan, the design, the decision and the code in one place. See [ADR-0019](../adr/0019-process-in-the-repository.md).
+sees the plan, the design, the decision and the code in one place. See [FP-ADR-0019](../adr/0019-process-in-the-repository.md).
 
 ## The words
 
@@ -31,7 +31,7 @@ sees the plan, the design, the decision and the code in one place. See [ADR-0019
    criteria and an estimate in points: 1 is an hour, 3 half a day, 5 a day) and the risks.
 2. **Design.** A story of 3 points or more, or anything touching a public API, the 3D IR or the browser, gets
    a design doc in [`docs/design/`](../design/) before the code. A decision in it that would be hard to undo
-   becomes an ADR in [`docs/adr/`](../adr/).
+   becomes an ADR in [`docs/adr/`](../adr/), named FP-ADR-NNNN (FP-72: core FunGround has its own ADR-NNN).
 3. **Build.** Commits name their story: `FP-31: serialise frames to the wire format`. Tests come with the
    code, in the same commit.
 4. **Verify.** The Definition of Done, below.

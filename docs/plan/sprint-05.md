@@ -45,11 +45,11 @@ The phone budget rises from about 20 to about 30 moving bodies at 60 fps (estima
 - [x] adding a body to a 40-body world costs under 5 ms in Pyodide (Sprint 3: about 20 ms)
 - [x] the `state_hash` checks still agree between native and Pyodide
 
-**Design:** [DD-004](../design/DD-004-adding-bodies-without-a-rebuild.md) · **ADRs:** [ADR-0026](../adr/0026-add-and-remove-bodies-by-recompiling-the-kept-spec.md) · **Status:** done
+**Design:** [DD-004](../design/DD-004-adding-bodies-without-a-rebuild.md) · **ADRs:** [FP-ADR-0026](../adr/0026-add-and-remove-bodies-by-recompiling-the-kept-spec.md) · **Status:** done
 
 **Done notes:** measured first (`wasm/rebuild_bench.py`, `wasm/run_py.mjs`). That found a bug: the state copy
 ran `mj_forward` twice per body, so a rebuild grew with the square of the bodies. Then the design: DD-004 and
-ADR-0026, keep the MjSpec and `recompile` when only free bodies come and go. Tests in
+FP-ADR-0026, keep the MjSpec and `recompile` when only free bodies come and go. Tests in
 `tests/test_incremental.py` (5, written first) hold the two paths to the same `state_hash`, bit for bit.
 
 | adding one body (Pyodide, Node) | Sprint 3 | copy fixed | now |
@@ -61,7 +61,7 @@ ADR-0026, keep the MjSpec and `recompile` when only free bodies come and go. Tes
 
 The target (under 5 ms for 40) was met in 3 of 4 runs. MuJoCo's recompile is 2.4 ms of it at best, and our code
 about 1.6 ms. Found while checking native against Pyodide: `math.cos` differs in the last bit between the two
-platforms' maths libraries. That is fixed by ADR-0027, and the three Pyodide scenes match bit for bit again.
+platforms' maths libraries. That is fixed by FP-ADR-0027, and the three Pyodide scenes match bit for bit again.
 
 
 ### FP-62: Measure on real phones (points: 2)
@@ -84,7 +84,7 @@ platforms' maths libraries. That is fixed by ADR-0027, and the three Pyodide sce
 - Found two bugs on the way:
   - a quadratic state copy on every rebuild
   - a last-bit difference in `math.cos` between platforms, which broke bit-identical results for some angles
-    (ADR-0027)
+    (FP-ADR-0027)
 - Checked at close with `ci/run_checks.sh --browser`: everything passed, and three scenes are bit-identical
   between native and Pyodide.
 

@@ -1,4 +1,4 @@
-"""Arithmetic that gives the same bits on every computer (ADR-0017, Sprint 5).
+"""Arithmetic that gives the same bits on every computer (FP-ADR-0017, Sprint 5).
 
 The physics engines are deterministic, but the numbers we hand them must be too. Two things are not:
 - the platform's maths library: `math.sin` and `math.cos` come from glibc natively and from musl in Pyodide, and
@@ -7,7 +7,7 @@ The physics engines are deterministic, but the numbers we hand them must be too.
   an add into one rounding (FMA) on one machine and not on another.
 
 IEEE 754 requires + - * / and sqrt to be correctly rounded, so they are the same everywhere. Everything here is
-built from them, in plain Python (which never fuses operations). Pure Python: the 2D core may use it (ADR-0014).
+built from them, in plain Python (which never fuses operations). Pure Python: the 2D core may use it (FP-ADR-0014).
 """
 from __future__ import annotations
 

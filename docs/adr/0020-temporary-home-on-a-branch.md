@@ -1,8 +1,8 @@
-# ADR-0020: A temporary home on a branch of funground-hq/funground
+# FP-ADR-0020: A temporary home on a branch of funground-hq/funground
 
 | | |
 |---|---|
-| Status | Superseded by [ADR-0028](0028-the-project-lives-in-funground-hq-funground-physics.md) |
+| Status | Superseded by [FP-ADR-0028](0028-the-project-lives-in-funground-hq-funground-physics.md) |
 | Date | 2026-12-16 |
 | Sprint | 2 |
 | Story / design | FP-21 |

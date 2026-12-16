@@ -63,7 +63,7 @@ ball = cup_world.ball((0.01, 0, 0.8), 0.15)
 for _ in range(120):
     cup_world.step()
 
-# FP-61: bodies added and removed on the way (the incremental path, ADR-0026) must give the same world too.
+# FP-61: bodies added and removed on the way (the incremental path, FP-ADR-0026) must give the same world too.
 churn = three.World()
 churn.ground()
 churn_bodies = [churn.ball((i * 0.3 - 1, 0, 1 + i * 0.2), 0.25) for i in range(8)]

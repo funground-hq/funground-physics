@@ -4,7 +4,7 @@
 |---|---|
 | Stories | FP-NN, … |
 | Status | Draft / Accepted / Built |
-| ADRs | ADR-NNNN |
+| ADRs | FP-ADR-NNNN |
 
 ## Problem
 What is missing or wrong, for whom.

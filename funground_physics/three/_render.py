@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 
-try:                                   # the 3D core works without FunGround; only drawing needs it (ADR-0024)
+try:                                   # the 3D core works without FunGround; only drawing needs it (FP-ADR-0024)
     import funground as f
 except ImportError:
     f = None

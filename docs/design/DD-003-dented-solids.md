@@ -4,7 +4,7 @@
 |---|---|
 | Stories | FP-40 |
 | Status | Accepted |
-| ADRs | [ADR-0025](../adr/0025-dented-solids-collide-as-boxes-from-voxels.md) (how solids are split) |
+| ADRs | [FP-ADR-0025](../adr/0025-dented-solids-collide-as-boxes-from-voxels.md) (how solids are split) |
 
 ## Problem
 
@@ -49,7 +49,7 @@ Measured on a cup (192 vertices, 380 triangles) on this machine:
 A **voxel** is a small cube of a 3D grid, the 3D cousin of a pixel.
 
 **Chosen:** voxels merged into boxes, built in. CoACD, or any other tool, is still usable: `collide=` also
-takes a list of pieces made by hand, by Manifold or by `three.convex_pieces(mesh, method="coacd")`. ADR-0025
+takes a list of pieces made by hand, by Manifold or by `three.convex_pieces(mesh, method="coacd")`. FP-ADR-0025
 records why the better tool is not used automatically when installed.
 
 ## Design

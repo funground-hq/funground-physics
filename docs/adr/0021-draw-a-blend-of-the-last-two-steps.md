@@ -1,4 +1,4 @@
-# ADR-0021: Draw a blend of the last two physics steps
+# FP-ADR-0021: Draw a blend of the last two physics steps
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 | Sprint | 2 |
 | Story / design | FP-23, [DD-001](../design/DD-001-smooth-drawing.md) |
 
-**Context.** Fixed physics steps (ADR-0003) and a screen's refresh rate do not line up, so motion judders on
+**Context.** Fixed physics steps (FP-ADR-0003) and a screen's refresh rate do not line up, so motion judders on
 90/120/144 Hz screens and whenever the browser drops a frame.
 
 **Decision.**

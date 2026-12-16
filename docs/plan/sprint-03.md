@@ -26,9 +26,9 @@
 
 **Acceptance criteria**
 - [x] DD-002 describes the messages, versioning, the coordinate convention and how meshes are cached
-- [x] ADR-0022 records the format choice (JSON with base64 typed arrays) and the alternatives
+- [x] FP-ADR-0022 records the format choice (JSON with base64 typed arrays) and the alternatives
 
-**Design:** [DD-002](../design/DD-002-3d-in-the-browser.md) · **ADRs:** ADR-0022, and ADR-0023 (worker and page), ADR-0024 (3D core without FunGround), which the design needed · **Status:** done
+**Design:** [DD-002](../design/DD-002-3d-in-the-browser.md) · **ADRs:** FP-ADR-0022, and FP-ADR-0023 (worker and page), FP-ADR-0024 (3D core without FunGround), which the design needed · **Status:** done
 
 **Done notes:** DD-002 compares the options for the format and for where things run, then specifies messages
 v1, the pull protocol, the files and a test for each criterion.
@@ -43,12 +43,12 @@ frames can cross from the worker to the page.
 - [x] `from_wire` round-trips to equal `Frame` and `Mesh` objects (test)
 - [x] a frame of a 20-body scene is under 4 KB of JSON (measured)
 
-**Design:** DD-002 · **ADRs:** ADR-0022 · **Status:** done
+**Design:** DD-002 · **ADRs:** FP-ADR-0022 · **Status:** done
 
 **Done notes:** `three/_wire.py` (`to_wire`, `from_wire`, `WireSender`), tests in `tests/test_wire.py`.
 Measured: a 20-body frame is **3645 bytes**; the first frame with 4 meshes is 22875 bytes. Making the worker
 run without FunGround showed that the whole package, not only `three`, imported FunGround at load time:
-ADR-0024 now covers the package. Colour names fall back to a copy of FunGround's own (X11) table, kept in step
+FP-ADR-0024 now covers the package. Colour names fall back to a copy of FunGround's own (X11) table, kept in step
 by `tools/sync_colornames.py`.
 
 ### FP-32: A three.js viewer for the wire format (points: 5)
@@ -61,7 +61,7 @@ with real lighting and shadows.
 - [x] checked in headless Chromium: a screenshot shows the scene, and the pixels under known bodies have their colours
 - [x] it converts z-up (ours) to y-up (three.js) in one place
 
-**Design:** DD-002 · **ADRs:** ADR-0023 · **Status:** done
+**Design:** DD-002 · **ADRs:** FP-ADR-0023 · **Status:** done
 
 **Done notes:** `web/viewer.js` (three.js 0.187, from npm via `web/package.json`), `web/viewer_check.html`,
 `tools/record_stream.py`, `tools/check_viewer.mjs` (headless Chromium with software WebGL). The pixels under the
@@ -100,7 +100,7 @@ the whole path is proven.
 - [x] checked in headless Chromium: bodies move between two screenshots; the frame rate is measured and recorded
 - [x] `tools/serve_web.py` serves it locally with the right headers and paths
 
-**Design:** DD-002 · **ADRs:** ADR-0023 · **Status:** done
+**Design:** DD-002 · **ADRs:** FP-ADR-0023 · **Status:** done
 
 **Done notes:** `web/demo.html`, `web/worker.js`, `web/demo_world.py`, `tools/serve_web.py`, `tools/check_demo.mjs`;
 how to run it is in [web/README.md](../../web/README.md). Measured in headless Chromium with software WebGL
@@ -116,7 +116,7 @@ how to run it is in [web/README.md](../../web/README.md). Measured in headless C
 | pixels changed in 5–8 s | 40–42 % |
 
 The worst ticks are the ones that add a shape: adding or removing a body rebuilds the MuJoCo model
-(ADR-0010). That is backlog story FP-61.
+(FP-ADR-0010). That is backlog story FP-61.
 
 ![The browser demo](../images/browser_demo.png)
 
@@ -135,7 +135,7 @@ The worst ticks are the ones that add a shape: adding or removing a body rebuild
   renderer.
 - Pyodide's results are bit-identical to native Python's (the same `state_hash`).
 - Found while building:
-  - The whole package imported FunGround (ADR-0024 widened) and Box2D at load. The 2D names now load on
+  - The whole package imported FunGround (FP-ADR-0024 widened) and Box2D at load. The 2D names now load on
     first use, so the 3D page downloads neither Box2D nor cffi.
   - A 64-bit hash compared in JavaScript is rounded above 2⁵³, so it is printed as hex.
   - Adding a body costs a full model rebuild: about 20 ms in the browser (FP-61).

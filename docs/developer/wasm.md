@@ -124,9 +124,9 @@ from it: the same `qpos`, the same contact hash.
 **The package's own 3D world in Pyodide (FP-33).** `wasm/three_smoke.mjs` loads numpy and the slim MuJoCo
 wheel, copies `funground_physics` in, and runs `wasm/three_scene.py`: 20 bodies fall on a floor for 300 steps.
 The same file runs natively, and the two `state_hash`es must be equal. They are: `c79e9b5e4827f6b0` from
-x86_64 Python 3.13 and from wasm32 Python 3.14 (`d80da3a37621a342` since ADR-0027 changed how rotations are
+x86_64 Python 3.13 and from wasm32 Python 3.14 (`d80da3a37621a342` since FP-ADR-0027 changed how rotations are
 computed). Since Sprint 5 it also checks a ball in a cup (FP-40) and bodies added and removed (FP-61). That last
-check found that `math.cos` differs in the last bit between glibc and musl: see ADR-0027. Neither FunGround nor Box2D is loaded (ADR-0024): the package's
+check found that `math.cos` differs in the last bit between glibc and musl: see FP-ADR-0027. Neither FunGround nor Box2D is loaded (FP-ADR-0024): the package's
 top-level 2D names now load when first used, so a 3D-only page does not download Box2D and cffi.
 
 | Measured (Node 22, this scene) | Pyodide | Native |
@@ -171,7 +171,7 @@ After FP-63 (Sprint 5) built the messages from arrays, the same run gives:
 **Budget:** on a mid-range phone, **up to 30 moving bodies** for a smooth 60 fps (20 before FP-63), **up to
 40** at 30 fps.
 Above 60 bodies, desktop only. When the worker falls behind, the world slows down rather than stuttering:
-`update()` runs at most 8 steps a frame (ADR-0003).
+`update()` runs at most 8 steps a frame (FP-ADR-0003).
 
 **Levers**, measured natively:
 - `World(substeps=4)` makes a step about 30 % cheaper (0.96 → 0.67 ms for 30 bodies), with stiffer contacts

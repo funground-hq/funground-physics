@@ -71,7 +71,7 @@ class World:
         self._layers: dict[str, int] = {"default": 1}
         self._ignored: set[frozenset[str]] = set()
         self._drag = None                   # (mouse joint, body) while the mouse drags a body
-        self.smooth = True                  # draw bodies between the last two steps (ADR-0021)
+        self.smooth = True                  # draw bodies between the last two steps (FP-ADR-0021)
         self._previous: dict = {}           # body -> its Box2D pose before the last step, for smooth drawing
         self._alpha = 1.0                   # how far the clock is into the next step: 1 draws the newest state
 
@@ -537,5 +537,5 @@ class World:
 
     def draw(self, *, joints: bool = True) -> None:
         """Draw every body (and, unless joints=False, every joint) with funground."""
-        from . import _draw2d                # drawing needs FunGround; the physics does not (ADR-0024)
+        from . import _draw2d                # drawing needs FunGround; the physics does not (FP-ADR-0024)
         _draw2d.draw_world(self, joints)

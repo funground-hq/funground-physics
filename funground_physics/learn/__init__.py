@@ -21,7 +21,7 @@ from ._spaces import Box, Discrete
 
 def __getattr__(name):
     # The player opens a FunGround window, so it is imported only when asked for: training needs no FunGround
-    # (ADR-0024).
+    # (FP-ADR-0024).
     if name in ("Player", "play", "keyboard_action"):
         from . import _play
         return getattr(_play, name)

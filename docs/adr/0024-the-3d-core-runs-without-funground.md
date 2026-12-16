@@ -1,4 +1,4 @@
-# ADR-0024: The physics and learning core runs without FunGround installed
+# FP-ADR-0024: The physics and learning core runs without FunGround installed
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-"""FP-61 (DD-004, ADR-0026): free bodies are added and removed by recompiling the kept spec, and that gives exactly
+"""FP-61 (DD-004, FP-ADR-0026): free bodies are added and removed by recompiling the kept spec, and that gives exactly
 the same world as a full rebuild."""
 import pytest
 

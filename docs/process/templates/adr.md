@@ -1,8 +1,8 @@
-# ADR-NNNN: title
+# FP-ADR-NNNN: title
 
 | | |
 |---|---|
-| Status | Proposed / Accepted / Superseded by ADR-NNNN |
+| Status | Proposed / Accepted / Superseded by FP-ADR-NNNN |
 | Date | YYYY-MM-DD |
 | Sprint | N |
 | Story / design | FP-NN, DD-NNN |

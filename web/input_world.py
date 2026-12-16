@@ -1,7 +1,7 @@
 """The input check's world (FP-67): one box on a floor, nothing else moving, so a check can tell what input did.
 
 Drag the box and it follows the pointer; drag empty space and the camera turns; the wheel or a pinch zooms.
-The worker calls world.handle_pointer(...) with the page's pointer snapshot before each update (ADR-0029).
+The worker calls world.handle_pointer(...) with the page's pointer snapshot before each update (FP-ADR-0029).
 """
 from funground_physics import three
 

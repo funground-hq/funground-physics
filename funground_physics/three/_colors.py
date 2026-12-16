@@ -1,4 +1,4 @@
-"""Colours without FunGround (ADR-0024): the same names and forms f.color() takes, for a world running where FunGround is
+"""Colours without FunGround (FP-ADR-0024): the same names and forms f.color() takes, for a world running where FunGround is
 not installed (a browser worker, a training server). When FunGround is installed, its own parser is used."""
 from __future__ import annotations
 

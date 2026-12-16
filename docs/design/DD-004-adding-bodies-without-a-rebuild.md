@@ -4,11 +4,11 @@
 |---|---|
 | Stories | FP-61 |
 | Status | Accepted |
-| ADRs | [ADR-0026](../adr/0026-add-and-remove-bodies-by-recompiling-the-kept-spec.md) |
+| ADRs | [FP-ADR-0026](../adr/0026-add-and-remove-bodies-by-recompiling-the-kept-spec.md) |
 
 ## Problem
 
-The 3D world is an engine-neutral description that is turned into a MuJoCo model when it changes (ADR-0007).
+The 3D world is an engine-neutral description that is turned into a MuJoCo model when it changes (FP-ADR-0007).
 Every change rebuilds everything: Python makes a new MjSpec (MuJoCo's editable model description), MuJoCo
 compiles it, and the state is copied across body by body. In the browser demo, a world of about 40 bodies
 hitched for about 20 ms each time a shape was added. Games add and remove things all the time.
@@ -89,7 +89,7 @@ Two findings:
 |---|---|---|
 | FP-61 | Names are read from the model's name table in one pass, not with `model.body(name)` each | in Pyodide the per-name accessor was most of what remained: 5.3 → 4.7 ms for 40 bodies |
 | FP-61 | Scripted bodies' targets are carried across both kinds of rebuild | a full rebuild used to send a moved scripted body back to where it was made |
-| FP-61 | Found a platform difference in `math.cos`, not in the incremental path; fixed by ADR-0027 | the new add-and-remove scene gave different hashes natively and in Pyodide; a box made at 63° started with a quaternion one bit apart |
+| FP-61 | Found a platform difference in `math.cos`, not in the incremental path; fixed by FP-ADR-0027 | the new add-and-remove scene gave different hashes natively and in Pyodide; a box made at 63° started with a quaternion one bit apart |
 
 ## In short
 

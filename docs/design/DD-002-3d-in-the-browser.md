@@ -4,14 +4,14 @@
 |---|---|
 | Stories | FP-30, FP-31, FP-32, FP-33, FP-34 |
 | Status | Accepted |
-| ADRs | [ADR-0022](../adr/0022-a-wire-format-for-the-3d-ir.md) (wire format), [ADR-0023](../adr/0023-physics-in-a-worker-three-js-on-the-page.md) (worker and page), [ADR-0024](../adr/0024-the-3d-core-runs-without-funground.md) (3D core without FunGround) |
+| ADRs | [FP-ADR-0022](../adr/0022-a-wire-format-for-the-3d-ir.md) (wire format), [FP-ADR-0023](../adr/0023-physics-in-a-worker-three-js-on-the-page.md) (worker and page), [FP-ADR-0024](../adr/0024-the-3d-core-runs-without-funground.md) (3D core without FunGround) |
 
 ## Problem
 
 The 3D world runs on the desktop and draws itself with FunGround polygons from a numpy renderer: fine for
 learning, but about 30–40 ms a frame and flat-shaded. The browser has WebGL and three.js. The MuJoCo wheel now
 runs in Pyodide (FP-10, FP-24). The missing piece is a path from the Python world to a GPU renderer that
-keeps the renderer-independent 3D IR (ADR-0008) as the only contract.
+keeps the renderer-independent 3D IR (FP-ADR-0008) as the only contract.
 
 ## Goals and non-goals
 
@@ -76,7 +76,7 @@ Every message is a JSON object with `"v": 1` and a `"type"`. Positions are in me
 ```
 
 - **Meshes** are sent once. The sender keeps the set of keys it has sent (`sent`), and sends a mesh message
-  before the first frame that uses it. Keys are content hashes (ADR-0008), so two identical solids share one.
+  before the first frame that uses it. Keys are content hashes (FP-ADR-0008), so two identical solids share one.
 - **Little-endian float32** is what every browser and Pyodide use. float32 is enough for drawing: under a
   micrometre at room scale. The physics stays float64.
 - **Version.** A viewer refuses messages with a higher `v`. New fields are added with defaults; changing a
@@ -98,7 +98,7 @@ Every message is a JSON object with `"v": 1` and a `"type"`. Positions are in me
 | `demo_world.py` | the demo's world: falling shapes on a floor |
 | `tools/serve_web.py` | serves `web/`, three.js, Pyodide, the wheels and a zip of the package |
 
-### Without FunGround (ADR-0024)
+### Without FunGround (FP-ADR-0024)
 
 `three` imports FunGround only where it draws or reads input, and parses colours itself when FunGround is not
 installed (the CSS colour names, hex and tuples, the same as FunGround accepts). So the world and its wire

@@ -5,6 +5,6 @@
 **Acceptance criteria**
 - [ ] … (checkable: a test name, a measurement, a screenshot)
 
-**Design:** DD-NNN (or "none needed")  ·  **ADRs:** ADR-NNNN  ·  **Status:** planned | in progress | done | slipped
+**Design:** DD-NNN (or "none needed")  ·  **ADRs:** FP-ADR-NNNN  ·  **Status:** planned | in progress | done | slipped
 
 **Done notes:** how each criterion was checked; commits.

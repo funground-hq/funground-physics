@@ -1,4 +1,4 @@
-"""FP-66 (DD-005, ADR-0029): pointer handling for any host, with or without FunGround."""
+"""FP-66 (DD-005, FP-ADR-0029): pointer handling for any host, with or without FunGround."""
 import subprocess
 import sys
 

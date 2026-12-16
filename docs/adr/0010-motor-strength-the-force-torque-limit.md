@@ -1,4 +1,4 @@
-# ADR-0010: Motor strength = the force/torque limit
+# FP-ADR-0010: Motor strength = the force/torque limit
 
 | | |
 |---|---|

@@ -30,14 +30,14 @@ share the ABI. A Pyodide upgrade means rebuilding both wheels below.
   with pyodide-build, the xbuildenv). Then `wasm/build_box2d.sh` (about 1 minute) and `wasm/build_mujoco.sh`
   (about 10 minutes on 4 cores). Both scripts check the source archive's SHA-256 and refuse a wrong ABI. Neither
   is built in CI yet.
-- **Loading is lazy** (ADR-0024): 3D does not import Box2D, and 2D does not import MuJoCo or numpy. Play can load
+- **Loading is lazy** (FP-ADR-0024): 3D does not import Box2D, and 2D does not import MuJoCo or numpy. Play can load
   each wheel the first time a sketch imports it.
 - **Checks:** `wasm/smoke.mjs` (2D) and `wasm/three_smoke.mjs` (3D: the same bits as native).
 - **No special headers:** nothing uses `SharedArrayBuffer` (memory shared between threads), so no COOP/COEP
   headers are needed. The public demo runs from plain GitHub Pages:
   https://funground-hq.github.io/funground-physics/
 
-## 3. Could our worker setup (ADR-0023) become Play's?
+## 3. Could our worker setup (FP-ADR-0023) become Play's?
 
 **Recommendation: no second runtime. Play keeps its own worker; physics plugs into it.**
 
@@ -47,7 +47,7 @@ share the ABI. A Pyodide upgrade means rebuilding both wheels below.
 │ 2D: Play's canvas, as now │  ───────────────▶ │ FunGround sketches, as now                     │
 │ 3D: web/viewer.js         │  ◀─────────────── │ + funground_physics (2D draws through          │
 │     (three.js; knows no   │   wire messages   │   FunGround; 3D sends WireSender.messages())   │
-│      physics)             │   (ADR-0022)      │ + solids, circuits                             │
+│      physics)             │   (FP-ADR-0022)      │ + solids, circuits                             │
 └───────────────────────────┘                   └───────────────────────────────────────────────┘
 ```
 
@@ -59,7 +59,7 @@ share the ABI. A Pyodide upgrade means rebuilding both wheels below.
 - **Our `web/worker.js` is a reference, not a runtime.** It is about 70 lines of protocol, which Play can copy
   into its own worker:
   - the page pulls one frame at a time (`tick`) and waits for the answer, so frames never queue up;
-  - each tick carries the pointer as a snapshot (ADR-0029);
+  - each tick carries the pointer as a snapshot (FP-ADR-0029);
   - Python answers with the wire messages.
 - **Running two Pyodides on one page would cost twice the memory** (about 100 MB each) and twice the load time.
 

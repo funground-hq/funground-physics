@@ -4,13 +4,13 @@
 |---|---|
 | Stories | FP-66, FP-67, FP-68 |
 | Status | Accepted |
-| ADRs | [ADR-0029](../adr/0029-input-crosses-to-the-worker-as-a-snapshot-with-each-tick.md) |
+| ADRs | [FP-ADR-0029](../adr/0029-input-crosses-to-the-worker-as-a-snapshot-with-each-tick.md) |
 
 ## Problem
 
 The browser demo can only be watched. On the desktop, `world.drag(f.mouse_x, f.mouse_y, f.is_mouse_pressed)`
 and `world.look_with_mouse()` let a learner pick shapes up and look around. Both read FunGround's mouse and canvas
-size, and the browser worker has no FunGround (ADR-0024). The page, which has the pointer, has no physics.
+size, and the browser worker has no FunGround (FP-ADR-0024). The page, which has the pointer, has no physics.
 
 ## Goals and non-goals
 
@@ -45,7 +45,7 @@ size, and the browser worker has no FunGround (ADR-0024). The page, which has th
                                                                      ▼
                                      sketch.pointer(world, **pointer) if the sketch has one, else
                                      world.handle_pointer(**pointer)
-                                       pressed on a free body ─▶ drag it (the desktop's spring, ADR-0013 thrust)
+                                       pressed on a free body ─▶ drag it (the desktop's spring, FP-ADR-0013 thrust)
                                        pressed on nothing     ─▶ orbit by the movement since the last tick
                                        zoom ≠ 1               ─▶ view.zoom(zoom)
                                      then sketch.update(world, seconds)

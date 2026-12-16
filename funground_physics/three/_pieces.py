@@ -1,4 +1,4 @@
-"""Convex pieces for dented solids (DD-003, ADR-0025).
+"""Convex pieces for dented solids (DD-003, FP-ADR-0025).
 
 MuJoCo collides a mesh as its convex hull, so a cup collides as if it were full. `box_pieces` splits a closed mesh
 into boxes that fill it: the cells of a voxel grid whose centres are inside the solid, merged greedily into as

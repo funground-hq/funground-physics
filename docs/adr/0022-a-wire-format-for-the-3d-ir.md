@@ -1,4 +1,4 @@
-# ADR-0022: A versioned wire format for the 3D IR: JSON with base64 float32 arrays
+# FP-ADR-0022: A versioned wire format for the 3D IR: JSON with base64 float32 arrays
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 | Sprint | 3 |
 | Story / design | FP-30, FP-31, [DD-002](../design/DD-002-3d-in-the-browser.md) |
 
-**Context.** The 3D IR (ADR-0008) exists as Python objects. A browser renderer, a desktop GPU renderer or a
+**Context.** The 3D IR (FP-ADR-0008) exists as Python objects. A browser renderer, a desktop GPU renderer or a
 file needs it as data. Frames go out 60 times a second; meshes are large but rarely change.
 
 **Decision.**

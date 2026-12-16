@@ -1,4 +1,4 @@
-"""FP-40 (DD-003, ADR-0025): dented solids collide as they look, through convex pieces."""
+"""FP-40 (DD-003, FP-ADR-0025): dented solids collide as they look, through convex pieces."""
 import subprocess
 import sys
 

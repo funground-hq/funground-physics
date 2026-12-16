@@ -1,4 +1,4 @@
-"""FP-70: build the static site of the browser demo (DD-006, ADR-0030).
+"""FP-70: build the static site of the browser demo (DD-006, FP-ADR-0030).
 
     python tools/build_site.py --pyodide PATH/TO/pyodide --wheel PATH/TO/mujoco_core-...wasm32.whl [--out _site]
 

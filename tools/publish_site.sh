@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FP-70 (ADR-0030): publish the built site (tools/build_site.py, checked by tools/check_site.mjs) as the single
+# FP-70 (FP-ADR-0030): publish the built site (tools/build_site.py, checked by tools/check_site.mjs) as the single
 # commit of the gh-pages branch. The branch holds build output only, so it is replaced, not appended to.
 #   tools/publish_site.sh [REMOTE]        default remote: origin
 # GitHub Pages serves the branch (Settings → Pages: deploy from gh-pages, / (root)), a minute or so later.

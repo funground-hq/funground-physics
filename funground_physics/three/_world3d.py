@@ -16,7 +16,7 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-try:                                   # only drawing, input and the frame clock need FunGround (ADR-0024)
+try:                                   # only drawing, input and the frame clock need FunGround (FP-ADR-0024)
     import funground as f
 except ImportError:
     f = None
@@ -375,9 +375,9 @@ class World:
         self._pointer = (False, 0.0, 0.0)                 # pressed, x, y at the last handle_pointer
         self._looking = False                             # a press on nothing: the pointer turns the view
         self._drag = None
-        self.smooth = True                  # draw between the last two steps (ADR-0021)
+        self.smooth = True                  # draw between the last two steps (FP-ADR-0021)
         self._previous = None               # (geom positions, geom matrices, built) before the last step
-        self._incremental = True            # add and remove free bodies by recompiling (ADR-0026)
+        self._incremental = True            # add and remove free bodies by recompiling (FP-ADR-0026)
         self._full_change = False           # a change since the last build that only a full rebuild can apply
         self._builds = {"full": 0, "incremental": 0}
         self._alpha = 1.0                   # how far the clock is into the next step: 1 draws the newest state
@@ -417,7 +417,7 @@ class World:
 
     def _changed(self, body: "Body | None" = None) -> None:
         """Something in the description changed. Only a new body getting its parts can be applied by
-        recompiling (ADR-0026); anything else, or a change to a body already built, needs a full rebuild."""
+        recompiling (FP-ADR-0026); anything else, or a change to a body already built, needs a full rebuild."""
         self._dirty = True
         if body is None or (self._built is not None and body in self._built.body_ids):
             self._full_change = True
@@ -446,7 +446,7 @@ class World:
         self._after_build(old)
 
     def _after_build(self, old) -> None:
-        """What both ways of building finish with, so that they give the same world (ADR-0026)."""
+        """What both ways of building finish with, so that they give the same world (FP-ADR-0026)."""
         b = self._built
         self._dirty = False
         self._full_change = False
@@ -705,7 +705,7 @@ class World:
 
     # ---- looking and pointing
     def _blended(self, b, positions, matrices):
-        """Geom poses between the last two steps (ADR-0021): positions linearly; rotation matrices linearly with
+        """Geom poses between the last two steps (FP-ADR-0021): positions linearly; rotation matrices linearly with
         their columns made unit length again (at a few degrees a step, as good as true rotation blending)."""
         previous = self._previous
         if not self.smooth or self._alpha >= 1.0 or previous is None or previous[2] is not b \
@@ -881,7 +881,7 @@ class World:
         pressed, and the canvas's size. Pressing on a free body picks it up and drags it (see drag); pressing on
         nothing turns the view as the pointer moves. `zoom` is how much closer to come since the last call
         (1.1 for a wheel notch towards you, a pinch's ratio of finger distances); 1 is none. Returns the body
-        being held, or None. The browser worker calls it for each tick (ADR-0029).
+        being held, or None. The browser worker calls it for each tick (FP-ADR-0029).
         """
         if width is not None and height is not None:
             self.screen = (float(width), float(height))

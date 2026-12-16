@@ -1,4 +1,4 @@
-# ADR-0015: Tiny pure-Python learners
+# FP-ADR-0015: Tiny pure-Python learners
 
 | | |
 |---|---|

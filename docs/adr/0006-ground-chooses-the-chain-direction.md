@@ -1,4 +1,4 @@
-# ADR-0006: `ground()` chooses the chain direction
+# FP-ADR-0006: `ground()` chooses the chain direction
 
 | | |
 |---|---|

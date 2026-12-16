@@ -22,7 +22,7 @@ installing anything or running a server.
 - [x] the site is pushed to the `gh-pages` branch, with the licences of what it redistributes
 - [x] `demo.html`'s default addresses are relative, so the same page works locally and on the site
 
-**Design:** [DD-006](../design/DD-006-the-demo-on-a-public-page.md) · **ADRs:** [ADR-0030](../adr/0030-the-demo-is-a-static-site-on-a-gh-pages-branch.md) · **Status:** done
+**Design:** [DD-006](../design/DD-006-the-demo-on-a-public-page.md) · **ADRs:** [FP-ADR-0030](../adr/0030-the-demo-is-a-static-site-on-a-gh-pages-branch.md) · **Status:** done
 
 **Done notes:** `tools/build_site.py` makes 22 files, 21.4 MB. Pyodide needs only `pyodide.mjs`,
 `pyodide.asm.mjs`, `pyodide.asm.wasm`, `python_stdlib.zip`, the lock file and numpy, out of a 364 MB
@@ -70,19 +70,19 @@ make it a matter of opening a link)
 ### FP-53: The same 3D state on every operating system (points: 1)
 
 **As** a maintainer, **I want** CI to check the 3D state digest on Windows, macOS and Linux, **so that** we know
-whether MuJoCo's own arithmetic (ADR-0027's remaining risk) gives the same bits everywhere.
+whether MuJoCo's own arithmetic (FP-ADR-0027's remaining risk) gives the same bits everywhere.
 
 **Acceptance criteria**
 - [x] a test runs the three Pyodide check scenes natively and compares them with the recorded digests
 - [x] CI runs it on all three operating systems; the result is recorded here, whichever it is
 
-**Design:** none needed · **ADRs:** [ADR-0027](../adr/0027-numbers-for-the-engines-come-from-exact-arithmetic.md) · **Status:** done
+**Design:** none needed · **ADRs:** [FP-ADR-0027](../adr/0027-numbers-for-the-engines-come-from-exact-arithmetic.md) · **Status:** done
 
 **Done notes:** `tests/test_same_everywhere.py`. **Result: Windows differs.** Linux x86_64, macOS arm64 and
 Pyodide give the same three digests. On Windows the falling-shapes and add-and-remove scenes differ (the cup
-matches), the same on Python 3.12 and 3.13. Our rotations are exact (ADR-0027), so the difference is inside
+matches), the same on Python 3.12 and 3.13. Our rotations are exact (FP-ADR-0027), so the difference is inside
 MuJoCo as built for Windows. The test keeps Windows' own digests, so every platform is still checked against
-itself. Recorded in ADR-0027; FP-64 now carries the follow-up (2 points).
+itself. Recorded in FP-ADR-0027; FP-64 now carries the follow-up (2 points).
 
 ## Review
 
@@ -90,7 +90,7 @@ itself. Recorded in ADR-0027; FP-64 now carries the follow-up (2 points).
   a person with an Android phone and an iPhone to open `web/phone_test.html` on the site and tap **Report**.
   The sprint closes when those results are in `docs/developer/wasm.md`.
 - FP-53 found a real difference: MuJoCo on Windows does not give the same bits as on Linux, macOS and in the
-  browser. Recorded in ADR-0027; FP-64 follows it up.
+  browser. Recorded in FP-ADR-0027; FP-64 follows it up.
 
 ## Retrospective
 

@@ -1,6 +1,6 @@
 # 3D in the browser: how it works and where its limits are
 
-The design is [DD-002](../design/DD-002-3d-in-the-browser.md) (with ADR-0022, ADR-0023 and ADR-0024); how to
+The design is [DD-002](../design/DD-002-3d-in-the-browser.md) (with FP-ADR-0022, FP-ADR-0023 and FP-ADR-0024); how to
 run it is in [web/README.md](../../web/README.md). This page is the map for changing it.
 
 ## The path of one frame
@@ -19,7 +19,7 @@ run it is in [web/README.md](../../web/README.md). This page is the map for chan
 
 - **Pull, not push.** The page asks for a frame only when the last one has arrived. One tick is in flight at a
   time, so a slow worker never builds up a queue: the world slows down instead (`update()` runs at most 8
-  steps, ADR-0003).
+  steps, FP-ADR-0003).
 - **One string a tick.** Python's `json.dumps` and JavaScript's `JSON.parse` are cheaper than handing nested
   objects across Pyodide's bridge.
 - **z up becomes y up in one place:** `Z_UP` in `viewer.js`, a turn of −90° about x, used by the root group
@@ -36,9 +36,9 @@ run it is in [web/README.md](../../web/README.md). This page is the map for chan
 | `tools/serve_web.py` | serves the repository, mounts Pyodide and the wheels, zips the package on request | used by both checks |
 | `wasm/three_scene.py`, `wasm/three_smoke.mjs` | the same scenes natively and in Pyodide; equal `state_hash` | `ci/run_checks.sh --browser` |
 | `tools/phone_budget.mjs`, `web/budget_world.py` | the phone budget, estimated in throttled Chromium | run by hand |
-| `web/input_world.py` | one box, for the input check; `handle_pointer` takes the page's pointer snapshot (ADR-0029) | `tools/check_input.mjs` |
+| `web/input_world.py` | one box, for the input check; `handle_pointer` takes the page's pointer snapshot (FP-ADR-0029) | `tools/check_input.mjs` |
 | `web/phone_test.html` | measures a device at 10, 30 and 60 bodies; copies or reports the numbers (FP-71) | `tools/check_site.mjs` |
-| `tools/build_site.py`, `tools/publish_site.sh` | the static site, and its push to the `gh-pages` branch (ADR-0030) | `tools/check_site.mjs` (plain static server, no special headers) |
+| `tools/build_site.py`, `tools/publish_site.sh` | the static site, and its push to the `gh-pages` branch (FP-ADR-0030) | `tools/check_site.mjs` (plain static server, no special headers) |
 
 ## Writing a sketch for the browser
 
@@ -66,7 +66,7 @@ A browser sketch is a module with `setup()`, which returns a `three.World`, and 
 `tools/build_site.py` builds `_site/`: the pages, the sketches, three.js, the package as a zip, the MuJoCo wheel,
 and only the six Pyodide files the demo uses (21 MB in all). It needs no special headers: no `SharedArrayBuffer`
 (memory shared between threads, which needs them) is used. `tools/check_site.mjs` checks it as GitHub Pages
-serves it; `tools/publish_site.sh` makes it the one commit of `gh-pages` (ADR-0030).
+serves it; `tools/publish_site.sh` makes it the one commit of `gh-pages` (FP-ADR-0030).
 
 ```
 python tools/build_site.py --pyodide PATH/TO/pyodide --wheel PATH/TO/mujoco_core-...wasm32.whl

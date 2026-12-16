@@ -18,10 +18,10 @@
       the default `collide="hull"` is unchanged
 - [x] a ball dropped into a cup stays inside it (test)
 - [x] it works without extra packages; a better decomposition (CoACD) is available on request, never
-      switched on just because it is installed (changed at design time: ADR-0025)
+      switched on just because it is installed (changed at design time: FP-ADR-0025)
 - [x] the learner's guide chapter 5 and example 11 show it
 
-**Design:** [DD-003](../design/DD-003-dented-solids.md) · **ADRs:** [ADR-0025](../adr/0025-dented-solids-collide-as-boxes-from-voxels.md) · **Status:** done
+**Design:** [DD-003](../design/DD-003-dented-solids.md) · **ADRs:** [FP-ADR-0025](../adr/0025-dented-solids-collide-as-boxes-from-voxels.md) · **Status:** done
 
 **Done notes:** `three/_pieces.py` (`box_pieces`, `convex_pieces`), `Part.collide` and `Part.visible`, and
 `world.mesh(collide=...)`. Tests in `tests/test_pieces.py` (10, written first). Measured:
@@ -77,7 +77,7 @@ measured limits. Linked from the developer guide's reading order.
   takes milliseconds (CoACD took about 4 s), and the step costs no more than with a hull.
 - Phone budget, estimated: up to 20 moving bodies at 60 fps on a mid-range phone, up to 40 at 30 fps.
 - Changed at design time: "a better decomposition is used when installed" became "available on request"
-  (ADR-0025), because automatic use would make results depend on the machine.
+  (FP-ADR-0025), because automatic use would make results depend on the machine.
 - Checked at close with `ci/run_checks.sh --browser`: everything passed.
 
 ## Retrospective

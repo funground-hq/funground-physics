@@ -1,7 +1,7 @@
 # Design decisions
 
-> **Moved.** Each decision is now its own file in [`docs/adr/`](../adr/), with a status: ADR-0001 to
-> ADR-0018 are D1 to D18 below, in the same order. New decisions go there, not here. This page keeps the
+> **Moved.** Each decision is now its own file in [`docs/adr/`](../adr/), with a status: FP-ADR-0001 to
+> FP-ADR-0018 are D1 to D18 below, in the same order. New decisions go there, not here. This page keeps the
 > summary table and the short version.
 
 Each record says what problem we faced (**context**), what we chose (**decision**), what that costs or gives

@@ -19,7 +19,7 @@
 - [x] pressing on a free body and moving lifts it; pressing on nothing and moving turns the view; `zoom` moves the camera in or out (tests)
 - [x] the desktop's `drag` and `look_with_mouse` share its code and behave as before (the existing tests)
 
-**Design:** [DD-005](../design/DD-005-input-in-the-browser.md) · **ADRs:** [ADR-0029](../adr/0029-input-crosses-to-the-worker-as-a-snapshot-with-each-tick.md) · **Status:** done
+**Design:** [DD-005](../design/DD-005-input-in-the-browser.md) · **ADRs:** [FP-ADR-0029](../adr/0029-input-crosses-to-the-worker-as-a-snapshot-with-each-tick.md) · **Status:** done
 
 **Done notes:** tests first (`tests/test_pointer.py`, 3 tests, all failing), then `handle_pointer`. The moment of
 pressing decides drag or look, as on the desktop. `ray_from_screen` takes the canvas size from `handle_pointer`
@@ -35,7 +35,7 @@ when there is no FunGround window. `look_with_mouse` and `handle_pointer` share 
 - [x] checked in headless Chromium: a mouse drag on a box lifts it; a drag on empty space turns the camera; the wheel zooms; a touch drag (phone emulation) does the same
 - [x] the page does not scroll or zoom itself while the world is being touched
 
-**Design:** DD-005 · **ADRs:** ADR-0029 · **Status:** done
+**Design:** DD-005 · **ADRs:** FP-ADR-0029 · **Status:** done
 
 **Done notes:** `tools/check_input.mjs` drives the page with real input in headless Chromium, using
 `web/input_world.py` (one box). Results: a mouse drag lifted the box from 0.50 to 1.61 m; a drag on the floor

@@ -1,4 +1,4 @@
-"""The 3D IR as messages (ADR-0022, DD-002): what a renderer in another place (a browser page, a GPU window,
+"""The 3D IR as messages (FP-ADR-0022, DD-002): what a renderer in another place (a browser page, a GPU window,
 a file) needs to draw a world.
 
     {"v": 1, "type": "mesh",  "key": ..., "vertices": b64 float32 x 3, "triangles": b64 uint32 x 3}   once a key

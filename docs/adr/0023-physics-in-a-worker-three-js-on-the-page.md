@@ -1,4 +1,4 @@
-# ADR-0023: In the browser, physics runs in a Web Worker and three.js draws on the page
+# FP-ADR-0023: In the browser, physics runs in a Web Worker and three.js draws on the page
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@
 
 **Decision.**
 - **The worker:** Pyodide and the physics world run in a Web Worker.
-- **The page:** a three.js viewer on the page draws from wire messages (ADR-0022).
+- **The page:** a three.js viewer on the page draws from wire messages (FP-ADR-0022).
 - **The protocol:** pull. The page asks for one frame at a time (`tick` with the elapsed time), and the
   worker answers with that frame's messages. There is never more than one request in flight.
 
@@ -23,7 +23,7 @@
 - **Responsiveness:** the page stays responsive.
 - **Self-pacing:** a slow phone simply gets fewer physics frames per second. Frames never queue up behind
   each other.
-- **Smoothing:** the drawing blends between the last two steps (ADR-0021) on the Python side, so even at a low
+- **Smoothing:** the drawing blends between the last two steps (FP-ADR-0021) on the Python side, so even at a low
   tick rate motion stays steady.
 - **Cost:** one message per frame, a few KB.
 

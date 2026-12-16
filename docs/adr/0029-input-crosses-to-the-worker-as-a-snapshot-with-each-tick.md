@@ -1,4 +1,4 @@
-# ADR-0029: Input crosses to the worker as a snapshot with each tick
+# FP-ADR-0029: Input crosses to the worker as a snapshot with each tick
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Story / design | FP-66, FP-67, [DD-005](../design/DD-005-input-in-the-browser.md) |
 
 **Context.**
-- In the browser, the page has the pointer and the worker has the world (ADR-0023).
+- In the browser, the page has the pointer and the worker has the world (FP-ADR-0023).
 - The page already asks for each frame with a `tick` message, one at a time (the pull protocol).
 - A phone can fire dozens of pointer events between two frames.
 

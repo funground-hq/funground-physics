@@ -1,10 +1,10 @@
 """FP-53: the three scenes that Pyodide is checked against (wasm/three_scene.py) give the same bits natively on
-every operating system CI runs. Linux x86_64, macOS arm64 and Pyodide agree (ADR-0027).
+every operating system CI runs. Linux x86_64, macOS arm64 and Pyodide agree (FP-ADR-0027).
 
 Windows does not: two scenes with tilted shapes differ there, the same on Python 3.12 and 3.13 (Sprint 8). The
-rotations we hand MuJoCo are exact (ADR-0027), so the difference is in MuJoCo's own arithmetic, built with
+rotations we hand MuJoCo are exact (FP-ADR-0027), so the difference is in MuJoCo's own arithmetic, built with
 MSVC; FP-64 follows it up. Windows has its own digests, so a change on any platform is still caught. If this
-fails, record it in ADR-0027 rather than change the digests.
+fails, record it in FP-ADR-0027 rather than change the digests.
 """
 import json
 import subprocess

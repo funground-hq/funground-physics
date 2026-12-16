@@ -1,4 +1,4 @@
-"""The arithmetic that gives the same bits everywhere (funground_physics/_exact.py, ADR-0017)."""
+"""The arithmetic that gives the same bits everywhere (funground_physics/_exact.py, FP-ADR-0017)."""
 import math
 
 import pytest

@@ -1,14 +1,14 @@
-# ADR-0027: Numbers we give the engines come from exact arithmetic, not the platform's maths library
+# FP-ADR-0027: Numbers we give the engines come from exact arithmetic, not the platform's maths library
 
 | | |
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-16 |
 | Sprint | 5 |
-| Story / design | found in FP-61 ([DD-004](../design/DD-004-adding-bodies-without-a-rebuild.md)); extends ADR-0017 |
+| Story / design | found in FP-61 ([DD-004](../design/DD-004-adding-bodies-without-a-rebuild.md)); extends FP-ADR-0017 |
 
 **Context.**
-- ADR-0017 promises the same results everywhere, checked by `state_hash`. Native and Pyodide had matched in
+- FP-ADR-0017 promises the same results everywhere, checked by `state_hash`. Native and Pyodide had matched in
   every scene so far.
 - A new check in FP-61, a box added at 63°, gave different hashes. The cause was not FP-61 but the box's
   starting rotation: `math.cos(31.5°)` differs in the last bit between glibc (native Linux) and musl (Pyodide).

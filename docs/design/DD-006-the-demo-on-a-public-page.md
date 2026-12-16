@@ -4,7 +4,7 @@
 |---|---|
 | Stories | FP-70, FP-71, FP-62 |
 | Status | Accepted |
-| ADRs | [ADR-0030](../adr/0030-the-demo-is-a-static-site-on-a-gh-pages-branch.md) |
+| ADRs | [FP-ADR-0030](../adr/0030-the-demo-is-a-static-site-on-a-gh-pages-branch.md) |
 
 ## Problem
 
@@ -20,7 +20,7 @@ an unpacked Pyodide and a wheel built from source.
   - a page that measures the phone and hands the numbers back with one tap
   - the exact files of the site checked here, in headless Chromium, before they are published
 - **Non-goals:**
-  - an automatic deploy from CI on every push (the MuJoCo wheel is built by hand, ADR-0030 says why)
+  - an automatic deploy from CI on every push (the MuJoCo wheel is built by hand, FP-ADR-0030 says why)
   - offline use, an installable app (a PWA)
 
 ## Options

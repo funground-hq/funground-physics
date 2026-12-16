@@ -22,7 +22,7 @@ def draw_world(world, joints: bool) -> None:
 
 
 def draw_body(body) -> None:
-    x, y, angle = body._world.drawn_position(body)    # between the last two steps, when smooth (ADR-0021)
+    x, y, angle = body._world.drawn_position(body)    # between the last two steps, when smooth (FP-ADR-0021)
     f.push()
     f.translate(x, y)
     f.rotate(angle)

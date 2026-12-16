@@ -27,6 +27,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [6](sprint-06.md) | A home of its own: the new repository, CI on | 1 | closed |
 | [7](sprint-07.md) | Hands on the 3D world in the browser: pick, drag, look, zoom | 6 | closed |
 | [8](sprint-08.md) | The demo on real phones | 8 | open: waiting for FP-62 |
+| [9](sprint-09.md) | One family of records, and a first draft of the core scene model | 5 | in progress |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 

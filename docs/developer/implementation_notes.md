@@ -37,7 +37,7 @@ are mapped to Body pairs, appended to the frame's lists, and passed to `on_touch
 dynamic body under the pointer, moves its target while pressed, and removes it on release. Its force is
 `strength × mass`, so light and heavy bodies feel alike.
 
-### Smooth drawing (FP-23, ADR-0021, DD-001)
+### Smooth drawing (FP-23, FP-ADR-0021, DD-001)
 
 `World._step()` records each moving body's Box2D pose before stepping (`_previous`). `update()` ends by setting
 `_alpha = waiting / step_size`, and a hand `step()` sets it to 1. `drawn_position(body)` blends the two poses,
@@ -139,7 +139,7 @@ mesh to its centre of mass, so the original mesh would be offset), cached per mo
 - **What it cannot do:** see a wall thinner than a cell (raise `detail`); give smooth curves (steps one cell
   high); hold an open or self-crossing mesh (the parity test needs a closed surface).
 
-### Adding and removing bodies (FP-61, DD-004, ADR-0026)
+### Adding and removing bodies (FP-61, DD-004, FP-ADR-0026)
 
 ```
  change ──▶ World._changed(body)    a new body getting its parts: nothing more
@@ -160,7 +160,7 @@ mesh to its centre of mass, so the original mesh would be offset), cached per mo
 - `World._builds` counts both kinds of build, for tests and measurement; `World._incremental = False` turns
   the fast path off.
 
-### Exact arithmetic (ADR-0027)
+### Exact arithmetic (FP-ADR-0027)
 
 The numbers we hand to an engine come from `funground_physics/_exact.py`, not from `math.sin`/`math.cos` or
 small numpy products. `cos_sin_degrees` reduces the angle exactly in degrees (`fmod`, then a multiple of 90),
@@ -198,7 +198,7 @@ in parallel on a desktop, run separate processes *around* the package (for examp
 | A bouncy ball didn't bounce | MuJoCo has no restitution | `bounce_solref` (D9). |
 | Faces too dark from the default camera | the light came from behind the camera | default `Light.direction = (-0.35, 0.6, -1)`: over the camera's shoulder. |
 | A rebuild after adding one body took 30 ms for 80 bodies natively | the state copy ran `mj_forward` twice per body | one `mj_forward` at the end; exact `qpos`/`qvel` copies (FP-61) |
-| The same scene, native and Pyodide, gave different hashes after a box was made at 63° | `math.cos` (glibc vs musl) differs in the last bit | `_exact.cos_sin_degrees` from `+` and `×` only (ADR-0027) |
+| The same scene, native and Pyodide, gave different hashes after a box was made at 63° | `math.cos` (glibc vs musl) differs in the last bit | `_exact.cos_sin_degrees` from `+` and `×` only (FP-ADR-0027) |
 | funground refused `stroke_width(0.5)` | funground requires stroke widths ≥ 1 | the renderer strokes each triangle in its own colour at width 1, which also hides hairline seams. |
 
 ## 3. The learning layer

@@ -1,4 +1,4 @@
-# ADR-0016: Gymnasium-shaped, not Gymnasium-dependent
+# FP-ADR-0016: Gymnasium-shaped, not Gymnasium-dependent
 
 | | |
 |---|---|
