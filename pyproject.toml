@@ -14,6 +14,10 @@ authors = [{ name = "Samir Joshi" }]
 # box2d-python 3.2.0rc1 is a release candidate, pinned on purpose until 3.2.0 is out (see docs/investigation.md).
 dependencies = ["funground", "box2d-python==3.2.0rc1"]
 
+[project.urls]
+Repository = "https://github.com/funground-hq/funground-physics"
+Documentation = "https://github.com/funground-hq/funground-physics/tree/main/docs"
+
 [project.optional-dependencies]
 dev = ["pytest>=8", "pillow>=11", "gymnasium>=1.0", "numpy>=2", "mujoco-core>=4.1,<5", "manifold3d>=3"]
 three = ["mujoco-core>=4.1,<5", "numpy>=2"]       # 3D: pip install funground-physics[three]

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The checks of the Definition of Done, runnable by hand until CI is switched on (ADR-0020).
+# The checks of the Definition of Done. CI runs the first two on every push (.github/workflows/test.yml, ADR-0028);
+# the browser checks run by hand at each sprint's close.
 #   ci/run_checks.sh            tests (which include running the quick examples) and the docs' links
 #   ci/run_checks.sh --browser  also the Pyodide smoke tests and the headless-Chromium checks of web/
 #                               (needs Node, Playwright, `cd web && npm ci` and a Pyodide distribution; see docs/developer/wasm.md)

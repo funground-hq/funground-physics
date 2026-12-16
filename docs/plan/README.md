@@ -13,7 +13,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | **E4** Browser | both engines and the 3D view working in Pyodide and the browser, on phones too | 2D and 3D run in the browser (Sprint 3); phone budget estimated (Sprint 4); faster in Sprint 5 |
 | **E5** Renderers | more renderers for the 3D IR: three.js, then a GPU desktop renderer | three.js done (Sprint 3) |
 | **E6** Learning material | examples and the learner's guide | done (Sprint 1); grows with each feature |
-| **E7** Engineering | process, CI, reproducible builds, quality | Sprint 2 |
+| **E7** Engineering | process, CI, reproducible builds, quality | process (Sprint 2); own repository and CI (Sprint 6) |
 
 ## Sprints
 
@@ -24,6 +24,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [3](sprint-03.md) | See the 3D world in the browser | 18 | closed |
 | [4](sprint-04.md) | Richer 3D: dented solids, and a phone budget | 9 | closed |
 | [5](sprint-05.md) | Lighter and faster in the browser | 7 (5 done) | closed |
+| [6](sprint-06.md) | A home of its own: the new repository, CI on | 1 | closed |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 

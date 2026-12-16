@@ -1,6 +1,6 @@
-# Continuous integration, ready to switch on (ADR-0020): after the move to its own repository, copy this file to
-# .github/workflows/test.yml. It is kept out of .github/ while the project lives on a branch of funground-hq/funground,
-# so that it does not run in another project's Actions.
+# Continuous integration (ADR-0028): the tests and the docs' links on Linux, Windows and macOS, Python 3.12 and
+# 3.13. The browser checks need a Pyodide distribution and the WebAssembly wheels, so they run by hand at each
+# sprint's close: ci/run_checks.sh --browser.
 name: test
 on:
   push:

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted (temporary) |
+| Status | Superseded by [ADR-0028](0028-the-project-lives-in-funground-hq-funground-physics.md) |
 | Date | 2026-12-16 |
 | Sprint | 2 |
 | Story / design | FP-21 |

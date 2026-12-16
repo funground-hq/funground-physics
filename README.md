@@ -62,9 +62,14 @@ print(evaluate(env, policy))                # 500.0: a perfect score
 * [docs/investigation.md](docs/investigation.md): the first investigation (integration points, versions,
   the browser, 3D options).
 
+Source: https://github.com/funground-hq/funground-physics. Every push is tested on Linux, Windows and macOS
+(`.github/workflows/test.yml`).
+
 ```sh
+git clone https://github.com/funground-hq/funground-physics && cd funground-physics
+python -m pip install "funground @ git+https://github.com/funground-hq/funground@main"   # FunGround 0.3 (main)
 python -m pip install -e ".[dev]"           # Python 3.12 or newer
-python -m pytest                            # 125 tests, about 20 s
+python -m pytest                            # 164 tests, about 20 s
 python tools/record_example.py examples/08_pinball.py out.gif 4     # record without a window
 ```
 
