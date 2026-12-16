@@ -60,7 +60,7 @@ stated rule, **so that** I am not left guessing.
 
 ## Done notes
 
-- **Tests:** `tests/test_honest.py` (0 tests), one per rule.
+- **Tests:** `tests/test_honest.py` (27 tests), one per rule.
   - Each problem is provoked for real: a NaN speed, a NaN motor command, a mesh MuJoCo cannot build.
   - The exception is the 2D failure: Box2D refuses NaN input, so its pose reader is patched.
 - **Found by the new diagnostic, while writing its test:** a test world put a 2 m cube over a cup. MuJoCo pushed
