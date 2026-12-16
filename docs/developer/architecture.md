@@ -100,12 +100,14 @@ callback replaces its plain shape, so what you *see* and what *collides* are ind
  │
  ├─ world.update()                       seconds = f.delta_time (or given)
  │    ├─ clear last frame's touches/sensed lists
- │    ├─ waiting += seconds × speed      (capped at MAX_STEPS_PER_UPDATE × step_size = 8/60 s)
- │    ├─ while waiting ≥ step_size:      ┌──────── one fixed step (World.step) ───────────┐
+ │    ├─ paused? waiting = 0, alpha = 1, stop (step() still takes one step by hand)
+ │    ├─ waiting += seconds × speed      (capped at MAX_STEPS_PER_UPDATE × step_size = 8/60 s, before
+ │    │                                  stepping; what the cap cuts adds to world.dropped_seconds)
+ │    ├─ while waiting ≥ step_size − 1e-9: ┌──────── one fixed step (World.step) ───────────┐
  │    │     step()                       │ 1. body._apply_pending(): thrust/twist owed   │
  │    │     waiting −= step_size         │    become forces (× mass) for this step       │
  │    │                                  │ 2. engine step (2D: 4 substeps; 3D: 8)        │
- │    │                                  │ 3. time += step_size; steps += 1              │
+ │    │                                  │ 3. steps += 1 (time = steps × step_size)      │
  │    │                                  │ 4. read begun contacts / sensor events        │
  │    │                                  │    → world.touches(), on_touch(a, b)          │
  │    │                                  └────────────────────────────────────────────────┘
@@ -114,7 +116,7 @@ callback replaces its plain shape, so what you *see* and what *collides* are ind
  └─ world.draw()                         IR as above
 ```
 
-The accumulator (`waiting`) is what makes the simulation independent of frame rate: a 30 fps phone and a
+The clock lives in `_clock.py`, shared by both worlds (FP-ADR-0033). The accumulator (`waiting`) is what makes the simulation independent of frame rate: a 30 fps phone and a
 144 Hz monitor take the same physics steps per simulated second; the leftover fraction carries to the next frame.
 
 In 3D one more thing happens per step: `mj_forward` recomputes derived positions (see implementation notes,
@@ -149,7 +151,8 @@ In 3D one more thing happens per step: `mj_forward` recomputes derived positions
 
 | Module | Responsibility | Imports |
 |---|---|---|
-| `_world2d.py` | `World`: units, accumulator, body/joint makers, layers, events, queries, snapshot/reset, drag | `_box2d`, `_body2d`, `_joints2d`, `_draw2d` |
+| `_clock.py` | `FixedClock`, mixed into both worlds: `time`, `steps`, `step_size`, the accumulator, `dropped_seconds` | nothing |
+| `_world2d.py` | `World`: units, body/joint makers, layers, events, queries, snapshot/reset, drag | `_box2d`, `_body2d`, `_joints2d`, `_draw2d` |
 | `_body2d.py` | `Body`: shapes, pose/velocity in pixels, push/thrust/twist, material, layers | `_box2d` |
 | `_joints2d.py` | joint wrappers; degrees clockwise, sign flips | `_box2d` |
 | `_draw2d.py` | bodies and joints → funground calls | `funground` |

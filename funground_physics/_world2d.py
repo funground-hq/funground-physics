@@ -18,13 +18,13 @@ import math
 from collections.abc import Callable, Iterable
 
 from . import _box2d as engine, _honest2d
+from ._clock import FixedClock
 from ._exact import cos_sin_degrees
 from ._watch import Watch
 from ._body2d import Body
 from ._box2d import ALL_LAYERS
 from ._joints2d import Hinge, Joint, Rod, Slider, Spring, Weld, WheelJoint
 
-MAX_STEPS_PER_UPDATE = 8           # after a long pause (a dragged window), catch up at most this much
 
 
 class Hit:
@@ -39,7 +39,7 @@ class Hit:
         return f"<Hit {self.body!r} at ({self.x:.0f}, {self.y:.0f})>"
 
 
-class World:
+class World(FixedClock):
     """A 2D physics world drawn with funground.
 
     world = World(gravity=9.8, scale=50)
@@ -55,11 +55,9 @@ class World:
         if substeps < 1:
             raise ValueError("substeps must be 1 or more")
         self.scale = float(scale)
-        self.step_size = float(step_size)
+        self._start_clock(step_size)       # time, steps, the accumulator (_clock.py)
         self.speed = 1.0                    # 0.5 is slow motion, 2 is double speed
         self.running = True                 # False pauses update(); step() still works
-        self.time = 0.0                     # simulated seconds since the start or the last reset
-        self.steps = 0                      # fixed steps taken since the start or the last reset
         self.on_touch: Callable[[Body, Body], None] | None = None     # called as two bodies begin to touch
         self.on_sense: Callable[[Body, Body], None] | None = None     # called as a body enters a sensor
         self.on_problem: Callable | None = None     # called with each problem as it is first found (FP-80)
@@ -68,7 +66,6 @@ class World:
         self._bodies: list[Body] = []
         self._joints: list[Joint] = []
         self._by_native: dict[int, Body] = {}
-        self._waiting = 0.0
         self._touches: list[tuple[Body, Body]] = []
         self._sensed: list[tuple[Body, Body]] = []
         self._layers: dict[str, int] = {"default": 1}
@@ -76,7 +73,6 @@ class World:
         self._drag = None                   # (mouse joint, body) while the mouse drags a body
         self.smooth = True                  # draw bodies between the last two steps (FP-ADR-0021)
         self._previous: dict = {}           # body -> its Box2D pose before the last step, for smooth drawing
-        self._alpha = 1.0                   # how far the clock is into the next step: 1 draws the newest state
 
     # ---- the world's own settings
     @property
@@ -391,7 +387,6 @@ class World:
         for body in self._bodies:
             body._apply_pending()
         self._engine.step(self.step_size)
-        self.time += self.step_size
         self.steps += 1
         begun = self._pairs(self._engine.touches_begun())
         sensed = self._pairs(self._engine.sensed_begun())
@@ -414,17 +409,11 @@ class World:
         if not self.running:
             for body in self._bodies:
                 body._clear_pending()
-            return 0
+            return self._advance(0.0)       # paused: empties the accumulator, draws the latest step
         if seconds is None:
             import funground as f
             seconds = f.delta_time
-        self._waiting = min(self._waiting + max(seconds, 0.0) * self.speed, MAX_STEPS_PER_UPDATE * self.step_size)
-        steps = 0
-        while self._waiting >= self.step_size - 1e-9:
-            self._step(remember=self._waiting < 2 * self.step_size - 1e-9)
-            self._waiting -= self.step_size
-            steps += 1
-        self._alpha = min(1.0, max(0.0, self._waiting / self.step_size))
+        steps = self._advance(seconds)
         for body in self._bodies:
             body._clear_pending()
         if steps:
@@ -443,9 +432,8 @@ class World:
             if saved is not None:
                 engine.set_pose(body.native, *saved[0])
                 engine.set_velocity(body.native, *saved[1])
-        self.time, self.steps = snapshot["time"], snapshot["steps"]
-        self._waiting = 0.0
-        self._previous, self._alpha = {}, 1.0
+        self._set_clock(snapshot["time"], snapshot["steps"])
+        self._previous = {}
         self._touches, self._sensed = [], []
 
     def reset(self) -> None:
@@ -453,9 +441,8 @@ class World:
         for body in self._bodies:
             engine.set_pose(body.native, *body._start)
             engine.set_velocity(body.native, 0.0, 0.0, 0.0)
-        self.time, self.steps = 0.0, 0
-        self._waiting = 0.0
-        self._previous, self._alpha = {}, 1.0
+        self._reset_clock()
+        self._previous = {}
         self._touches, self._sensed = [], []
         self._watch = Watch()
 
