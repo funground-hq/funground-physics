@@ -2,6 +2,7 @@
 
     python tools/body_what_ifs.py                 # every what-if, one change at a time; about 15 minutes on 4 cores
     python tools/body_what_ifs.py "foot width" 0.07  # one what-if
+    python tools/body_what_ifs.py --combinations     # two pairs of the changes that helped the step most
 
 Every body here is a WHAT-IF, NOT THE BUILT FIGURE: a stand-in changed in code, one thing at a time, and its lines say
 so. None is adopted: changing the real figure changes printed parts, and that is the maintainer's call.
@@ -38,16 +39,26 @@ WHAT_IFS = [("as built", None), ("heel", 0.05), ("heel", 0.06), ("foot width", 0
             ("foot width", 0.08), ("leg spacing", 0.055), ("leg spacing", 0.065), ("torso mass", 0.25),
             ("torso mass", 0.15), ("torso height", 0.075), ("torso height", 0.05), ("servo speed", 2.0),
             ("servo speed", 4.0)]
+COMBINATIONS = [("foot width + leg spacing", (0.08, 0.055)), ("foot width + heel", (0.08, 0.05))]
 GRID = [dict(R=r, T_SHIFT=0.05, LIFT=lift, T_LIFT=tl, K=k, ROLL_SIGN=1, D=d) for r, lift, tl, k, d in
         itertools.product((0, 8), (30, 50), (0.05, 0.1), (0.04, 0.06, 0.08), (0.005, 0.01))]
 TUNE, TEST = range(500, 540), range(1, 41)
 
 
 def rig(what, value):
-    """The stand-in with one thing changed, and a line saying so."""
-    if what in ("as built", "servo speed"):
+    """The stand-in with one thing changed, and a line saying so. A combination is "a + b", with a tuple of values."""
+    if what == "as built":
         return stand_in()
-    r = stand_in(heel=value) if what == "heel" else stand_in()
+    whats, values = what.split(" + "), value if isinstance(value, (tuple, list)) else (value,)
+    r = stand_in(heel=values[whats.index("heel")]) if "heel" in whats else stand_in()
+    for w, v in zip(whats, values):
+        r = _change(r, w, v)
+    return r
+
+
+def _change(r, what, value):
+    if what == "servo speed":
+        return r
     bones, joints = list(r.bones), list(r.joints)
     if what == "foot width":
         bones = [dataclasses.replace(b, size=(b.size[0], value, b.size[2])) if b.name.startswith("foot") else b
@@ -73,7 +84,9 @@ class Body(Stand):
 
     def __init__(self, what, value, setting=None):
         self.what, self.value, self.setting = what, value, setting
-        speed = value if what == "servo speed" else 1.0
+        whats = what.split(" + ")
+        values = value if isinstance(value, (tuple, list)) else (value,)
+        speed = values[whats.index("servo speed")] if "servo speed" in whats else 1.0
         super().__init__(push=4, spec=dataclasses.replace(motors.MG996R, top_speed=motors.MG996R.top_speed * speed))
 
     def build(self, world):
@@ -129,7 +142,13 @@ def study(what, value, pool):
 
 
 if __name__ == "__main__":
-    todo = [(sys.argv[1], float(sys.argv[2]))] if len(sys.argv) > 2 else WHAT_IFS
+    if len(sys.argv) > 2:
+        values = tuple(float(v) for v in sys.argv[2:])
+        todo = [(sys.argv[1], values[0] if len(values) == 1 else values)]
+    else:
+        todo = WHAT_IFS + (COMBINATIONS if "--combinations" in sys.argv else [])
+    if sys.argv[1:] == ["--combinations"]:
+        todo = COMBINATIONS
     with multiprocessing.Pool() as pool:
         for what, value in todo:
             print(json.dumps(study(what, value, pool)), flush=True)
