@@ -277,3 +277,41 @@ each generation plays the best so far again on its own seeds, and at the end the
 A fair learner returns what CEM actually learns here, and on this task that is worse than standing still. So, with a
 fair learner, step 4's "9 of 10" is not met even on paper (10, 5, 8). Nothing in this design note's conclusion
 changes: a linear policy found by CEM does not learn to stand; the foot matters more than the learning.
+
+## FP-97: PPO, measured (16 Dec 2026)
+
+The proposal above, built as a tool, not a library feature: `tools/train_stand_ppo.py`, with Stable-Baselines3's
+PPO and a network of two layers of 64. Desktop only: `pip install funground-physics[ppo]` brings PyTorch, 4.2 GB
+here (1.2 GB of PyTorch, 3.0 GB of its CUDA libraries from PyPI), and neither runs in Pyodide. The test is the one
+proposed: 6 cm heel, push 5, seeds 1 to 10 never trained on; standing still stands 4.
+
+| Run | Training | Upright, seeds 1 to 10 |
+|---|---|---|
+| standing still | – | 4 |
+| PPO, SB3's default noise (a spread of 1.0, about 20° of joint), plain reward, 300 000 steps | 249 s | **0** |
+| the same, shaped reward | 269 s | **0** |
+| PPO, noise 0.14 (about 3°), plain reward, 300 000 steps | 212 s | 5 |
+| the same, shaped reward | 221 s | 4 |
+| PPO, noise 0.14, plain reward, **1 000 000 steps** | 696 s | **5** |
+
+On 30 more unseen seeds (11 to 40) the 1 000 000-step network stands 12 and standing still 11: over all 40, 17
+against 15. **That is a tie, not a win.** The training curve says the same: the mean training episode lasts 127
+steps at 50 000 steps and about 155 at 1 000 000, still short of standing still's 192 (its mean over seeds 10000 to
+10039, with 10 of 40 upright).
+
+```
+ mean training episode, steps (300 = stood the whole 10 s)
+ 192 ┤· · · · · · · · · · · · · · · · · · · · · · ·  standing still
+ 160 ┤                                    ▁▂▃▂▃▄▃▄▃
+ 130 ┤▃▄▃▄▃▃▃▄▃▄▄▃
+     └───────────────────────────────────────────────▶ 1 000 000 training steps (12 minutes, 4 cores)
+```
+
+What it found:
+- **Too much exploration throws it over.** At SB3's default noise every early episode falls at the first push, and
+  PPO learns nothing (0 of 10). With a twentieth of the noise it at least keeps up with standing still.
+- **It is climbing, slowly**: about 30 steps of episode length in a million steps. Whether 10 million would beat
+  standing still is open; at about 1 000 steps a second that is three hours a run here.
+- So no learner here, linear or neural, yet keeps the stand-in up better than doing nothing. The next question is
+  not the learner but the body: whether this figure, with these servos, *can* recover from push 5 at all. A
+  controller written by hand that recovers would answer it; if none can, the test is asking the impossible.

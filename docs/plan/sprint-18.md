@@ -5,7 +5,7 @@
 | Dates | 2026-12-16 |
 | Goal | Fix `cross_entropy`'s choice of what to return, for every learner using it; then try PPO on standing |
 | Capacity | 5 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21) |
-| Status | in progress, on branches |
+| Status | done, on branches; PPO ties standing still |
 
 ## Stories
 
@@ -41,3 +41,27 @@ is not one lucky start.
 
 - Example 19's "about −100" was already wrong before the fix (it measured −136.7); the fix brings it close.
 - Tests: one new; two updated for the new counts. The whole suite: 359 passed, 21 skipped.
+
+### FP-97 (the backlog's FP-54): PPO against DD-009's test (points: 3)
+
+Scope, from coordination: "FP-54, PPO, against the done test you proposed: 6 cm heel, push 5, unseen seeds 1–10,
+beat standing still's 4. Keep it desktop-only if the dependencies are heavy, and say so." FP-54 as planned was a
+Stable-Baselines3 example on Reach3D; this takes its place on the problem that needs it.
+
+**As** a learner, **I want** to see what a neural-network learner does where the linear one failed, **so that** I
+know whether the learner or the body is the limit.
+
+**Acceptance criteria**
+- [x] `tools/train_stand_ppo.py`: PPO (Stable-Baselines3) on `Stand(push=5, heel=0.06)`, tested on seeds 1 to 10
+- [x] desktop only, and said so: the `ppo` extra, 4.2 GB with PyTorch; not in Pyodide
+- [x] `tests/test_ppo.py`: `Stand` passes SB3's environment checks and trains (skipped without SB3)
+- [ ] beat standing still's 4: **not met**. 5 of 10, and 17 against 15 on 40 seeds: a tie
+
+**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** measured, not met; stopped for review
+
+**Done notes:**
+- SB3's default exploration noise: 0 of 10. A twentieth of it: 4 to 5. A million steps (12 minutes): 5.
+- The training curve climbs from 127 to about 155 steps an episode in a million steps; standing still lasts 192.
+- Next, proposed: a hand-written controller that tries to recover from push 5, to learn whether the figure can.
+- Tests: 1 new. The whole suite: 360 passed, 21 skipped (with Stable-Baselines3 installed).
+
