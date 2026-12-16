@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>funground-physics: phone test</title>
+<style>
+  body { margin: 0 auto; max-width: 40rem; padding: 1rem; font: 16px/1.45 system-ui, sans-serif; color: #222;
+         background: #f6f7f9; }
+  table { border-collapse: collapse; width: 100%; background: white; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.35rem 0.5rem; border-bottom: 1px solid #e3e5e8; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  iframe { width: 100%; height: 38vh; border: 0; border-radius: 8px; background: #eceff4; margin: 0.6rem 0; }
+  button, a.button { font: inherit; padding: 0.55rem 1rem; margin: 0.6rem 0.4rem 0 0; border-radius: 8px;
+                     border: 0; background: #1f5fa8; color: white; text-decoration: none; display: inline-block; }
+  button:disabled { background: #9aa7b6; }
+  .bad { color: #b3261e; } .good { color: #1b7f3b; }
+  small, #device { color: #555; }
+</style>
+</head>
+<body>
+<h2>Phone test</h2>
+<p>This page runs the 3D world three times, with 10, 30 and 60 bodies, for about 12 seconds each, and measures
+how long this device takes. Keep the screen on and the page in front. Nothing is sent anywhere unless you tap
+<b>Report</b>.</p>
+<button id="go">Start</button>
+<iframe id="frame" title="the world being measured"></iframe>
+<table>
+  <thead><tr><th>bodies</th><th>fps</th><th>worker ms per step<br><small>median · worst</small></th>
+             <th>estimate<br><small>FP-41, 4×</small></th><th>first frame</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p id="device"></p>
+<button id="copy" disabled>Copy results</button>
+<a class="button" id="report" aria-disabled="true">Report on GitHub</a>
+<p><small>"worker ms per step" is the time Python takes for 1/60 s of the world: one physics step and the
+messages to the page. Under 16.7 ms keeps up with a 60 Hz screen; fps also counts the drawing. "estimate" is what FP-41 predicted for a mid-range phone, from a
+desktop's numbers times 4 (docs/developer/wasm.md).</small></p>
+<script type="module">
+//   ?bodies=10,30,60   the body counts      ?seconds=10   how long each is measured, after a 2 s settle
+const params = new URLSearchParams(location.search);
+const counts = (params.get("bodies") ?? "10,30,60").split(",").map(Number);
+const seconds = Number(params.get("seconds") ?? 10);
+const ESTIMATE_MS = { 10: 7, 30: 12, 60: 26, 90: 36 };   // docs/developer/wasm.md, after FP-63
+const frame = document.getElementById("frame"), rows = document.getElementById("rows");
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
+const results = [];
+const test = window.phoneTest = { done: false, results, device: null, markdown: "", issueURL: "" };
+
+const device = test.device = {
+  browser: navigator.userAgent, cores: navigator.hardwareConcurrency ?? null,
+  memory_gb: navigator.deviceMemory ?? null,                    // Chromium only; rounded by the browser
+  screen: `${screen.width}×${screen.height} @${devicePixelRatio}x`,
+};
+document.getElementById("device").textContent =
+  `${device.browser} · ${device.cores ?? "?"} cores · memory ${device.memory_gb ?? "not told"} GB · ${device.screen}`;
+
+async function measure(bodies) {
+  const opened = performance.now();
+  await new Promise((done) => { frame.onload = done; frame.src = `demo.html?sketch=budget_world.py&bodies=${bodies}`; });
+  const demo = await new Promise((resolve, reject) => {
+    const started = Date.now();
+    (function wait() {
+      const d = frame.contentWindow?.demo;
+      if (d && (d.error || (d.ready && d.frames > 10))) resolve(d);
+      else if (Date.now() - started > 180000) reject(new Error("did not start in 3 minutes"));
+      else setTimeout(wait, 100);
+    })();
+  });
+  if (demo.error) throw new Error(demo.error);
+  const firstFrame = demo.firstFrameMs;                          // from the frame's own start
+  await sleep(2000);                                             // let the pile settle
+  const frames0 = demo.frames, t0 = performance.now();
+  demo.samples.length = 0;
+  await sleep(seconds * 1000);
+  if (demo.error) throw new Error(demo.error);
+  const fps = (demo.frames - frames0) / ((performance.now() - t0) / 1000);
+  return { bodies, fps: +fps.toFixed(1), median_ms: +median(demo.samples).toFixed(1),
+           worst_ms: +Math.max(...demo.samples).toFixed(1), estimate_ms: ESTIMATE_MS[bodies] ?? null,
+           first_frame_s: +(firstFrame / 1000).toFixed(1), load_s: +((performance.now() - opened) / 1000).toFixed(1) };
+}
+
+function show(r) {
+  const tr = document.createElement("tr");
+  if (r.error) tr.innerHTML = `<td>${r.bodies}</td><td class="bad" colspan="4">${r.error}</td>`;
+  else tr.innerHTML = `<td>${r.bodies}</td><td class="${r.fps >= 55 ? "good" : r.fps < 30 ? "bad" : ""}">${r.fps}</td>` +
+    `<td>${r.median_ms} · ${r.worst_ms}</td><td>${r.estimate_ms ?? "–"}</td><td>${r.first_frame_s} s</td>`;
+  rows.append(tr);
+}
+
+function markdown() {
+  const lines = ["| bodies | fps | worker ms per step, median | worst | FP-41 estimate | first frame |",
+                 "|---|---|---|---|---|---|"];
+  for (const r of results) lines.push(r.error ? `| ${r.bodies} | error: ${r.error} | | | | |`
+    : `| ${r.bodies} | ${r.fps} | ${r.median_ms} | ${r.worst_ms} | ${r.estimate_ms ?? ""} | ${r.first_frame_s} s |`);
+  return `**Device:** ${device.browser}\n\ncores: ${device.cores ?? "?"} · memory: ${device.memory_gb ?? "not told"} GB` +
+         ` · screen: ${device.screen}\n\n${lines.join("\n")}\n\n(phone model, if you know it: )\n`;
+}
+
+document.getElementById("go").onclick = async (event) => {
+  event.target.disabled = true;
+  rows.textContent = ""; results.length = 0;
+  for (const bodies of counts) {
+    let r;
+    try { r = await measure(bodies); } catch (e) { r = { bodies, error: String(e.message || e) }; }
+    results.push(r); show(r);
+  }
+  frame.src = "about:blank";                                     // stop the last world
+  test.markdown = markdown();
+  test.issueURL = "https://github.com/funground-hq/funground-physics/issues/new?" + new URLSearchParams({
+    title: `Phone test (FP-62): ${navigator.platform || "a device"}`, body: test.markdown, labels: "phone-test" });
+  const report = document.getElementById("report");
+  report.href = test.issueURL; report.target = "_blank"; report.removeAttribute("aria-disabled");
+  document.getElementById("copy").disabled = false;
+  event.target.disabled = false;
+  test.done = true;
+};
+document.getElementById("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(test.markdown); document.getElementById("copy").textContent = "Copied"; }
+  catch { prompt("Copy these results:", test.markdown); }
+};
+if (params.has("auto")) document.getElementById("go").click();
+</script>
+</body>
+</html>

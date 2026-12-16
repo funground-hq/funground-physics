@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>funground-physics: 3D in the browser</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #eceff4; font: 14px/1.4 system-ui, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }   /* the page must not scroll or zoom */
+  #status { position: fixed; left: 12px; bottom: 10px; padding: 4px 8px; border-radius: 6px;
+            background: rgba(255, 255, 255, 0.8); color: #333; font-variant-numeric: tabular-nums; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js",
+               "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="status">loading…</div>
+<script type="module">
+// Python (in a worker) steps the world and sends wire messages; three.js (here) draws them. DD-002.
+//   ?pyodide=../pyodide/  where Pyodide is served  ?wheel=URL  the MuJoCo wheel   ?package=URL  the zip
+//   (defaults are relative, so the page works from tools/serve_web.py and from the static site, DD-006)
+//   ?sketch=demo_world.py                           ?check=1    keep the drawing buffer, for tools/check_demo.mjs
+//   every parameter also reaches the sketch, as the dict `options` (strings)
+import { Viewer, withBuffers } from "./viewer.js";
+
+const params = new URLSearchParams(location.search);
+const here = (path) => new URL(path, location.href).href;
+const canvas = document.getElementById("view");
+const statusLine = document.getElementById("status");
+const viewer = new Viewer(canvas, { preserveDrawingBuffer: params.has("check") });
+const worker = new Worker("./worker.js", { type: "module" });
+
+// The pointer (mouse, touch or pen) as a state, sent as a snapshot with each tick (FP-ADR-0029, DD-005).
+const pointers = new Map();                    // pointerId -> [x, y], while pressed
+let last = [0, 0], zoom = 1, pinch = null, pinched = false;   // pinched: stays until every finger lifts
+const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, at(e)); last = at(e); });
+canvas.addEventListener("pointermove", (e) => { if (pointers.has(e.pointerId)) pointers.set(e.pointerId, at(e)); last = at(e); });
+for (const kind of ["pointerup", "pointercancel"]) canvas.addEventListener(kind, (e) => {
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) pinched = false;
+});
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom *= e.deltaY < 0 ? 1.1 : 1 / 1.1; }, { passive: false });
+
+function snapshot() {
+  const { width, height } = canvas.getBoundingClientRect();
+  let pressed = false, [x, y] = last;
+  if (pointers.size >= 2) {                    // two fingers: pinch to zoom, nothing else
+    const [a, b] = [...pointers.values()];
+    const distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoom *= distance / pinch;
+    pinch = distance; pinched = true;
+  } else {
+    pinch = null;                              // after a pinch, the last finger does not grab or turn
+    if (pointers.size === 1 && !pinched) { pressed = true; [x, y] = pointers.values().next().value; }
+  }
+  const out = { x, y, pressed, width, height, zoom };
+  zoom = 1;
+  return out;
+}
+
+const demo = window.demo = { ready: false, error: null, timings: null, frames: 0, stepMs: 0, wireMs: 0, worstStepMs: 0, pageMs: 0,
+                             steps: 0, physicsMs: 0, firstFrameMs: null,
+                             meshTicks: [],    // ticks that brought meshes: their cost, for tools/check_binary_meshes.mjs
+                             samples: [],      // the worker's cost of 1/60 s, last 1000 ticks (ms: one step + messages), for phone_test.html
+                             fps: 0, status: null, snapshot: picture };
+Object.defineProperty(demo, "viewer", { value: viewer });   // for checks; not enumerable, so demo stays plain data
+function picture() {                           // the picture, 80 x 50, as numbers: for the check's "did it move?"
+  const small = Object.assign(document.createElement("canvas"), { width: 80, height: 50 });
+  const ctx = small.getContext("2d");
+  ctx.drawImage(canvas, 0, 0, 80, 50);
+  return Array.from(ctx.getImageData(0, 0, 80, 50).data);
+}
+let worst = 0, inFlight = false, lastTick = 0, fpsFrames = 0, fpsSince = performance.now(), askedAt = 0;
+
+function ask(now) {
+  inFlight = true;
+  const seconds = lastTick ? (now - lastTick) / 1000 : 1 / 60;
+  lastTick = now;
+  askedAt = performance.now();
+  worker.postMessage({ type: "tick", seconds, pointer: snapshot() });
+}
+
+function loop(now) {
+  if (demo.ready && !inFlight) ask(now);       // pull: one tick in flight, so frames never queue up
+  requestAnimationFrame(loop);
+}
+
+worker.onmessage = ({ data }) => {
+  if (data.type === "status") statusLine.textContent = data.text;
+  else if (data.type === "error") { demo.error = data.text; statusLine.textContent = "error: " + data.text; console.error(data.text); }
+  else if (data.type === "ready") { demo.ready = true; demo.timings = data.timings; }
+  else if (data.type === "messages") {
+    const t = performance.now();
+    const messages = JSON.parse(data.json);
+    for (const message of messages) viewer.apply(withBuffers(message, data.buffers));
+    if (messages.some((m) => m.type === "mesh")) {                     // what a tick with meshes cost (FP-76)
+      demo.meshTicks.push({ roundTripMs: +(performance.now() - askedAt).toFixed(1), workerMessagesMs: +data.wireMs.toFixed(1),
+                            pageMs: +(performance.now() - t).toFixed(1), jsonBytes: data.json.length,
+                            bufferBytes: data.buffers.reduce((n, b) => n + b.byteLength, 0) });
+    }
+    viewer.render();
+    demo.pageMs += performance.now() - t;        // the page's own work: decode, place, issue draw calls
+    demo.steps += data.steps;
+    if (data.status) demo.status = JSON.parse(data.status);
+    if (demo.firstFrameMs === null) demo.firstFrameMs = Math.round(performance.now());   // from the page's start
+    if (data.steps > 0) demo.samples.push(data.stepMs / data.steps + data.wireMs);   // per 1/60 s step, as FP-41
+    if (demo.samples.length > 1000) demo.samples.shift();
+    demo.physicsMs += data.stepMs;
+    inFlight = false;
+    demo.frames++; fpsFrames++;
+    demo.stepMs = 0.9 * demo.stepMs + 0.1 * data.stepMs;
+    demo.wireMs = 0.9 * demo.wireMs + 0.1 * data.wireMs;
+    worst = Math.max(worst, data.stepMs);
+    const now = performance.now();
+    if (now - fpsSince > 1000) {
+      demo.fps = fpsFrames * 1000 / (now - fpsSince);
+      demo.worstStepMs = worst;
+      fpsFrames = 0; fpsSince = now; worst = 0;
+      statusLine.textContent = `loaded in ${(demo.timings.totalMs / 1000).toFixed(1)} s · ${demo.fps.toFixed(0)} fps · ` +
+        `step ${demo.stepMs.toFixed(1)} ms (worst ${demo.worstStepMs.toFixed(0)}) · messages ${demo.wireMs.toFixed(1)} ms · ${viewer.instanceCount} shapes`;
+    }
+  }
+};
+
+worker.postMessage({ type: "start", pyodide: here(params.get("pyodide") ?? "../pyodide/"),
+                     wheel: here(params.get("wheel") ?? "../wheels/mujoco_core-4.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"),
+                     package: here(params.get("package") ?? "../funground_physics.zip"),
+                     sketch: here(params.get("sketch") ?? "demo_world.py"),
+                     options: Object.fromEntries(params) });
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

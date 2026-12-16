@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>funground-physics in the browser</title>
+<style>
+  body { margin: 0 auto; max-width: 34rem; padding: 1.5rem; font: 17px/1.5 system-ui, sans-serif; color: #222;
+         background: #f6f7f9; }
+  a.card { display: block; margin: 0.8rem 0; padding: 0.9rem 1rem; border-radius: 10px; background: white;
+           color: inherit; text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+  a.card b { color: #1f5fa8; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>funground-physics</h1>
+<p>3D physics in Python (MuJoCo, through Pyodide), running in this page, drawn by three.js.
+The first load takes a few seconds: Python itself is being downloaded.</p>
+<a class="card" href="web/demo.html"><b>The demo</b><br>Shapes rain onto a floor. Drag a shape to pick it up,
+drag empty space to look around, use the wheel or pinch to zoom.</a>
+<a class="card" href="web/demo.html?sketch=input_world.py"><b>One box</b><br>A quiet world to try the controls.</a>
+<a class="card" href="web/phone_test.html"><b>Phone test</b><br>Measures how this device copes with 10, 30 and 60
+bodies (about 40 seconds), then lets you copy or report the numbers.</a>
+<p><small>Built from <a href="https://github.com/funground-hq/funground-physics">funground-hq/funground-physics</a>
+at 88f96cb. What this site redistributes, and under which licence: <a href="NOTICE.md">NOTICE.md</a>.</small></p>
+</body>
+</html>
