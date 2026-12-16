@@ -199,3 +199,63 @@ So a better-shaped signal is wasted on this search. What would use it:
 - a learner that compares sets on the **same** seeds across generations, and keeps the average when it tests
   better than the best single set;
 - or one that learns from every step rather than whole episodes: PPO (see below).
+
+## FP-95, step 4: a longer heel (measured 16 Dec 2026)
+
+**A change to the figure, not to the learner.** `stand_in(heel=0.06)` makes each foot reach 6 cm behind the
+ankle instead of 4 cm (the toe still reaches 6 cm; the foot's mass stays 0.05 kg). The figure's lines say so:
+"a stated change to the figure: each heel reaches 6 cm behind the ankle, not 4 cm". `Stand(heel=0.06)` uses it.
+
+| Upright, seeds 1 to 10 | push 4 | push 5 | push 6 |
+|---|---|---|---|
+| **4 cm heel** (as built): standing still | 3 | 2 | 0 |
+| 4 cm heel: CEM, three runs | 7, 7, 4 | 1, 0, 0 | 0 |
+| **6 cm heel**: standing still | **10** | 4 | 0 |
+| 6 cm heel: hand rule | 10 | 4 | 0 |
+| 6 cm heel: CEM, three runs | **10, 10, 9** | 3, 5, 1 | 0 |
+| **8 cm heel**: standing still | 10 | 8 | 2 |
+| 8 cm heel: CEM, three runs | 10, 10, 8 | 7, 3, 4 | 0 |
+
+**"9 of 10" is met on paper and not in substance.** With a 6 cm heel all three trained runs pass, but standing
+still passes too, on all 10. The foot did it, not the learning: at push 5, where standing still falls on 6 of 10,
+the trained policies do no better (3, 5, 1 against 4), and with an 8 cm heel they do worse (7, 3, 4 against 8).
+
+What the four steps show together:
+
+```
+   what changed            push 4, upright of 10 (three runs)     who did it
+   ─────────────────────   ───────────────────────────────────    ─────────────
+   nothing (#17)           7  7  4     still: 3                    luck near "stand still"
+   10 episodes (#18)       7  7  4                                 –
+   knees (#19)             6  3  8     still: 5                    –
+   shaped reward (#20)     7  7  4                                 –
+   6 cm heel (this)       10 10  9     still: 10                   the foot
+```
+
+So SIM-27's done criterion, as written, can be met by the figure alone. A test that asks something of the
+learner would be: **on a push that standing still fails, the trained policy stands where standing still falls**,
+e.g. the 6 cm heel at push 5 (standing still: 4 of 10). No learner here does that yet.
+
+## Proposal: PPO, for FP-54 (not built)
+
+**PPO** (proximal policy optimisation) trains a small neural network from every step, not only from whole
+episodes: after each batch of episodes it nudges the network towards the actions that did better than expected,
+and no further than a set limit per batch, so it does not throw away what it had.
+
+Why it fits what we found:
+- CEM's trouble is choosing between whole episodes that nearly all end the same way. PPO scores each **step** by
+  what followed it, so it can use the shaped reward (step 3), which CEM wasted.
+- A network can learn timing (damp the swing back, then let go), which one linear sum of the observations cannot.
+
+What it would take:
+
+| | |
+|---|---|
+| Dependency | Stable-Baselines3 and PyTorch, on desktop only: neither runs in Pyodide, so in the browser the trained network would run as plain Python weights, as `LinearPolicy` does today |
+| Where | `learn/_gym.py` already wraps any environment for Gymnasium, so `Stand` plugs in as it is |
+| Cost | a guess, to be measured: 10⁵ to 10⁶ steps, minutes to an hour on a laptop CPU, against about a minute for CEM |
+| Test | the one above: 6 cm heel, push 5, unseen seeds 1 to 10; better than standing still's 4, or it has not learned |
+| Risk | new heavy dependencies for the desktop extra; FP-ADR-0014 keeps numpy out of the core, so it stays an extra |
+
+Recommendation: do FP-54 with this test as its done criterion, and change SIM-27's done line to ask the learner to
+beat standing still.

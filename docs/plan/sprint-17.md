@@ -5,7 +5,7 @@
 | Dates | 2026-12-16 |
 | Goal | Take DD-009's cheapest one or two steps towards "9 of 10 seeds upright", measuring each before and after |
 | Capacity | 3 points (coordination, 16 Dec: "take DD-009's cheapest one or two steps, each as its own PR stacked on #17"; then the next two, the reward and the heel, on #19; then stop) |
-| Status | in progress, on branches; the done criterion is not met |
+| Status | four steps done, on branches; met on paper by the figure, not by learning |
 
 FP-95 is the rest of SIM-27: its done criterion, "a trained policy keeps the figure upright for 10 s under three
 pushes on 9 of 10 seeds". Every step reports push 4 on unseen seeds 1 to 10, before and after, whatever the result.
@@ -24,10 +24,15 @@ which changes matter: the learner, what it can move, or the figure.
   6, 4, 8 (10 episodes): **no reliable gain**; one run reaches 8
 - [x] Step 3: shape the reward, `Stand(shaped=True)`. Before 7, 7, 4; after 7, 7, 4 (with knees 6, 3, 8): **no
   gain**. CEM returns a generation-0 sample whatever the reward is, and its average gets worse as it goes
-- [ ] Step 4: a longer heel (a stated change to the figure)
-- [ ] 9 of 10 unseen seeds upright
+- [x] Step 4: a longer heel, `stand_in(heel=0.06)`, a stated change to the figure. Before 7, 7, 4; after 10, 10,
+  9: **met on paper, not in substance**: standing still also stands 10 of 10, and at push 5 the trained policies
+  do no better than standing still
+- [x] PPO written up as a proposal for FP-54 (DD-009), not built
+- [ ] A trained policy that beats standing still: **not met**. Proposed new done line for SIM-27: on a push that
+  standing still fails (6 cm heel, push 5: 4 of 10), the trained policy stands more
 
-**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** in progress
+**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** four steps measured; stopped for review
 
 **Done notes:**
-- Tests: `tests/test_stand.py`, 8 (the crouch action; the shaped reward line).
+- Tests: `tests/test_stand.py`, 10 (the crouch action; the shaped reward line; the heel's stated line; the 6 cm
+  heel standing still).

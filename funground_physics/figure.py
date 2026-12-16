@@ -57,6 +57,7 @@ class Rig:
     source: str                         # where it comes from: "a stand-in built in code", a rig file, ...
     label: str = "simplified"           # how far to trust its shapes and masses (core's ADR-P3 labels)
     notes: tuple[str, ...] = field(default=())
+    changes: tuple = field(default=())        # (text, values): a stated change from the rig as it came (FP-95)
 
     def check(self) -> None:
         """Refuse a rig physics cannot build, saying why."""
@@ -111,13 +112,20 @@ class Timeline:
         return dict(self.keys[-1][1])
 
 
-def stand_in(scale: float = 1.0) -> Rig:
+HEEL, TOE = 0.04, 0.06                 # metres: how far the foot reaches behind and in front of the ankle
+
+
+def stand_in(scale: float = 1.0, heel: float = HEEL) -> Rig:
     """A small two-legged robot, about 33 cm tall and 0.97 kg, built in code: a stand-in until ANI-21's rigs.
 
     Each leg: hip (roll, then pitch), knee, ankle (pitch, then roll), as hobby bipeds put their servos; the
     brackets between two servos are bones of their own. x is forward, y is left, z is up.
+
+    heel: how far each foot reaches behind the ankle, in metres (4 cm as built; the toe reaches 6 cm). A different
+    heel is a stated change to the figure, and its lines say so (FP-95); the foot's mass stays 0.05 kg.
     """
     s = scale
+    middle, length = (TOE - heel) / 2, TOE + heel
     bones = [Bone("torso", None, "box", (0, 0, 0.235 * s), (0, 0, 0.335 * s), (0.08 * s, 0.12 * s, 0.10 * s), 0.35)]
     joints = []
     for side, y in (("left", 0.045 * s), ("right", -0.045 * s)):
@@ -132,7 +140,8 @@ def stand_in(scale: float = 1.0) -> Rig:
         bone("thigh", "hip", "capsule", (0, y, 0.205 * s), (0, y, 0.12 * s), 0.03 * s, 0.07)
         bone("shin", "thigh", "capsule", (0, y, 0.12 * s), (0, y, 0.035 * s), 0.03 * s, 0.07)
         bone("ankle", "shin", "box", (0, y, 0.015 * s), (0, y, 0.035 * s), (0.03 * s, 0.03 * s, 0.02 * s), 0.06)
-        bone("foot", "ankle", "box", (0.01 * s, y, 0), (0.01 * s, y, 0.012 * s), (0.10 * s, 0.05 * s, 0.012 * s), 0.05)
+        bone("foot", "ankle", "box", (middle * s, y, 0), (middle * s, y, 0.012 * s), (length * s, 0.05 * s, 0.012 * s),
+             0.05)
         joint("hip roll", "hip", 0.23, (1, 0, 0), (-30, 30))
         joint("hip pitch", "thigh", 0.21, (0, 1, 0), (-60, 60))
         joint("knee", "shin", 0.12, (0, 1, 0), (0, 120))
@@ -140,7 +149,10 @@ def stand_in(scale: float = 1.0) -> Rig:
         joint("ankle roll", "foot", 0.015, (1, 0, 0), (-30, 30))
     return Rig("stand-in biped", tuple(bones), tuple(joints), source="a stand-in built in code, until the animation tools make rigs",
                notes=("its shapes are boxes and capsules, and its masses are given in code, not measured from a "
-                      "solid",))
+                      "solid",),
+               changes=() if heel == HEEL else (
+                   (f"each heel reaches {sig(heel * 100)} cm behind the ankle, not {sig(HEEL * 100)} cm; the foot's "
+                    "mass is unchanged", (Value("heel", heel * 100, "cm"), Value("heel as built", HEEL * 100, "cm"))),))
 
 
 class Figure:
@@ -254,6 +266,8 @@ class Figure:
                           (Value("bones", n), Value("joints", k)), rig.name)]
         out += [Assumption("model", rig.label, f"{note}: {sig(self.mass)} kg in all", (Value("mass", self.mass,
                            "kg"),), rig.name) for note in rig.notes]
+        out += [Assumption("model", rig.label, f"a stated change to the figure: {text}", values, rig.name)
+                for text, values in rig.changes]
         out.append(Assumption("model", "simplified", "a joint's limits are soft, as MuJoCo makes them: pushed hard, "
                               "a joint can go a little past them", (), rig.name))
         if self.servos:

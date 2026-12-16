@@ -40,16 +40,19 @@ class Stand(Environment):
     LEAN_COST, RATE_COST = 0.5, 0.5     # shaped: the most a step's reward loses for lean, and for lean speed
     LEAN_SCALE, RATE_SCALE = 45.0, 200.0  # shaped: degrees, and degrees a second, at which each costs its most
 
-    def __init__(self, push: float = 15.0, spec=None, knees: bool = False, shaped: bool = False) -> None:
+    def __init__(self, push: float = 15.0, spec=None, knees: bool = False, shaped: bool = False,
+                 heel: float | None = None) -> None:
         """push: the torso's acceleration during a push, m/s², for 0.1 s: a change of speed of push / 10 m/s.
         knees: a fifth action, the crouch: hips and ankles bend d°, knees 2d°, so the torso stays upright (FP-95).
         shaped: each step's reward also loses up to 0.5 for lean (all of it at 45°) and up to 0.5 for lean speed
-        (all of it at 200°/s), so the learner is told how close it came, not only when it fell (FP-95)."""
+        (all of it at 200°/s), so the learner is told how close it came, not only when it fell (FP-95).
+        heel: the stand-in's heel in metres (4 cm as built): a stated change to the figure, not the learner (FP-95)."""
         super().__init__()
         self.push = float(push)
         self._spec = spec
         self.knees = bool(knees)
         self.shaped = bool(shaped)
+        self.heel = heel
         if shaped:
             self.reward_text = (
                 "+1 for every step the figure stays up, less up to 0.5 for its lean (all of it at 45°) and up to "
@@ -72,7 +75,8 @@ class Stand(Environment):
         from ..motors import MG996R
         world.ground(size=4, tiles=16)
         world.view.target, world.view.distance, world.view.above, world.view.around = (0, 0, 0.15), 1.2, 15, 35
-        self.figure = Figure(world, stand_in(), servos=self._spec or MG996R)
+        rig = stand_in() if self.heel is None else stand_in(heel=self.heel)
+        self.figure = Figure(world, rig, servos=self._spec or MG996R)
         self.torso = self.figure.root
         self.pushes = [self.random.uniform(0, 2 * math.pi) for _ in self.PUSH_TIMES]
         self._set = [0.0] * self.action_space.shape[0]
