@@ -25,6 +25,7 @@ env = Reach3D()
 env.max_steps = 100                                       # shorter episodes train faster
 learned = cross_entropy(env, generations=15, population=24, elite=5, episodes=2,
                         progress=lambda g, best, p: print(f"generation {g + 1}: best {best:.1f}"))
+print(*learned.training.lines(), sep="\n")               # it trained on 100-step episodes: the lines say so
 env.max_steps = 200
 agents = [("random", "random"), ("by hand", by_hand), ("learned", learned)]
 for name, agent in agents:

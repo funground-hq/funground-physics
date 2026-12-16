@@ -19,6 +19,7 @@ def main(argv: list[str]) -> None:
         def progress(generation, score, _policy):
             print(f"generation {generation + 1}: best score {score:.1f}")
         agent = cross_entropy(env, generations=15, progress=progress)
+        print(*agent.training.lines(), sep="\n")
         print(f"test score: {evaluate(env, agent):.1f}")
         play(env, agent)
     else:

@@ -18,6 +18,7 @@ import math
 import random
 from collections.abc import Callable, Sequence
 
+from ._honest_learn import tracked
 from ._spaces import Box, Discrete
 
 
@@ -87,6 +88,7 @@ def evaluate(env, policy: Callable, episodes: int = 5, seed: int = 0) -> float:
 Progress = Callable[[int, float, LinearPolicy], None]
 
 
+@tracked("random_search")
 def random_search(env, tries: int = 100, episodes: int = 3, spread: float = 1.0, seed: int = 0,
                   progress: Progress | None = None) -> LinearPolicy:
     """Try random weights and keep the best: a baseline, and surprisingly good at Balance."""
@@ -102,6 +104,7 @@ def random_search(env, tries: int = 100, episodes: int = 3, spread: float = 1.0,
     return best
 
 
+@tracked("hill_climb")
 def hill_climb(env, rounds: int = 100, episodes: int = 3, step: float = 0.5, seed: int = 0,
                progress: Progress | None = None) -> LinearPolicy:
     """Nudge the weights at random; keep a nudge only if it scores better. Halve the nudges when stuck."""
@@ -123,6 +126,7 @@ def hill_climb(env, rounds: int = 100, episodes: int = 3, step: float = 0.5, see
     return best
 
 
+@tracked("cross_entropy")
 def cross_entropy(env, generations: int = 20, population: int = 30, elite: int = 6, episodes: int = 2,
                   spread: float = 1.0, seed: int = 0, progress: Progress | None = None) -> LinearPolicy:
     """The cross-entropy method: sample a population of weights around a mean, keep the best few (the elite),
@@ -179,6 +183,7 @@ class QTable:
         return max(range(self.actions), key=lambda a: values[a])
 
 
+@tracked("q_learning")
 def q_learning(env, episodes: int = 300, bins: int = 8, learning_rate: float = 0.2, discount: float = 0.99,
                explore: float = 0.2, seed: int = 0, progress: Callable[[int, float, QTable], None] | None = None
                ) -> QTable:
