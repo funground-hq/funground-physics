@@ -30,6 +30,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [9](sprint-09.md) | One family of records, and a first draft of the core scene model | 5 | closed |
 | [10](sprint-10.md) | A solid falls, and big meshes cross as binary | 5 | closed |
 | [11](sprint-11.md) | The honest model: labels, assumptions and problems | 8 | in review (branch `sprint-11`) |
+| [12](sprint-12.md) | The learner ladder: physics' rungs | 5 | in progress (branches) |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 

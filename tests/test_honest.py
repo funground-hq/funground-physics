@@ -142,6 +142,17 @@ def test_a_solids_own_lines_follow_physics_lines_for_its_body():
     assert body.approximations == (lines[0].text, said)
 
 
+def test_a_solids_structured_lines_keep_their_values():
+    from test_solid_bodies import resource
+    line = Assumption("model", "simplified", "64 flat faces: at most 0.0241 mm inside",
+                      [Value("sides", 64), Value("gap", 0.0241, "mm")])
+    w = three.World()
+    body = w.mesh((0, 0, 1), resource(*cup(), approximations=[line]), collide="pieces")
+    passed = body.assumptions()[-1]
+    assert passed.values == line.values and traceable(passed) == []
+    assert body.approximations[-1] == line.text
+
+
 def test_3d_world_lines_come_first_then_each_bodys():
     w, b = world3d()
     lines = w.assumptions()
