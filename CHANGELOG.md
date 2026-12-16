@@ -1,0 +1,28 @@
+# Changelog
+
+What changes for someone using funground-physics, newest first. Each entry names its story; the sprint pages in
+[docs/plan](docs/plan/README.md) have the detail.
+
+## Unreleased
+
+### Behaviour change
+
+- **3D: `bounce` is now the share of its speed a body keeps, as in 2D** (FP-84). Before, a 3D bounce kept about
+  the square root of its value: `bounce=0.6` kept 0.76 of the speed, `bounce=0.3` kept 0.56. Now 0.6 keeps
+  0.6, give or take 0.07 at 60 steps a second, so **every 3D scene with a bounce bounces lower than before**:
+  - [example 10](examples/10_first_3d_world.py) (balls with `bounce=0.5`);
+  - [example 11](examples/11_printed_parts.py) (balls with `bounce=0.3`);
+  - the public demo, once it is republished.
+
+  For the old feel, use the square root of the old value: what was `bounce=0.6` is now about `bounce=0.77`.
+
+### Added
+
+- 3D `world.assumptions()` says how touching bodies share friction (the larger) and bounce (the smaller), how
+  exact a bounce is at the world's step size, and that there is no air (FP-84).
+- 2D `world.assumptions()` says how touching bodies share friction (√(a × b)) and bounce (the larger), that a
+  hit slower than 1 m/s does not bounce, and that there is no air (FP-83).
+- The learner ladder: the 30-minute rung (FP-82, example 21) and the 3-hour rung (FP-83, example 22).
+- `body.balance_point` and `world.tilt_table(body)` for the cup project's Day 2 (FP-81).
+- The honest model: labels, `world.assumptions()`, `world.problems()` and `world.on_problem` (FP-78 to FP-80).
+- `world.time` is steps × step size; `world.dropped_seconds` (FP-77).
