@@ -6,7 +6,8 @@ ankles and hips: the same four offsets on both legs.
 
     observation  torso lean forward and sideways (in 30°s), how fast each changes (in 100°/s), torso speed
                  forward and sideways (in m/s), and the four offsets it set last (so it knows where its legs are)
-    action       four numbers from -1 to 1: ankle pitch, ankle roll, hip pitch, hip roll; each × 20° from straight
+    action       four numbers from -1 to 1: ankle pitch, ankle roll, hip pitch, hip roll; each × 20° from straight;
+                 with knees=True a fifth, the crouch: 0° to 30° (FP-95)
     reward       +1 for every step it stays up; an episode ends when the torso leans past 45° or sinks below 20 cm
     episode      10 s at most (300 agent steps); pushes at 2, 5 and 8 s, each for 0.1 s
 
@@ -34,15 +35,20 @@ class Stand(Environment):
     PUSH_TIMES = (2.0, 5.0, 8.0)         # seconds
     PUSH_SECONDS = 0.1
 
-    def __init__(self, push: float = 15.0, spec=None) -> None:
-        """push: the torso's acceleration during a push, m/s², for 0.1 s: a change of speed of push / 10 m/s."""
+    CROUCH = 15.0                        # degrees: with knees=True, a crouch action a bends 15° × (a + 1)
+
+    def __init__(self, push: float = 15.0, spec=None, knees: bool = False) -> None:
+        """push: the torso's acceleration during a push, m/s², for 0.1 s: a change of speed of push / 10 m/s.
+        knees: a fifth action, the crouch: hips and ankles bend d°, knees 2d°, so the torso stays upright (FP-95)."""
         super().__init__()
         self.push = float(push)
         self._spec = spec
-        self.action_space = Box(-1, 1, 4, names=("ankle pitch", "ankle roll", "hip pitch", "hip roll"))
-        self.observation_space = Box(-5, 5, 10, names=(
+        self.knees = bool(knees)
+        names = ("ankle pitch", "ankle roll", "hip pitch", "hip roll") + (("crouch",) if knees else ())
+        self.action_space = Box(-1, 1, len(names), names=names)
+        self.observation_space = Box(-5, 5, 6 + len(names), names=(
             "lean forward", "lean sideways", "leaning forward speed", "leaning sideways speed", "speed forward",
-            "speed sideways", "ankle pitch set", "ankle roll set", "hip pitch set", "hip roll set"))
+            "speed sideways", *(f"{n} set" for n in names)))
 
     def make_world(self):
         from ..three import World as World3D
@@ -56,7 +62,7 @@ class Stand(Environment):
         self.figure = Figure(world, stand_in(), servos=self._spec or MG996R)
         self.torso = self.figure.root
         self.pushes = [self.random.uniform(0, 2 * math.pi) for _ in self.PUSH_TIMES]
-        self._set = [0.0, 0.0, 0.0, 0.0]
+        self._set = [0.0] * self.action_space.shape[0]
         self._last = (0.0, 0.0)
 
     # ---- how the torso leans: from its up direction
@@ -75,11 +81,14 @@ class Stand(Environment):
     def act(self, action) -> None:
         if self.world.steps % self.frame_skip == 0:            # once an agent step, not every physics step
             self._set = [float(a) for a in action]
-            ankle_pitch, ankle_roll, hip_pitch, hip_roll = (a * self.RANGE for a in self._set)
+            ankle_pitch, ankle_roll, hip_pitch, hip_roll = (a * self.RANGE for a in self._set[:4])
+            crouch = self.CROUCH * (self._set[4] + 1) if self.knees else 0.0
             pose = {}
             for side in SIDES:
-                pose |= {f"ankle pitch {side}": ankle_pitch, f"ankle roll {side}": ankle_roll,
-                         f"hip pitch {side}": hip_pitch, f"hip roll {side}": hip_roll}
+                pose |= {f"ankle pitch {side}": ankle_pitch - crouch, f"ankle roll {side}": ankle_roll,
+                         f"hip pitch {side}": hip_pitch - crouch, f"hip roll {side}": hip_roll}
+                if self.knees:
+                    pose[f"knee {side}"] = 2 * crouch
             self.figure.pose(pose)
         angle = self._pushing()
         if angle is not None and self.push:

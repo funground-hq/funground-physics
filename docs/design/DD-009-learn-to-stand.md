@@ -135,3 +135,41 @@ A fixed crouch (hips and ankles bent d°, knees 2d°) helps a little, seeds 500 
 | hand rule | 9 | 9 | 10 | 0 |
 
 That is step 2's question: with the knees as a fifth action, does training find more?
+
+## FP-95, step 2: the knees as a fifth action (measured 16 Dec 2026)
+
+`Stand(knees=True)` adds a fifth action, the **crouch**: hips and ankles bend d°, knees 2d°, so the torso stays
+upright and only drops. An action of a gives d = 15° × (a + 1), from 0° to 30°; an action of 0, standing still, is a
+15° crouch.
+
+| Upright at push 4, seeds 1 to 10 | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| before: four actions, CEM, 3 episodes | 7 | 7 | 4 |
+| standing still, with knees (a 15° crouch) | 5 | 5 | 5 |
+| CEM with knees, 3 episodes (34 to 41 s) | 6 | 3 | **8** |
+| CEM with knees, 10 episodes (126 to 170 s) | 6 | 4 | **8** |
+
+**No reliable gain.** Six runs average 5.8 of 10 against 6.0 before; one run reaches 8, still short of 9, and
+another falls to 3. Crouching makes standing still better (3 → 5) but gives the learner nothing it can climb.
+
+## Where FP-95 stands after two steps
+
+Neither step met 9 of 10. The two together point at **the reward**, not the learner's care or what it can move:
+
+```
+   reward today: +1 a step until it falls
+   ───────────────────────────────────────────────────────────────▶ time
+   push ─┐   rocks forward, swings back, ......... over the heel ✗
+         2 s                                       2.5 to 3.3 s
+   every policy near "stand still" earns about the same until the fall, and nearly all fall:
+   the learner is told only *when* it fell, never *how close* it came
+```
+
+The next steps, cheapest first, for whoever picks FP-95 up again:
+
+1. **Shape the reward**: take away a little for lean and for the speed of the lean every step, so a policy that
+   damps the swing back scores better before it ever survives. Cheap; it changes what the agent learns, so the
+   reward line must say so.
+2. **A longer heel**: the stand-in's foot sits 4 cm behind the balance point and 6 cm in front. That is a change to
+   the figure, not to learning; measured alone it would show how much is the foot.
+3. **A neural network with PPO** (backlog FP-54): only once 1 and 2 are measured.
