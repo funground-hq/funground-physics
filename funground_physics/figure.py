@@ -84,6 +84,33 @@ class Rig:
                 raise ValueError(f"bone {b.name!r} needs a mass above zero")
 
 
+class Timeline:
+    """Poses at times, as an animation timeline keys them (a stand-in until the animation tools' own timeline):
+    `at(t)` blends the two keys either side of t, joint by joint, in a straight line; past the last key it holds it,
+    or, with `loop=True`, starts again from the first."""
+
+    def __init__(self, keys: list[tuple[float, dict[str, float]]], loop: bool = False) -> None:
+        if not keys or any(b[0] <= a[0] for a, b in zip(keys, keys[1:])):
+            raise ValueError("a timeline needs keys, each at a later time than the one before")
+        self.keys, self.loop = list(keys), loop
+
+    @property
+    def length(self) -> float:
+        return self.keys[-1][0]
+
+    def at(self, t: float) -> dict[str, float]:
+        if self.loop and self.length > 0:
+            t = t % self.length
+        if t <= self.keys[0][0]:
+            return dict(self.keys[0][1])
+        for (t0, a), (t1, b) in zip(self.keys, self.keys[1:]):
+            if t <= t1:
+                share = (t - t0) / (t1 - t0)
+                return {name: a.get(name, b[name]) + (b[name] - a.get(name, b[name])) * share for name in b} | \
+                    {name: angle for name, angle in a.items() if name not in b}
+        return dict(self.keys[-1][1])
+
+
 def stand_in(scale: float = 1.0) -> Rig:
     """A small two-legged robot, about 33 cm tall and 0.97 kg, built in code: a stand-in until ANI-21's rigs.
 
@@ -119,9 +146,22 @@ def stand_in(scale: float = 1.0) -> Rig:
 class Figure:
     """A rig made physical in a 3D world: `bodies` and `joints` by name, the rig's limits on every hinge."""
 
-    def __init__(self, world, rig: Rig, at=(0.0, 0.0, 0.0)) -> None:
+    def __init__(self, world, rig: Rig, at=(0.0, 0.0, 0.0), *, servos=None) -> None:
+        """servos: a MotorSpec for every joint, or {joint name: MotorSpec} for some (FP-93). A joint with a servo
+        turns to its target (`pose`), within the rig's limits; the others turn freely."""
         rig.check()
         self.world, self.rig = world, rig
+        names = {j.name for j in rig.joints}
+        if servos is None:
+            self._specs = {}
+        elif isinstance(servos, dict):
+            unknown = set(servos) - names
+            if unknown:
+                raise ValueError(f"the rig has no joint called {sorted(unknown)}")
+            self._specs = dict(servos)
+        else:
+            self._specs = {name: servos for name in names}
+        self.servos = {}
         ox, oy, oz = at
         self._move = lambda p: (p[0] + ox, p[1] + oy, p[2] + oz)        # noqa: E731
         self.bodies, self.joints = {}, {}
@@ -142,7 +182,38 @@ class Figure:
             self.joints[j.name] = self._hinge(j, self.bodies[j.bone], self.bodies[parents[j.bone]])
 
     def _hinge(self, j: RigJoint, child, parent):
-        return self.world.hinge(child, parent, self._move(j.point), j.axis, limits=j.limits)
+        spec = self._specs.get(j.name)
+        if spec is None:
+            return self.world.hinge(child, parent, self._move(j.point), j.axis, limits=j.limits)
+        from dataclasses import replace
+
+        from .motors import Servo
+        hinge = self.world.hinge(child, parent, self._move(j.point), j.axis, limits=j.limits, motor="speed",
+                                 strength=spec.stall_torque, damping=0.0)
+        hinge._driven = True                                 # the servo says when it stalls (FP-90)
+        # mounted to fit its joint: the servo's travel is the joint's limits from the rig
+        self.servos[j.name] = Servo(self.world, hinge, replace(spec, travel=j.limits), name=j.name)
+        return hinge
+
+    # ---- driving it (FP-93)
+    def pose(self, angles: dict[str, float]) -> dict[str, float]:
+        """Send each named joint's servo to an angle, degrees from the straight pose. A target past the rig's limits
+        stops at the limit; the ones that did are returned, with the angle they were asked for."""
+        clamped = {}
+        for name, angle in angles.items():
+            if name not in self.servos:
+                raise ValueError(f"joint {name!r} has no servo" if name in self.joints else
+                                 f"the rig has no joint called {name!r}")
+            servo = self.servos[name]
+            servo.target = angle
+            if servo.target != angle:
+                clamped[name] = angle
+        return clamped
+
+    @property
+    def stalled(self) -> list[str]:
+        """The joints whose servos are stalled now: asked for more turning force than they have."""
+        return [name for name, servo in self.servos.items() if servo.stalled]
 
     @property
     def root(self):
@@ -185,4 +256,12 @@ class Figure:
                            "kg"),), rig.name) for note in rig.notes]
         out.append(Assumption("model", "simplified", "a joint's limits are soft, as MuJoCo makes them: pushed hard, "
                               "a joint can go a little past them", (), rig.name))
+        if self.servos:
+            parts = sorted({s.spec.name for s in self.servos.values()})
+            n = len(self.servos)
+            out.append(Assumption("model", "simplified", f"{n} joint{'s' if n != 1 else ''} driven by servos "
+                                  f"({', '.join(parts)}), each mounted to fit its joint: its travel is the joint's "
+                                  "limits from the rig, whatever the servo's own", (Value("servos", n),), rig.name))
+            first = next(iter(self.servos.values()))
+            out += [line for line in first.lines() if "travel" not in line.text and "reaches from" not in line.text]
         return out
