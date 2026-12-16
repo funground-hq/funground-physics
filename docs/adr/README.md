@@ -40,6 +40,7 @@ ADRs 1–18 were made in Sprint 1 and recorded after the fact. They were D1–D1
 | [ADR-0026](0026-add-and-remove-bodies-by-recompiling-the-kept-spec.md) | Add and remove free bodies by recompiling the kept MjSpec | Accepted | 5 |
 | [ADR-0027](0027-numbers-for-the-engines-come-from-exact-arithmetic.md) | Numbers we give the engines come from exact arithmetic, not the platform's maths library | Accepted | 5 |
 | [ADR-0028](0028-the-project-lives-in-funground-hq-funground-physics.md) | The project lives in its own repository, funground-hq/funground-physics, with CI on | Accepted | 6 |
+| [ADR-0029](0029-input-crosses-to-the-worker-as-a-snapshot-with-each-tick.md) | Input crosses to the worker as a snapshot with each tick | Accepted | 7 |
 
 **In short:** one decision per file, numbered, with a status. Change a decision by superseding it, never by
 deleting it.

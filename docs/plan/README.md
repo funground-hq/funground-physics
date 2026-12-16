@@ -25,6 +25,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [4](sprint-04.md) | Richer 3D: dented solids, and a phone budget | 9 | closed |
 | [5](sprint-05.md) | Lighter and faster in the browser | 7 (5 done) | closed |
 | [6](sprint-06.md) | A home of its own: the new repository, CI on | 1 | closed |
+| [7](sprint-07.md) | Hands on the 3D world in the browser: pick, drag, look, zoom | 6 | in progress |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 
