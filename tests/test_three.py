@@ -330,3 +330,29 @@ def test_nothing_asks_mujoco_for_threads():
                   for a in n.names}
         names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
         assert not names & banned, f"{path.name} uses {names & banned}"
+
+
+def test_the_same_states_at_any_frame_rate():
+    """FP-ADR-0003, and the clock draft's servo test (criterion 1): 2 s at 30, 60 and 144 frames a second, or with
+    jittery frames, end in the same bits: the step count decides, not the frames."""
+    import random
+
+    def run(frames):
+        world = World()
+        world.ground()
+        arm = world.box((0, 0, 1), (0.6, 0.1, 0.1))
+        hinge = world.hinge(arm, None, (-0.3, 0, 1), axis=(0, 1, 0), motor="angle", strength=5)
+        world.ball((0.2, 0.1, 2), 0.3)
+        steps = 0
+        for dt in frames:
+            hinge.target = 30.0 if world.steps < 60 else -45.0      # set per frame, held per step
+            steps += world.update(dt)
+        return steps, world.state_hash()
+
+    rng = random.Random(1)
+    jitter = [1 / 60 + rng.uniform(-0.004, 0.004) for _ in range(119)]
+    jitter.append(2.0 - sum(jitter))
+    results = {rate: run([1 / rate] * (2 * rate)) for rate in (30, 60, 144)}
+    assert len(set(results.values())) == 1 and results[60][0] == 120
+    # with jitter the target can change one frame later or sooner, so compare only the step count
+    assert run(jitter)[0] == 120

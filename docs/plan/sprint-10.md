@@ -38,7 +38,8 @@ mesh resource as it is, with its exact mass, **so that** what falls weighs what 
   Example 20 runs that path end to end.
 - **Found and fixed:** a free mesh that collides as its hull weighed neither its hull nor itself. MuJoCo 4.1
   still defaults to `LEGACY` mesh inertia, which gave the test cup 1.064 kg where its hull is 0.8 kg. Meshes
-  now use `CONVEX`, which is exact for hulls and convex pieces. The recorded 3D digests are unchanged: those
+  now use `CONVEX`, which is exact for hulls and convex pieces. Recorded as
+  [FP-ADR-0032](../adr/0032-a-mesh-weighs-its-convex-hull-or-its-given-volume.md), at coordination's request. The recorded 3D digests are unchanged: those
   scenes have no free mesh.
 
 ### FP-76: Large meshes cross to the page as typed arrays (points: 3)
@@ -67,13 +68,22 @@ mesh resource as it is, with its exact mass, **so that** what falls weighs what 
 - The demo, input and viewer checks are unchanged and pass; the viewer still reads the recorded base64 stream.
 - The public site is not republished; that waits for the maintainer.
 
+## Also in this sprint
+
+- **Clock review.** Coordination asked physics to review circuits' simulation clock draft. The review is
+  [docs/coordination/2026-12-16-review-of-the-clock-draft.md](../coordination/2026-12-16-review-of-the-clock-draft.md),
+  in comments only; it was written here because this session cannot push to lekhagar. To check one of its
+  claims, a 3D test now confirms the same bits at 30, 60 and 144 fps.
+
 ## Waiting for the maintainer
 
-| What | Recommended default |
-|---|---|
-| merge `sprint-10` into `main` | merge when the review below is read; CI runs on the branch too |
-| republish the public site with FP-76 | republish after the merge; the site check runs first, as always |
-| DD-007 (core's scene model) | unchanged until core replies |
+| What | Recommended default | Learner rung it unlocks |
+|---|---|---|
+| merge `sprint-10` into `main` | merge when the review below is read; CI runs on the branch too | 3 days: profile → solid → drop → print (example 20) is the spine of the guided cross-capability project |
+| republish the public site with FP-76 | republish after the merge; the site check runs first, as always | 30 minutes and 3 hours in the browser: big printed parts appear without a pause |
+| DD-007 (core's scene model) | unchanged until core replies | 3 days and up: one scene shared by solids, physics and circuits |
+| the clock draft (circuits') with physics' review | adopt with physics' three corrections | 3 days: a circuit's servo driving a physics joint |
+| FP-62, real phones | someone with an Android phone and an iPhone opens the phone test and taps Report | 30 minutes on a phone: the budget learners can rely on |
 
 ## Review
 
