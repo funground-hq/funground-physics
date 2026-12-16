@@ -17,7 +17,7 @@
   it uses and the MuJoCo wheel.
 - The built site is checked in headless Chromium behind a plain static server, then pushed as the single commit
   of an orphan `gh-pages` branch. It is replaced, not appended, on each rebuild.
-- GitHub Pages serves that branch. A person switches it on once.
+- GitHub Pages serves that branch. (GitHub switched it on by itself when the branch first appeared.)
 
 **Consequences.**
 - The published files are exactly the checked files.

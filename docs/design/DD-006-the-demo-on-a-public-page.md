@@ -83,8 +83,8 @@ Markdown; **Report** opens a new GitHub issue with them filled in. Nothing is se
   has never tried. The phone page shows an error in the table if the demo fails, so a failure is a result too.
 - **Memory.** Pyodide and numpy take about 100 MB. Old phones may reload the page. The phone page records
   `deviceMemory` where it can.
-- **Pages must be switched on by a person:** Settings → Pages → Deploy from a branch → `gh-pages`, `/ (root)`.
-  This session cannot change repository settings.
+- **Pages must be switched on:** this session cannot change repository settings. (In the event GitHub switched
+  Pages on by itself when the `gh-pages` branch first appeared.)
 
 ## Changes while building
 
@@ -93,6 +93,7 @@ Markdown; **Report** opens a new GitHub issue with them filled in. Nothing is se
 | FP-71 | The page measures the worker's cost per step (1/60 s), not per frame | A slow frame holds several steps; per step is what FP-41 estimated |
 | FP-71 | Each run waits for the frame's `load` before reading `demo` | It read the previous run's world, which had stopped: 0 fps |
 | FP-70 | `publish_site.sh` sets the author itself | The repository's git config names a different author |
+| FP-70 | No setting needed: GitHub switched Pages on for the new `gh-pages` branch | Found when the "pages build and deployment" run appeared |
 
 ## In short
 

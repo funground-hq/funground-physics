@@ -5,7 +5,7 @@
 | Dates | 2026-12-16 |
 | Goal | Anyone can open the 3D demo from a public link, and a phone can measure itself and report back, so the phone budget is measured instead of estimated |
 | Capacity | 8 points |
-| Status | in progress |
+| Status | open: waiting for FP-62 (phones) |
 
 ## Stories
 
@@ -29,8 +29,11 @@ installing anything or running a server.
 distribution. The site needs no special headers: `tools/check_site.mjs` serves it under `/funground-physics/`
 from a 30-line Node server and fails on any request that leaves the site or fails. The demo's defaults are now
 relative; the demo and input checks pass unchanged through `serve_web.py`. The repository's own git config
-names a different author, so `publish_site.sh` sets the project's author itself. GitHub Pages must be switched
-on by a person: this session cannot reach the settings API.
+names a different author, so `publish_site.sh` sets the project's author itself. GitHub switched Pages on by
+itself for the new branch. **Live at https://funground-hq.github.io/funground-physics/**, checked there in
+headless Chromium at a phone's viewport: the demo's first frame in 6.2 s over the internet (4.2 s locally), the
+phone test completes all three runs, no failed request. GitHub Pages serves `.wasm` as `application/wasm` and
+the modules as JavaScript.
 
 ### FP-71: A phone test page that reports back (points: 2)
 
@@ -80,3 +83,20 @@ Pyodide give the same three digests. On Windows the falling-shapes and add-and-r
 matches), the same on Python 3.12 and 3.13. Our rotations are exact (ADR-0027), so the difference is inside
 MuJoCo as built for Windows. The test keeps Windows' own digests, so every platform is still checked against
 itself. Recorded in ADR-0027; FP-64 now carries the follow-up (2 points).
+
+## Review
+
+- 3 of 4 stories done, 6 of 8 points. The demo is public, and a phone measures itself with one tap. FP-62 needs
+  a person with an Android phone and an iPhone to open `web/phone_test.html` on the site and tap **Report**.
+  The sprint closes when those results are in `docs/developer/wasm.md`.
+- FP-53 found a real difference: MuJoCo on Windows does not give the same bits as on Linux, macOS and in the
+  browser. Recorded in ADR-0027; FP-64 follows it up.
+
+## Retrospective
+
+- **Keep:** checking the exact files that get published, behind the plainest server (`check_site.mjs`). It
+  showed the site needs no special headers, and it caught the phone page reading a stale frame.
+- **Keep:** a test whose docstring says what to do when it fails. FP-53 failed on Windows, and the test said
+  "record it, don't change the digests", so it was recorded.
+- **Change:** this repository's local git config named a different author. Every commit sets the author
+  explicitly, and now `publish_site.sh` does too. Check `git config user.name` at the start of each sprint.

@@ -2,7 +2,7 @@
 # FP-70 (ADR-0030): publish the built site (tools/build_site.py, checked by tools/check_site.mjs) as the single
 # commit of the gh-pages branch. The branch holds build output only, so it is replaced, not appended to.
 #   tools/publish_site.sh [REMOTE]        default remote: origin
-# GitHub Pages must be switched on once: Settings → Pages → Deploy from a branch → gh-pages, / (root).
+# GitHub Pages serves the branch (Settings → Pages: deploy from gh-pages, / (root)), a minute or so later.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 remote="${1:-origin}"

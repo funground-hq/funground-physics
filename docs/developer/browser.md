@@ -73,8 +73,8 @@ python tools/build_site.py --pyodide PATH/TO/pyodide --wheel PATH/TO/mujoco_core
 node tools/check_site.mjs && tools/publish_site.sh
 ```
 
-Once Pages is switched on (Settings → Pages → Deploy from a branch → `gh-pages`, `/ (root)`), it is at
-https://funground-hq.github.io/funground-physics/. The phone test is at `web/phone_test.html` there.
+GitHub Pages serves the branch (Settings → Pages shows it: deploy from `gh-pages`, `/ (root)`) at
+https://funground-hq.github.io/funground-physics/, a minute or so after each publish. The phone test is at `web/phone_test.html` there.
 
 ## In short
 
