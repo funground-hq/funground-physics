@@ -245,6 +245,24 @@ def _add_geom(spec, parent, part, meshes):
     return g
 
 
+_hull_volumes: dict[str, float] = {}
+
+
+def hull_volume(mesh) -> float:
+    """The volume (cubic metres) of a mesh's convex hull, as MuJoCo works it out (CONVEX inertia, FP-ADR-0032).
+    Compiled once, alone, at density 1000: its mass in kg is then its volume in litres. Cached by content."""
+    if mesh.key not in _hull_volumes:
+        spec = mujoco.MjSpec()
+        spec.add_mesh(name="m", uservert=mesh.vertices.reshape(-1).tolist(),
+                      userface=mesh.triangles.reshape(-1).tolist(), inertia=mujoco.mjtMeshInertia.mjMESH_INERTIA_CONVEX)
+        body = spec.worldbody.add_body(name="b")
+        body.add_freejoint()
+        body.add_geom(type=mujoco.mjtGeom.mjGEOM_MESH, meshname="m", density=WATER)
+        model = spec.compile()
+        _hull_volumes[mesh.key] = float(model.body_mass[1]) / WATER
+    return _hull_volumes[mesh.key]
+
+
 # ---- running and reading the model
 
 def step(built: Built, substeps: int) -> None:

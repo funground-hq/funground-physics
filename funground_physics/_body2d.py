@@ -32,6 +32,7 @@ class Body:
         self.visible = True
         self.data = None                   # anything the learner wants to keep with the body
         self.name = ""
+        self._materials: list = []        # every shape's material, in the order added
         self._start = engine.get_pose(native)
         self._accel = [0.0, 0.0]           # thrust() owed this update, in Box2D units
         self._angular = 0.0
@@ -49,7 +50,21 @@ class Body:
     def world(self) -> "World":
         return self._world
 
+    # ---- how far to trust it (FP-78)
+    @property
+    def label(self) -> str:
+        """Always "ideal" in 2D: a body collides as exactly what is drawn. world.assumptions() says the rest."""
+        return "ideal"
+
+    def assumptions(self) -> tuple:
+        return ()
+
     # ---- adding shapes (all in pixels, around the body's origin, before it turns)
+    def _material(self, density: float, friction: float, bounce: float) -> Material:
+        material = Material(density, friction, bounce)
+        self._materials.append(material)   # for world.assumptions(): which numbers are funground's defaults
+        return material
+
     def _filter(self) -> tuple[int, int]:
         return self._world._filter_of(self._layer)
 
@@ -58,7 +73,7 @@ class Body:
         if diameter <= 0:
             raise ValueError("a ball's diameter must be above 0")
         w = self._world
-        self._world._engine.add_circle(self.native, w._to_m(diameter / 2), Material(density, friction, bounce),
+        self._world._engine.add_circle(self.native, w._to_m(diameter / 2), self._material(density, friction, bounce),
                                        sensor, *self._filter(), centre=w._point_m(x, y))
         self.parts.append(("ball", x, y, diameter, sensor))
         return self
@@ -73,7 +88,7 @@ class Body:
         w = self._world
         # Box2D grows a rounded box by its radius, so the core box is smaller by the rounding on each side.
         self._world._engine.add_box(self.native, w._to_m(width - 2 * rounded), w._to_m(height - 2 * rounded),
-                                    Material(density, friction, bounce), sensor, *self._filter(),
+                                    self._material(density, friction, bounce), sensor, *self._filter(),
                                     centre=w._point_m(x, y), angle=-math.radians(angle), radius=w._to_m(rounded))
         self.parts.append(("box", x, y, width, height, angle, rounded, sensor))
         return self
@@ -89,7 +104,7 @@ class Body:
                              "into convex pieces with several add_polygon calls")
         w = self._world
         self._world._engine.add_polygon(self.native, [w._point_m(px, py) for px, py in pts],
-                                        Material(density, friction, bounce), sensor, *self._filter())
+                                        self._material(density, friction, bounce), sensor, *self._filter())
         self.parts.append(("polygon", tuple(pts), sensor))
         return self
 
@@ -103,7 +118,7 @@ class Body:
         p1, p2 = (x - half * c, y - half * s), (x + half * c, y + half * s)
         w = self._world
         self._world._engine.add_capsule(self.native, w._point_m(*p1), w._point_m(*p2), w._to_m(thickness / 2),
-                                        Material(density, friction, bounce), sensor, *self._filter())
+                                        self._material(density, friction, bounce), sensor, *self._filter())
         self.parts.append(("capsule", p1, p2, thickness, sensor))
         return self
 
@@ -111,7 +126,7 @@ class Body:
                  bounce: float = 0.0) -> "Body":
         w = self._world
         self._world._engine.add_segment(self.native, w._point_m(x1, y1), w._point_m(x2, y2),
-                                        Material(1.0, friction, bounce), *self._filter())
+                                        self._material(1.0, friction, bounce), *self._filter())
         self.parts.append(("line", (x1, y1), (x2, y2)))
         return self
 
@@ -138,7 +153,7 @@ class Body:
             right_to_left = native_pts[0][0] > native_pts[-1][0]
             if right_to_left == flip:                  # right to left is solid from above
                 native_pts.reverse()
-        self._world._engine.add_chain(self.native, native_pts, loop, Material(1.0, friction, bounce),
+        self._world._engine.add_chain(self.native, native_pts, loop, self._material(1.0, friction, bounce),
                                       *self._filter())
         self.parts.append(("ground", tuple(pts), loop))
         return self

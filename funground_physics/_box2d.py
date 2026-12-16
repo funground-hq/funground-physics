@@ -40,6 +40,18 @@ class Hit:
 MAX_WORLDS = 128                   # Box2D v3's B2_MAX_WORLDS
 
 
+def _contact_hertz() -> float:
+    """How stiff Box2D v3's soft contacts are: its default contact spring, in hertz (30)."""
+    try:
+        from box2d._box2d import lib
+        return float(lib.b2DefaultWorldDef().contactHertz)
+    except Exception:                  # a build without the raw library: Box2D v3's documented default
+        return 30.0
+
+
+CONTACT_HERTZ = _contact_hertz()
+
+
 class Engine:
     """One Box2D world."""
 

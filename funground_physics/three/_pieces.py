@@ -17,6 +17,7 @@ from ._mesh import Mesh, unit_box
 
 _NUDGE = np.array([1.2345e-4, 2.3456e-4])     # in cells: keeps every ray off the mesh's edges and vertices
 _cache: dict[tuple, list] = {}
+_cells: dict[tuple, float] = {}
 
 
 def inside_cells(mesh: Mesh, detail: int) -> tuple[np.ndarray, np.ndarray, float]:
@@ -109,7 +110,14 @@ def box_pieces(mesh: Mesh, detail: int = 24, most: int = 64) -> list[tuple[np.nd
     pieces = [(origin + (np.array(s) + np.array(e)) / 2 * cell, (np.array(e) - np.array(s)) * cell)
               for s, e in boxes[:most]]
     _cache[key] = pieces
+    _cells[key] = float(cell)
     return pieces
+
+
+def box_cell(mesh: Mesh, detail: int = 24, most: int = 64) -> float:
+    """The side (metres) of the grid's cells that box_pieces used: how far the boxes' edges may step."""
+    box_pieces(mesh, detail, most)
+    return _cells[(mesh.key, detail, most)]
 
 
 def convex_pieces(mesh, method: str = "voxels", *, detail: int = 24, most: int = 64, threshold: float = 0.05,

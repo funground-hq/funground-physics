@@ -358,6 +358,13 @@ class World:
         for body in self._bodies:
             engine.set_filter(body.native, *self._filter_of(body.layer))
 
+    # ---- how far to trust it (FP-78, core's ADR-P3)
+    def assumptions(self) -> list:
+        """What this world leaves out, a line each (honest.Assumption): soft contact, the step size, how it is
+        drawn, and numbers nobody gave. Every 2D body collides as exactly what is drawn, so bodies add none."""
+        from ._honest2d import world_lines
+        return world_lines(self)
+
     # ---- time
     def step(self) -> None:
         """One fixed step of step_size seconds, paused or not: for stepping by hand.

@@ -24,6 +24,7 @@ except ImportError:
 from . import _colors, _mujoco as engine
 from ._math import euler_from_quat, quat_between, quat_from_euler, quat_rotate, quat_to_matrix
 from .._exact import norm as _exact_norm
+from . import _honest3d
 from ._mesh import Mesh, capsule as capsule_mesh, tiles, unit_box, unit_cylinder, unit_sphere
 from ._render import View, draw_frame
 from ._scene import Camera, Frame, Instance, Light, Scene, Segment, Shadow
@@ -91,7 +92,25 @@ class Body:
         self.name = ""
         self.visible = True
         self.outline = False
-        self.approximations: tuple[str, ...] = ()   # how it differs from what it looks like (the honest model)
+        self._collision = None              # ("hull" | "pieces" | "given", details), for world.mesh's bodies
+        self._volume = None                 # the solid's exact volume, when given (FP-75)
+        self._solid_lines: tuple[str, ...] = ()   # a solid resource's own approximations, as it gives them
+
+    # ---- how far to trust it (the honest model: FP-78, FP-79, core's ADR-P3)
+    @property
+    def label(self) -> str:
+        """"ideal" when it collides as exactly what is drawn, "simplified" when not: see body.assumptions()."""
+        return _honest3d.body_label(self)
+
+    def assumptions(self) -> tuple:
+        """The body's own lines: how it collides and what it weighs, when that differs from what is drawn. Each
+        is an honest.Assumption: its text, label, what it is about, and the values its numbers come from."""
+        return _honest3d.body_lines(self)
+
+    @property
+    def approximations(self) -> tuple[str, ...]:
+        """How it collides, a sentence, then a solid resource's own approximations (FP-75)."""
+        return tuple(line.text for line in self.assumptions() if line.about == "collision") + self._solid_lines
 
     def _add(self, part: Part) -> "Body":
         self.parts.append(part)
@@ -543,25 +562,24 @@ class World:
         instead of what its hull or pieces hold. `body.approximations` says, a sentence each, how it collides
         and, for a resource, how its faces approximate the solid.
         """
-        from ._pieces import box_pieces
+        from ._pieces import box_cell, box_pieces
         source = mesh
         mesh = _as_mesh(mesh)
         body = self._new(self._kind(fixed, scripted), position, quat_from_euler(*rotation))
         material = dict(color=color, density=density, friction=friction, bounce=bounce)
         if isinstance(collide, str) and collide == "hull":
             pieces, volumes = [Part("mesh", (1,), mesh=mesh, **material)], [1.0]
-            said = "collides as its convex hull: dents and hollows are filled in"
+            how, info = "hull", {}
         elif isinstance(collide, str) and collide == "pieces":
             boxes = box_pieces(mesh, detail)
             pieces = [Part("box", size, position=centre, visible=False, **material) for centre, size in boxes]
             volumes = [float(np.prod(size)) for _, size in boxes]
-            said = (f"collides as {len(boxes)} boxes that fill it, from a grid of at most {detail} cells across "
-                    f"(voxel pieces): edges are steps of up to one cell")
+            how, info = "pieces", {"cell": box_cell(mesh, detail)}
         elif isinstance(collide, (list, tuple)) and collide and not isinstance(collide, str):
             shapes = [_as_mesh(piece) for piece in collide]
             pieces = [Part("mesh", (1,), mesh=shape, visible=False, **material) for shape in shapes]
             volumes = [abs(shape.volume) for shape in shapes]
-            said = f"collides as the {len(shapes)} convex pieces given"
+            how, info = "given", {}
         else:
             raise ValueError('collide is "hull", "pieces" or a list of convex pieces')
         if volume is not None:                       # the solid's exact mass, shared by the pieces' own volumes
@@ -570,8 +588,9 @@ class World:
                 raise ValueError("the collision pieces have no volume")
             for part, share in zip(pieces, volumes):
                 part.mass = total * share / whole
-            said += f"; it weighs what its exact volume does ({float(volume):.6g} m³)"
-        body.approximations = (said, *tuple(getattr(source, "approximations", ()) or ()))
+            body._volume = float(volume)
+        body._collision = (how, {**info, "mesh": mesh, "density": float(density), "volumes": volumes})
+        body._solid_lines = tuple(getattr(source, "approximations", ()) or ())
         if not (isinstance(collide, str) and collide == "hull"):
             body.parts.append(Part("mesh", (1,), mesh=mesh, collide=False, **{**material, "density": 0.0}))
         body.parts.extend(pieces)
@@ -621,6 +640,12 @@ class World:
     def weld(self, a: Body, b: Body | None) -> Joint:
         """Fix `a` to `b` (or to the world) where it is now."""
         return self._join("weld", a, b, a._start_pos, (0, 0, 1), None, None, 0.0, 0.0)
+
+    # ---- how far to trust it (FP-78, core's ADR-P3)
+    def assumptions(self) -> list:
+        """What this world leaves out, a line each (honest.Assumption): the world's own first (soft contact, the
+        step size, how it is drawn, numbers nobody gave), then each body's (how it collides, what it weighs)."""
+        return _honest3d.world_lines(self)
 
     # ---- time
     def close(self) -> None:
