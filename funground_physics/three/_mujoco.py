@@ -26,6 +26,50 @@ JOINT = {"hinge": mujoco.mjtJoint.mjJNT_HINGE, "slider": mujoco.mjtJoint.mjJNT_S
          "ball": mujoco.mjtJoint.mjJNT_BALL}
 WATER = 1000.0               # kg per cubic metre: a density of 1 floats
 
+# MuJoCo's warnings that physics reports (FP-80, ADR-P3 §6 P4): all but INERTIA are engine failures.
+WARNINGS = ("mjWARN_BADQACC", "mjWARN_BADQPOS", "mjWARN_BADQVEL", "mjWARN_CONTACTFULL", "mjWARN_CNSTRFULL",
+            "mjWARN_BADCTRL", "mjWARN_INERTIA")
+
+
+class CompileFailed(ValueError):
+    """MuJoCo could not compile the world. `status` is MuJoCo's own message."""
+
+    def __init__(self, status: str) -> None:
+        status = " ".join(status.split()).removeprefix("Error: ")
+        super().__init__(f'MuJoCo could not build the world. It says: "{status}"')
+        self.status = status
+
+
+def _compile(spec):
+    try:
+        return spec.compile()
+    except ValueError as e:             # MuJoCo's compiler reports with ValueError, its message is its status
+        raise CompileFailed(str(e)) from e
+
+
+_WARNING_INDEX = np.array([int(getattr(mujoco.mjtWarning, name)) for name in WARNINGS])
+
+
+def warning_counts(built) -> np.ndarray:
+    """How many times each of WARNINGS has happened in this data, in that order (one read of MuJoCo's counters)."""
+    return built.data.warning.number[_WARNING_INDEX]
+
+
+def free_speeds(built, bodies) -> np.ndarray:
+    """The speed (m/s) of each body that has a free joint, in one read: a free joint's first three velocities
+    are its centre's, in the world frame. Bodies without one (jointed, fixed) give 0."""
+    key = tuple(bodies)
+    cache = built.__dict__.setdefault("_speed_index", {})
+    if key not in cache:
+        cache[key] = np.array([(adr[1] if (adr := _free_adr(built, b)) is not None else -1) for b in bodies], int)
+    index = cache[key]
+    out = np.zeros(len(index))
+    ok = index >= 0
+    if ok.any():
+        dof = index[ok][:, None] + np.arange(3)
+        out[ok] = np.linalg.norm(built.data.qvel[dof], axis=1)
+    return out
+
 
 def bounce_solref(bounce: float):
     """MuJoCo has no restitution; a contact is a stiff spring with damping. Less damping bounces more:
@@ -103,7 +147,7 @@ def build(world, substeps: int) -> Built:
         act.forcelimited = mujoco.mjtLimited.mjLIMITED_TRUE
         act.forcerange = [-joint.strength, joint.strength]
 
-    model = spec.compile()
+    model = _compile(spec)
     data = mujoco.MjData(model)
     built = _index(world, model, data, spec, meshes, geom_parts, spec_bodies)
     mujoco.mj_forward(model, data)
@@ -177,7 +221,10 @@ def update(built: Built, world, added: list, removed: list) -> Built:
     for body in added:
         built.spec_bodies[body] = _add_body(spec, spec.worldbody, _ORIGIN, body, None, built.meshes,
                                             built.geom_parts)
-    model, data = spec.recompile(built.model, built.data)
+    try:
+        model, data = spec.recompile(built.model, built.data)
+    except ValueError as e:
+        raise CompileFailed(str(e)) from e
     data.qacc_warmstart[:] = 0               # a fresh model has no warm start: so neither path keeps one
     data.xfrc_applied[:] = 0
     return _index(world, model, data, spec, built.meshes, built.geom_parts, built.spec_bodies)

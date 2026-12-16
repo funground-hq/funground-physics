@@ -93,15 +93,17 @@ def sig(x: float, figures: int = 3) -> str:
     return text
 
 
-_NUMBER = re.compile(r"(?<![\w.])-?\d+(?:,\d{3})*(?:\.\d+)?")
+_NUMBER = re.compile(r"(?<![\w.#])-?\d+(?:,\d{3})*(?:\.\d+)?")
+_QUOTED = re.compile(r'"[^"]*"')
 
 
 def traceable(item: Assumption | Explanation) -> list[str]:
     """The numbers in the text that no value accounts for, rounded as shown (ADR-P3 §4). Empty is good.
 
-    Numbers inside names ("mjWARN_BADQACC", "box #3") are not counted: only numbers standing alone."""
+    Numbers inside names ("mjWARN_BADQACC", "box #3") are not counted: only numbers standing alone. Nor are
+    numbers inside double quotes: those are an engine's own words, quoted as it gave them."""
     missing = []
-    for match in _NUMBER.finditer(item.text):
+    for match in _NUMBER.finditer(_QUOTED.sub("", item.text)):
         shown = match.group().replace(",", "")
         decimals = len(shown.split(".")[1]) if "." in shown else 0
         number = float(shown)
@@ -128,3 +130,13 @@ def volume_text(m3: float, name: str = "volume") -> tuple[str, Value]:
     if m3 < 1e-3:
         return f"{sig(m3 * 1e6)} cm³", Value(name, float(sig(m3 * 1e6)), "cm³", si=m3)
     return f"{sig(m3 * 1e3)} L", Value(name, float(sig(m3 * 1e3)), "L", si=m3)
+
+
+def step_line(h: float) -> Assumption:
+    per_second = round(1 / h)
+    if abs(per_second * h - 1) < 1e-9:
+        return Assumption("model", "simplified", f"time moves in {per_second} steps a second; anything quicker "
+                          "than a step is not seen", [Value("steps a second", per_second, "/s", si=per_second)],
+                          "world")
+    return Assumption("model", "simplified", f"time moves in steps of {sig(h * 1000)} ms; anything quicker than a "
+                      "step is not seen", [Value("step", float(sig(h * 1000)), "ms", si=h)], "world")

@@ -24,7 +24,7 @@ except ImportError:
 from . import _colors, _mujoco as engine
 from ._math import euler_from_quat, quat_between, quat_from_euler, quat_rotate, quat_to_matrix
 from .._exact import norm as _exact_norm
-from . import _honest3d
+from . import _honest3d, _problems3d
 from ._mesh import Mesh, capsule as capsule_mesh, tiles, unit_box, unit_cylinder, unit_sphere
 from ._render import View, draw_frame
 from ._scene import Camera, Frame, Instance, Light, Scene, Segment, Shadow
@@ -386,6 +386,8 @@ class World:
         self.shadows = True
         self.show_joints = False
         self.on_touch: Callable[[Body, Body], None] | None = None
+        self.on_problem: Callable | None = None   # called with each problem as it is first found (FP-80)
+        self._watch = _problems3d.Watch()
         self._gravity = self._gravity_vector(gravity)
         self._bodies: list[Body] = []
         self._joints: list[Joint] = []
@@ -462,11 +464,19 @@ class World:
             removed = [body for body in old.body_ids if body not in current]
             joined = {j.a for j in self._joints} | {j.b for j in self._joints}
             if not joined.intersection(added):
-                self._built = engine.update(old, self, added, removed)
+                try:
+                    self._built = engine.update(old, self, added, removed)
+                except engine.CompileFailed as error:
+                    _problems3d.compile_failed(self, error)
+                    raise
                 self._builds["incremental"] += 1
                 self._after_build(old)
                 return
-        self._built = engine.build(self, self.substeps)
+        try:
+            self._built = engine.build(self, self.substeps)
+        except engine.CompileFailed as error:
+            _problems3d.compile_failed(self, error)
+            raise
         self._builds["full"] += 1
         if old is not None:
             engine.copy_state(old, self._built, self._bodies, self._joints)
@@ -641,7 +651,13 @@ class World:
         """Fix `a` to `b` (or to the world) where it is now."""
         return self._join("weld", a, b, a._start_pos, (0, 0, 1), None, None, 0.0, 0.0)
 
-    # ---- how far to trust it (FP-78, core's ADR-P3)
+    # ---- how far to trust it (FP-78, FP-80, core's ADR-P3)
+    def problems(self) -> list:
+        """What went wrong or is not known, a sentence each (honest.Explanation), in the order found: engine
+        failures (MuJoCo's own status, never a guessed cause), diagnostics (a body too fast for its size, masses
+        far apart, a motor at its limit), then unknowns (what physics cannot check). Each is reported once."""
+        return list(self._watch.found) + _problems3d.unknowns(self)
+
     def assumptions(self) -> list:
         """What this world leaves out, a line each (honest.Assumption): the world's own first (soft contact, the
         step size, how it is drawn, numbers nobody gave), then each body's (how it collides, what it weighs)."""
@@ -663,6 +679,7 @@ class World:
         self._alpha = 1.0
         for body in self._bodies:
             body._clear_pending()
+        _problems3d.after_update(self, self._built, 1)
 
     def _step(self, remember: bool = False) -> None:
         b = self._ensure()
@@ -675,6 +692,7 @@ class World:
         engine.forward(b)              # MuJoCo's positions lag its state by a step until this recomputes them
         self.time += self.step_size
         self.steps += 1
+        _problems3d.after_step(self, b)
         now = set(self._pairs_now())
         begun = [p for p in now - self._touching
                  if p[1] is GROUND or (p[0] is not GROUND and p[0].id < p[1].id)]
@@ -705,6 +723,8 @@ class World:
         self._alpha = min(1.0, max(0.0, self._waiting / self.step_size))
         for body in self._bodies:
             body._clear_pending()
+        if steps:
+            _problems3d.after_update(self, self._built, steps)
         return steps
 
     def reset(self) -> None:
@@ -714,6 +734,7 @@ class World:
         self.time, self.steps, self._waiting = 0.0, 0, 0.0
         self._previous, self._alpha = None, 1.0
         self._touching, self._touches = set(), []
+        self._watch = _problems3d.Watch()
         self._ensure()
 
     def snapshot(self) -> dict:

@@ -7,7 +7,7 @@ once per world. Every number in a line is in its values, to three significant fi
 """
 from __future__ import annotations
 
-from ..honest import DEFAULT_SOURCE, Assumption, Value, mass_text, sig, volume_text, worst
+from ..honest import DEFAULT_SOURCE, Assumption, Value, mass_text, sig, step_line, volume_text, worst
 from . import _mujoco as engine
 
 FRICTION, DENSITY, BOUNCE, GROUND_FRICTION = 0.8, 1.0, 0.0, 1.0
@@ -111,16 +111,6 @@ def world_lines(world) -> list[Assumption]:
     for body in world._bodies:
         lines.extend(body_lines(body))
     return lines
-
-
-def step_line(h: float) -> Assumption:
-    per_second = round(1 / h)
-    if abs(per_second * h - 1) < 1e-9:
-        return Assumption("model", "simplified", f"time moves in {per_second} steps a second; anything quicker "
-                          "than a step is not seen", [Value("steps a second", per_second, "/s", si=per_second)],
-                          "world")
-    return Assumption("model", "simplified", f"time moves in steps of {sig(h * 1000)} ms; anything quicker than a "
-                      "step is not seen", [Value("step", float(sig(h * 1000)), "ms", si=h)], "world")
 
 
 def _count(n: int) -> str:

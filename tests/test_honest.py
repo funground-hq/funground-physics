@@ -92,7 +92,7 @@ def world3d():
     hull = w.mesh((1, 0, 0.5), (v, t))
     pieces = w.mesh((2, 0, 0.5), (v, t), collide="pieces", density=1.24)
     exact = w.mesh((3, 0, 0.5), (v, t), collide="pieces", density=1.24, volume=abs(Mesh(v, t).volume))
-    block = w.mesh((4, 0, 0.5), unit_box())
+    block = w.mesh((6, 0, 1.5), unit_box())                 # a 2 m cube, clear of the others
     arm = w.box((0, 2, 1), (0.1, 0.1, 0.5))
     w.hinge(arm, None, (0, 2, 1.25), motor="angle")
     return w, dict(ball=ball, hull=hull, pieces=pieces, exact=exact, block=block, arm=arm)
@@ -154,3 +154,130 @@ def test_given_numbers_are_not_called_defaults():
 def test_every_number_in_every_line_is_in_its_values(make):
     for line in make().assumptions():
         assert traceable(line) == [], line.text
+
+
+# ---- problems (FP-80): engine failures, diagnostics, unknowns
+
+def every_problem_is_traceable(world):
+    for problem in world.problems():
+        assert traceable(problem) == [], problem.text
+
+
+def test_a_body_too_fast_for_its_size_is_a_diagnostic():
+    w = three.World()
+    ball = w.ball((0, 0, 1), 0.02)
+    ball.velocity = (20, 0, 0)
+    w.update(1 / 60)
+    [p] = w.problems()
+    assert p.kind == "diagnostic" and p.status is None
+    assert p.text == f"ball #{ball.id} moves 33.3 cm in one step, more than its own size, 2 cm: it may pass " \
+                     "through thin things"
+    w.update(1 / 60)
+    assert len(w.problems()) == 1                      # reported once
+    every_problem_is_traceable(w)
+
+
+def test_touching_masses_far_apart_are_a_diagnostic():
+    w = three.World()
+    w.ground()
+    light = w.box((0, 0, 0.05), (0.1, 0.1, 0.1), density=0.001)
+    heavy = w.box((0, 0, 0.4), (0.5, 0.5, 0.5))
+    for _ in range(60):
+        w.update(1 / 60)
+    [p] = w.problems()
+    assert p.text.startswith(f"box #{heavy.id} is 125000 times heavier than box #{light.id}, which it touches")
+    every_problem_is_traceable(w)
+
+
+def test_a_motor_at_its_limit_for_half_a_second_is_a_diagnostic():
+    w = three.World()
+    arm = w.box((0.5, 0, 1), (1, 0.1, 0.1))
+    joint = w.hinge(arm, None, (0, 0, 1), motor="angle", strength=0.5)
+    joint.target = -90
+    for _ in range(20):
+        w.update(1 / 60)
+    assert w.problems() == []                          # a moment at full strength is normal
+    for _ in range(40):
+        w.update(1 / 60)
+    [p] = w.problems()
+    assert p.text.startswith(f"the motor of hinge #{joint.id} has pushed with all its strength, 0.5 N·m")
+    every_problem_is_traceable(w)
+
+
+def test_mujoco_failures_name_its_status_and_guess_no_cause():
+    import math
+    w = three.World()
+    w.ground()
+    ball = w.ball((0, 0, 1), 0.2)
+    heard = []
+    w.on_problem = heard.append
+    w.update(1 / 60)
+    ball.velocity = (math.nan, 0, 0)
+    w.update(1 / 60)
+    [p] = w.problems()
+    assert p.kind == "engine failure" and p.status == "mjWARN_BADQVEL" and heard == [p]
+    assert p.text == "MuJoCo could not continue at step 2: its speeds were not numbers (mjWARN_BADQVEL). MuJoCo " \
+                     "put the world back to its start"
+    assert ball.z == pytest.approx(1, abs=0.01)        # it did: the ball is back where it was made
+    every_problem_is_traceable(w)
+
+
+def test_a_motor_command_that_is_not_a_number():
+    import math
+    w = three.World()
+    arm = w.box((0.5, 0, 1), (1, 0.1, 0.1))
+    joint = w.hinge(arm, None, (0, 0, 1), motor="angle")
+    w.update(1 / 60)
+    joint.target = math.nan
+    w.update(1 / 60)
+    assert [p.status for p in w.problems()] == ["mjWARN_BADCTRL"]
+    every_problem_is_traceable(w)
+
+
+def test_a_world_mujoco_cannot_build_is_an_engine_failure_with_its_own_words():
+    w = three.World()
+    w.mesh((0, 0, 1), ([[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[0, 1, 2]]))
+    with pytest.raises(ValueError, match="MuJoCo could not build the world"):
+        w.update(1 / 60)
+    [p] = w.problems()
+    assert p.kind == "engine failure" and p.status == "compile" and '"at least 4 vertices required' in p.text
+    every_problem_is_traceable(w)
+
+
+def test_given_pieces_are_an_unknown():
+    w = three.World()
+    v, t = cup()
+    body = w.mesh((0, 0, 1), (v, t), collide=[unit_box()])
+    [p] = w.problems()
+    assert p.kind == "unknown" and p.subject == f"mesh #{body.id}"
+    assert p.text == "physics cannot check that the 1 pieces given cover the solid; compare them with it to be sure"
+
+
+def test_reset_forgets_the_problems_found():
+    w = three.World()
+    w.ball((0, 0, 1), 0.02).velocity = (20, 0, 0)
+    w.update(1 / 60)
+    assert w.problems()
+    w.reset()
+    assert w.problems() == []
+
+
+def test_2d_positions_that_are_not_numbers_are_an_engine_failure(monkeypatch):
+    import math
+    from funground_physics import _box2d
+    w = World()
+    w.ball(100, 100, 20)
+    w.update(1 / 60)
+    assert w.problems() == []
+    monkeypatch.setattr(_box2d, "get_pose", lambda native: (math.nan, 0.0, 0.0))   # Box2D refuses NaN input
+    w.update(1 / 60)
+    [p] = w.problems()
+    assert p.kind == "engine failure" and p.text == "Box2D's step 2 gave ball #1 a position that is not a number"
+    every_problem_is_traceable(w)
+
+
+def test_a_quiet_world_has_no_problems():
+    w, _ = world3d()
+    for _ in range(120):
+        w.update(1 / 60)
+    assert [p.kind for p in w.problems()] == []
