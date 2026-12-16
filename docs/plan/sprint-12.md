@@ -40,8 +40,24 @@ prediction.
 
 ### FP-82: The 30-minute rung: change one value, see the effect (points: 1)
 
-**Status:** planned. One page, one path (example 01's bounce), and a test that runs it. Changing a value on the
-public site needs an editor, which is Play's; until then, phones look and drag.
+**As** a learner with half an hour, **I want** one sketch with one value to change and a number that shows the
+effect, **so that** I finish with something I can show.
+
+**Acceptance criteria**
+- [x] example 21: a ball dropped from 3 m; one value at the top (`BOUNCE`); each bounce's height on screen
+- [x] a page, [docs/learn/ladder/30_minutes.md](../learn/ladder/30_minutes.md): run, change, show, in three
+  10-minute steps, with the finish line stated
+- [x] a test that follows the page: it edits the line the page names, and checks the effect the page describes
+- [x] the ladder's front page, linked from the guide
+
+**Design:** none needed · **ADRs:** — · **Status:** done
+
+**Done notes:**
+- The heights follow physics' rule for a bounce: it keeps `BOUNCE` of the speed, so `BOUNCE²` of the height. From
+  3 m: 2.40, 1.06 and 0.25 m for 0.9, 0.6 and 0.3, against 2.43, 1.08 and 0.27. That rule is kept for the
+  3-hour rung, as its first experiment, and the test checks it within 10 %.
+- Changing a value on the public site needs an editor, which is Play's (reported to coordination). Until then
+  the phone path is look-and-drag, and the page says so.
 
 ### FP-83: The 3-hour rung: predict, run, explain (points: 2)
 
