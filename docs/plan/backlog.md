@@ -15,3 +15,5 @@ Stories not yet planned into a sprint, roughly in order of value. Each one moves
 | FP-60 | Report the 32-bit shift bug in `mju_writeNumBytes` to MuJoCo upstream | E4 | 1 |
 | FP-64 | Find where MuJoCo on Windows departs from the other platforms (FP-53 found two scenes differ; Linux, macOS and Pyodide agree), and ask upstream whether its maths can be made the same everywhere (FP-ADR-0027) | E7 | 2 |
 | FP-65 | Copy the sprint summaries and ADR index to Lekhagar, the organisation's records (the rest of FP-58) | E7 | 1 |
+| FP-84 | 3D says what 2D now says (FP-83): how MuJoCo shares friction and bounce between two touching bodies (measured first), and that there is no air. Asked for by coordination's review of PR #6 | E2 | 1 |
+| FP-85 | A world on core's Clock (funground PR #40, ADR-P2) is a domain: `advance_to` and publish, with the step size fixed for the run. Then `world.step_size = …` and `world.time = …` refuse, with a sentence saying why; a world on its own keeps them (FP-77). Asked for by coordination's review of FP-77; waits for core's Clock to be merged | E2 | 2 |
