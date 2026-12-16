@@ -107,3 +107,13 @@ All small, none started:
 - dropped seconds counted;
 - `on_touch` as an event at the next step;
 - a domain adapter (`advance_to(t)`, `publish()` in SI).
+
+## Also: solids' two corrections to DD-007
+
+Coordination asked whether physics accepts two corrections from solids' review of DD-007 (lekhagar
+`solids-draft-review` 2a72435, `DD-007_review_solids.md`). DD-007 itself is not edited yet.
+
+| Solids' correction | Physics | Why |
+|---|---|---|
+| (a) The key hashes **int32** triangle indices, little-endian, not uint32 | **Accept** | Physics' code already does it: `_mesh.py` hashes `t.astype(np.int32)`. The bytes are the same below 2³¹, so no key changes. DD-007 §1's diagram and §2 then say int32 for the key. The wire may still carry the triangles as uint32 (FP-ADR-0022/0031), since the bytes are the same |
+| (c) Release a mesh when **no node names it**, with no "producer will not reuse it" | **Accept** | Physics has the same case: a learner can drop a body and add the same shape a line later. The rule becomes simple: count zero means release, and a later `mesh.define` with the same key sends the bytes again. Content keys make that safe. A receiver may keep a small cache of released meshes, but the protocol must not depend on it |
