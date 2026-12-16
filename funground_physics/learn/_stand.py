@@ -37,13 +37,26 @@ class Stand(Environment):
 
     CROUCH = 15.0                        # degrees: with knees=True, a crouch action a bends 15° × (a + 1)
 
-    def __init__(self, push: float = 15.0, spec=None, knees: bool = False) -> None:
+    LEAN_COST, RATE_COST = 0.5, 0.5     # shaped: the most a step's reward loses for lean, and for lean speed
+    LEAN_SCALE, RATE_SCALE = 45.0, 200.0  # shaped: degrees, and degrees a second, at which each costs its most
+
+    def __init__(self, push: float = 15.0, spec=None, knees: bool = False, shaped: bool = False) -> None:
         """push: the torso's acceleration during a push, m/s², for 0.1 s: a change of speed of push / 10 m/s.
-        knees: a fifth action, the crouch: hips and ankles bend d°, knees 2d°, so the torso stays upright (FP-95)."""
+        knees: a fifth action, the crouch: hips and ankles bend d°, knees 2d°, so the torso stays upright (FP-95).
+        shaped: each step's reward also loses up to 0.5 for lean (all of it at 45°) and up to 0.5 for lean speed
+        (all of it at 200°/s), so the learner is told how close it came, not only when it fell (FP-95)."""
         super().__init__()
         self.push = float(push)
         self._spec = spec
         self.knees = bool(knees)
+        self.shaped = bool(shaped)
+        if shaped:
+            self.reward_text = (
+                "+1 for every step the figure stays up, less up to 0.5 for its lean (all of it at 45°) and up to "
+                "0.5 for how fast it leans (all of it at 200°/s): shaped, so it pays for staying still, not only "
+                "for staying up",
+                (Value("reward a step", 1), Value("lean cost", self.LEAN_COST), Value("lean", self.LEAN_SCALE, "°"),
+                 Value("lean speed cost", self.RATE_COST), Value("lean speed", self.RATE_SCALE, "°/s")))
         names = ("ankle pitch", "ankle roll", "hip pitch", "hip roll") + (("crouch",) if knees else ())
         self.action_space = Box(-1, 1, len(names), names=names)
         self.observation_space = Box(-5, 5, 6 + len(names), names=(
@@ -103,7 +116,14 @@ class Stand(Environment):
         return [forward / 30, sideways / 30, rate[0] / 100, rate[1] / 100, vx, vy, *self._set]
 
     def reward(self) -> float:
-        return 1.0
+        if not self.shaped:
+            return 1.0
+        forward, sideways = self.lean()
+        dt = self.frame_skip * self.world.step_size
+        rate = math.hypot(forward - self._last[0], sideways - self._last[1]) / dt
+        lean = math.hypot(forward, sideways)
+        return (1.0 - self.LEAN_COST * min(1.0, lean / self.LEAN_SCALE)
+                - self.RATE_COST * min(1.0, rate / self.RATE_SCALE))
 
     def done(self) -> bool:
         forward, sideways = self.lean()

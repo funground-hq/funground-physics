@@ -173,3 +173,29 @@ The next steps, cheapest first, for whoever picks FP-95 up again:
 2. **A longer heel**: the stand-in's foot sits 4 cm behind the balance point and 6 cm in front. That is a change to
    the figure, not to learning; measured alone it would show how much is the foot.
 3. **A neural network with PPO** (backlog FP-54): only once 1 and 2 are measured.
+
+## FP-95, step 3: shape the reward (measured 16 Dec 2026)
+
+`Stand(shaped=True)`: each step pays 1, less up to 0.5 for lean (all of it at 45°) and up to 0.5 for lean speed
+(all of it at 200°/s). Its reward line says it is shaped. Tests still count only who stays up all 10 s.
+
+| Upright at push 4, seeds 1 to 10 | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| CEM's returned policy, plain reward | 7 | 7 | 4 |
+| CEM's returned policy, shaped | 7 | 7 | 4 |
+| CEM's returned policy, shaped, with knees | 6 | 3 | 8 |
+| the last generation's average weights, plain reward | 0 | 1 | 2 |
+| the last generation's average weights, shaped | 0 | 0 | 1 |
+
+**No gain, and the reason is the learner, not the reward.**
+
+- `cross_entropy` returns the single best set it ever scored. Each generation is scored on different seeds
+  (1000 + 7g), and none ever beats the lucky score of generation 0 (shaped, seed 0: 241.8 at generation 0, and
+  still 241.8 after 12). So the policy it returns is a generation-0 sample, the same one whatever the reward is.
+- The average it learns its way to gets **worse** as it goes: on seeds 500 to 519 it stands 5 to 8 of 20 at
+  generation 3, and 0 to 5 at generation 12, shaped or not.
+
+So a better-shaped signal is wasted on this search. What would use it:
+- a learner that compares sets on the **same** seeds across generations, and keeps the average when it tests
+  better than the best single set;
+- or one that learns from every step rather than whole episodes: PPO (see below).

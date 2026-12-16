@@ -4,8 +4,8 @@
 |---|---|
 | Dates | 2026-12-16 |
 | Goal | Take DD-009's cheapest one or two steps towards "9 of 10 seeds upright", measuring each before and after |
-| Capacity | 3 points (coordination, 16 Dec: "take DD-009's cheapest one or two steps, each as its own PR stacked on #17"; stop after two unless one meets the done criterion) |
-| Status | two steps done, on branches; the done criterion is not met |
+| Capacity | 3 points (coordination, 16 Dec: "take DD-009's cheapest one or two steps, each as its own PR stacked on #17"; then the next two, the reward and the heel, on #19; then stop) |
+| Status | in progress, on branches; the done criterion is not met |
 
 FP-95 is the rest of SIM-27: its done criterion, "a trained policy keeps the figure upright for 10 s under three
 pushes on 9 of 10 seeds". Every step reports push 4 on unseen seeds 1 to 10, before and after, whatever the result.
@@ -22,10 +22,12 @@ which changes matter: the learner, what it can move, or the figure.
   is backwards, over the heel, after a push rocks the figure ([DD-009](../design/DD-009-learn-to-stand.md))
 - [x] Step 2: the knees as a fifth action, `Stand(knees=True)`. Before 7, 7, 4; after 6, 3, 8 (3 episodes) and
   6, 4, 8 (10 episodes): **no reliable gain**; one run reaches 8
-- [ ] 9 of 10 unseen seeds upright: **not met** after two steps; stopped, as coordination asked. Next: shape the
-  reward (DD-009)
+- [x] Step 3: shape the reward, `Stand(shaped=True)`. Before 7, 7, 4; after 7, 7, 4 (with knees 6, 3, 8): **no
+  gain**. CEM returns a generation-0 sample whatever the reward is, and its average gets worse as it goes
+- [ ] Step 4: a longer heel (a stated change to the figure)
+- [ ] 9 of 10 unseen seeds upright
 
-**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** two steps measured, done criterion not met; stopped for review
+**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** in progress
 
 **Done notes:**
-- Tests: `tests/test_stand.py`, 7 (one more: the crouch action).
+- Tests: `tests/test_stand.py`, 8 (the crouch action; the shaped reward line).

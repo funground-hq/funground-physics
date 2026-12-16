@@ -1,8 +1,9 @@
 """Reproduce DD-009's table: learn to stand (FP-94, the portfolio's SIM-27).
 
-    python tools/train_stand.py [--knees] [SPREAD] [SEED] [EPISODES] [OUT.json]
+    python tools/train_stand.py [--knees] [--shaped] [SPREAD] [SEED] [EPISODES] [OUT.json]
 
 --knees adds the crouch as a fifth action (FP-95 step 2); standing still is then a 15° crouch.
+--shaped trains on the shaped reward (FP-95 step 3); every test still counts only who stays up all 10 s.
 
 Trains a linear policy on Stand(push=4) with the cross-entropy method (12 generations of 24, the best 6 kept,
 EPISODES episodes each, 3 by default), then tests it, standing still and a simple hand rule on seeds 1 to 10
@@ -16,7 +17,8 @@ from funground_physics.learn import Stand, cross_entropy
 from funground_physics.learn._learners import run_episode
 
 KNEES = "--knees" in sys.argv
-ARGS = [a for a in sys.argv[1:] if a != "--knees"]
+SHAPED = "--shaped" in sys.argv
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 ACTIONS = 5 if KNEES else 4
 SEEDS = range(1, 11)
 PUSHES = (3, 4, 5, 6)
@@ -35,8 +37,14 @@ def hand(obs):
     return [clip(-obs[0]), clip(-obs[1])] + [0.0] * (ACTIONS - 2)
 
 
+def stood(policy, push, seed):
+    env = Stand(push=push, knees=KNEES)
+    run_episode(env, policy, seed=seed)
+    return env.steps == Stand.max_steps and not env.done()
+
+
 def upright(policy, push):
-    return sum(run_episode(Stand(push=push, knees=KNEES), policy, seed=s) == Stand.max_steps for s in SEEDS)
+    return sum(stood(policy, push, s) for s in SEEDS)
 
 
 def main():
@@ -44,9 +52,9 @@ def main():
     seed = int(ARGS[1]) if len(ARGS) > 1 else 0
     episodes = int(ARGS[2]) if len(ARGS) > 2 else 3
     start = time.time()
-    trained = cross_entropy(Stand(push=4, knees=KNEES), generations=12, population=24, elite=6,
+    trained = cross_entropy(Stand(push=4, knees=KNEES, shaped=SHAPED), generations=12, population=24, elite=6,
                             episodes=episodes, spread=spread, seed=seed)
-    knees = ", knees" if KNEES else ""
+    knees = (", knees" if KNEES else "") + (", shaped" if SHAPED else "")
     print(f"trained in {time.time() - start:.0f} s (spread {spread}, seed {seed}, {episodes} episodes{knees})")
     print("upright out of 10:   " + "  ".join(f"push {p}" for p in PUSHES))
     for name, policy in (("standing still", still), ("hand rule", hand), ("trained", trained)):
