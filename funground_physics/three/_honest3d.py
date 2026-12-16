@@ -39,7 +39,7 @@ def body_lines(body) -> tuple[Assumption, ...]:
     if how == "hull":
         held = engine.hull_volume(mesh)
         if solid is not None and abs(held - solid) <= CONVEX * held:
-            return _mass_lines(body, held, solid, who, collides_as_itself=True)
+            return _mass_lines(body, held, solid, who, collides_as_itself=True) + solid_lines(body, who)
         held_text, held_value = volume_text(held, "hull's volume")
         text = f"collides as its convex hull, {held_text}: dents and hollows are filled in"
         values = [held_value]
@@ -68,7 +68,13 @@ def body_lines(body) -> tuple[Assumption, ...]:
         n = len(info["volumes"])
         lines.append(Assumption("collision", "simplified", f"collides as the {n} convex pieces given",
                                 [Value("pieces", n)], who))
-    return tuple(lines) + _mass_lines(body, held, solid, who)
+    return tuple(lines) + _mass_lines(body, held, solid, who) + solid_lines(body, who)
+
+
+def solid_lines(body, who) -> tuple[Assumption, ...]:
+    """A solid resource's own approximations (FP-75), passed on as it gives them: `model` lines, `simplified`.
+    Solids gives them as sentences for now; their values come when solids adopts ADR-P3's Value."""
+    return tuple(Assumption("model", "simplified", text, (), who) for text in body._solid_lines)
 
 
 def _mass_lines(body, held, solid, who, collides_as_itself=False) -> tuple[Assumption, ...]:
@@ -133,7 +139,8 @@ def default_lines(world) -> list[Assumption]:
         if not n:
             continue
         shown = f"{sig(default)} {unit}".strip()
-        note = {"friction": "", "density": " (as water)", "bounce": ": they do not bounce back"}[name]
+        note = {"friction": "", "density": " (as water)",
+                "bounce": ": it does not bounce back" if n == 1 else ": they do not bounce back"}[name]
         lines.append(Assumption("model", "typical", f"{_count(n)} funground's default {name}, {shown}{note}",
                                 [Value("bodies", n), Value(name, default, unit, source=DEFAULT_SOURCE)], "world"))
     if any(p.friction == GROUND_FRICTION for p in world._ground_parts):

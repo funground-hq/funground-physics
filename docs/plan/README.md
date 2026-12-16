@@ -28,7 +28,8 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [7](sprint-07.md) | Hands on the 3D world in the browser: pick, drag, look, zoom | 6 | closed |
 | [8](sprint-08.md) | The demo on real phones | 8 | open: FP-62 has Android, waits for an iPhone |
 | [9](sprint-09.md) | One family of records, and a first draft of the core scene model | 5 | closed |
-| [10](sprint-10.md) | A solid falls, and big meshes cross as binary | 5 | closed (on branch `sprint-10`; merge waits for the maintainer) |
+| [10](sprint-10.md) | A solid falls, and big meshes cross as binary | 5 | closed |
+| [11](sprint-11.md) | The honest model: labels, assumptions and problems | 8 | in review (branch `sprint-11`) |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 

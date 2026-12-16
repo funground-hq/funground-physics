@@ -60,7 +60,7 @@ def test_2d_world_says_its_contact_step_drawing_and_defaults_first():
     assert lines[2].about == "view"
     assert "1 body has funground's default friction, 0.6" in texts      # the box's friction was given
     assert "2 bodies have funground's default density, 1" in texts
-    assert "1 body has funground's default bounce, 0: they do not bounce back" in texts
+    assert "1 body has funground's default bounce, 0: it does not bounce back" in texts
     assert all(line.subject == "world" for line in lines)
 
 
@@ -129,6 +129,17 @@ def test_a_given_volume_makes_the_mass_exact_and_says_so():
     assert mass.label == "ideal"                       # the learner's density, the solid's exact volume
     assert b["exact"].label == "simplified"            # it still collides as boxes
     assert b["exact"].mass == pytest.approx(mass.values[0].si, rel=1e-6)
+
+
+def test_a_solids_own_lines_follow_physics_lines_for_its_body():
+    from test_solid_bodies import resource
+    w = three.World()
+    said = "a round side of radius 20 mm is 64 flat faces: at most 0.0241 mm inside the circle"
+    body = w.mesh((0, 0, 1), resource(*cup(), approximations=[said]), collide="pieces")
+    lines = body.assumptions()
+    assert [line.about for line in lines] == ["collision", "model", "model"]
+    assert lines[-1].text == said and lines[-1].label == "simplified"
+    assert body.approximations == (lines[0].text, said)
 
 
 def test_3d_world_lines_come_first_then_each_bodys():

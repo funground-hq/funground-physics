@@ -22,9 +22,9 @@ def world_lines(world) -> list[Assumption]:
         lines.append(Assumption("view", "simplified", "bodies are drawn between the last two steps, so motion looks "
                                 "smooth; the numbers you read are the latest step's", (), "world"))
     moving = [b for b in world._bodies if b.kind == "dynamic" and b._materials]
-    for name, default, note in (("friction", FRICTION, ""), ("density", DENSITY, ""),
-                                ("bounce", BOUNCE, ": they do not bounce back")):
+    for name, default in (("friction", FRICTION), ("density", DENSITY), ("bounce", BOUNCE)):
         n = sum(1 for b in moving if all(getattr(m, name) == default for m in b._materials))
+        note = "" if name != "bounce" else ": it does not bounce back" if n == 1 else ": they do not bounce back"
         if n:
             count = "1 body has" if n == 1 else f"{n} bodies have"
             lines.append(Assumption("model", "typical", f"{count} funground's default {name}, {sig(default)}{note}",

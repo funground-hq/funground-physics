@@ -154,8 +154,13 @@ In 3D one more thing happens per step: `mj_forward` recomputes derived positions
 | `_joints2d.py` | joint wrappers; degrees clockwise, sign flips | `_box2d` |
 | `_draw2d.py` | bodies and joints → funground calls | `funground` |
 | `_box2d.py` | **only box2d importer**; `Engine` + free functions on native bodies/joints | `box2d` |
+| `honest.py` | the honest model's types (`Value`, `Assumption`, `Explanation`, labels, `traceable`): a stand-in for core's module (FP-ADR-0034) | pure Python |
+| `_honest2d.py` | the 2D world's lines; the check for positions that are not numbers | `_box2d`, `honest` |
+| `_watch.py` | the problems a world has found, each once | `honest` |
 | `three/_world3d.py` | `World`, `Body`, `Joint`, `Eye`; the engine-neutral description; rebuilds; events; `frame()` | `_mujoco`, `_scene`, `_render`, `_mesh`, `_math`, `funground`, `numpy` |
-| `three/_mujoco.py` | **only mujoco importer**; description → `MjSpec` → model; state access | `mujoco`, `numpy` |
+| `three/_mujoco.py` | **only mujoco importer**; description → `MjSpec` → model; state access; warning counters, hull volumes | `mujoco`, `numpy` |
+| `three/_honest3d.py` | labels and lines: contact, step, defaults; how a body collides and what it weighs, with sizes | `_mujoco`, `honest` |
+| `three/_problems3d.py` | engine failures, diagnostics and unknowns, checked once a frame | `_mujoco`, `_honest3d`, `_watch` |
 | `three/_scene.py` | 3D IR dataclasses | `_mesh` |
 | `three/_mesh.py` | `Mesh` with content key; unit primitives, capsule, floor tiles; `from_manifold` | `numpy` |
 | `three/_render.py` | projection renderer | `funground`, `numpy` |
