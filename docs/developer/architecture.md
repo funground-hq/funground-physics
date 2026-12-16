@@ -172,6 +172,7 @@ In 3D one more thing happens per step: `mj_forward` recomputes derived positions
 | `three/_render.py` | projection renderer | `funground`, `numpy` |
 | `three/_math.py` | quaternions (w, x, y, z), Euler x→y→z degrees, poses | `numpy` |
 | `learn/_env.py`, `_spaces.py`, `_envs.py`, `_learners.py` | RL core | pure Python (+ the worlds) |
+| `learn/_stand.py` | `Stand`: the figure keeps its balance when pushed (DD-009) | `figure`, `motors` (+ MuJoCo) |
 | `learn/_gym.py` | Gymnasium wrapper | `gymnasium`, `numpy` (lazily) |
 | `learn/_play.py` | running an environment inside a sketch | `funground` |
 

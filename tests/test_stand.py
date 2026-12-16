@@ -1,0 +1,62 @@
+"""FP-94 (the portfolio's SIM-27, explore): learn to stand. The stand-in figure with MG996R servos at every joint
+is pushed three times; the agent moves its ankles and hips. These tests pin the environment and the measured
+baselines in DD-009, not a trained policy (training takes about a minute: tools/train_stand.py)."""
+import math
+
+import pytest
+
+pytest.importorskip("funground_physics.three")
+
+from funground_physics.honest import Explanation, traceable  # noqa: E402
+from funground_physics.learn import ENVIRONMENTS, Stand  # noqa: E402
+from funground_physics.learn._learners import run_episode  # noqa: E402
+
+STILL = lambda obs: [0.0, 0.0, 0.0, 0.0]  # noqa: E731
+SEEDS = range(1, 11)
+
+
+def upright(push, policy=STILL):
+    return sum(run_episode(Stand(push=push), policy, seed=s) == Stand.max_steps for s in SEEDS)
+
+
+def test_the_spaces_and_the_registry():
+    env = Stand()
+    assert ENVIRONMENTS["stand"] is Stand
+    assert env.action_space.shape == (4,) and env.observation_space.shape == (10,)
+    obs, _ = env.reset(seed=1)
+    assert len(obs) == 10 and all(abs(x) < 0.5 for x in obs[:4])      # it starts upright and still
+
+
+def test_an_action_sets_both_legs_the_same():
+    env = Stand(push=0)
+    env.reset(seed=1)
+    env.step([0.5, -0.25, 0.0, 0.0])
+    servos = env.figure.servos
+    for side in ("left", "right"):
+        assert servos[f"ankle pitch {side}"].target == pytest.approx(10)
+        assert servos[f"ankle roll {side}"].target == pytest.approx(-5)
+
+
+def test_unpushed_it_stands_the_whole_episode():
+    env = Stand(push=0)
+    assert run_episode(env, STILL, seed=3) == Stand.max_steps
+    assert max(env.lean()) < 5
+
+
+def test_standing_still_survives_a_gentle_push_but_not_the_training_push():
+    assert upright(3) == 10            # DD-009: 10 of 10
+    assert upright(4) <= 5             # DD-009: 3 of 10; the push the agent trains on
+
+
+def test_it_falls_when_the_torso_leans_past_45_degrees():
+    env = Stand(push=40)
+    steps = run_episode(env, STILL, seed=1)
+    assert steps < Stand.max_steps
+    forward, sideways = env.lean()
+    assert math.hypot(forward, sideways) > 45 or env.torso.position[2] < 0.20
+
+
+def test_its_lines_are_traceable():
+    env = Stand()
+    for text, values in (env.reward_text, env.failure_text):
+        assert traceable(Explanation("result", text, values)) == []

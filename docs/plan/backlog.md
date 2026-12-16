@@ -15,3 +15,4 @@ Stories not yet planned into a sprint, roughly in order of value. Each one moves
 | FP-60 | Report the 32-bit shift bug in `mju_writeNumBytes` to MuJoCo upstream | E4 | 1 |
 | FP-64 | Find where MuJoCo on Windows departs from the other platforms (FP-53 found two scenes differ; Linux, macOS and Pyodide agree), and ask upstream whether its maths can be made the same everywhere (FP-ADR-0027) | E7 | 2 |
 | FP-65 | Copy the sprint summaries and ADR index to Lekhagar, the organisation's records (the rest of FP-58) | E7 | 1 |
+| FP-95 | Learn to stand on 9 of 10 seeds (the rest of SIM-27): score on more episodes, bend the knees, each leg its own offsets; then a neural network with PPO if needed (DD-009) | E3 | 3 |
