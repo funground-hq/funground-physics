@@ -95,6 +95,30 @@ Example 11 drops balls into a cup with `collide="pieces"`.
 
 ![Example 11: a cup made with Manifold holds balls](../images/11_printed_parts.png)
 
+### From funground's solid library: real weight, and an honest label
+
+funground's solid library (`funground_solid`, not released yet) makes solids in **millimetres**, as for printing.
+`solid.mesh_resource(s)` hands one over in metres, ready for `world.mesh`:
+
+```python
+import funground_solid as solid
+
+cup = solid.revolve([(0, 0), (30, 0), (32, 60), (28, 60), (26, 4), (0, 4)], sides=48)   # a profile, in mm
+body = world.mesh((0, 0, 0.005), solid.mesh_resource(cup), collide="pieces",
+                  density=1.24, volume=cup.volume / 1e9)          # PLA plastic; mm³ → m³
+print(body.mass)               # 0.0654 kg: what the printed cup will weigh
+print(body.approximations)     # how it collides, and how its faces approximate the round cup
+```
+
+- **`volume=`**: without it, a body weighs what its collision shape holds (the hull, or the boxes). With
+  it, the body weighs exactly `density × 1000 × volume` kg, whatever it collides as.
+- **`body.approximations`**: one sentence for each way the body differs from what it looks like. Here: "collides
+  as 47 boxes…", and from the solid, "a revolved shape of radius 32 mm turns in 48 steps: at most 0.0685 mm
+  inside the true curve". Nothing is hidden; the picture, the physics and the printer each see a slightly
+  different cup, and you are told how.
+
+Example 20 drops a steel ball into a printed cup, and saves it for a slicer.
+
 ## Joints and motors in 3D
 
 A 3D hinge turns about an *axis* (a direction): `(0, 0, 1)` turns like a turntable, `(0, 1, 0)` lifts like

@@ -41,16 +41,22 @@ def rgba(color) -> tuple[float, float, float, float]:
 
 
 def _as_mesh(shape) -> Mesh:
+    """A Mesh from a Mesh, (vertices, triangles), anything with .vertices and .triangles (such as funground's solid
+    library's MeshResource, FS-S-001, already in metres), or a manifold3d Manifold."""
     if isinstance(shape, Mesh):
         return shape
-    return Mesh(*shape) if isinstance(shape, tuple) else Mesh.from_manifold(shape)
+    if isinstance(shape, tuple):
+        return Mesh(*shape)
+    if hasattr(shape, "vertices") and hasattr(shape, "triangles"):
+        return Mesh(shape.vertices, shape.triangles)
+    return Mesh.from_manifold(shape)
 
 
 class Part:
     """One shape of a body, in the body's own frame."""
 
     __slots__ = ("kind", "size", "position", "quat", "color", "density", "friction", "bounce", "mesh", "collide",
-                 "visible")
+                 "visible", "mass")
 
     def __init__(self, kind, size, position=(0, 0, 0), quat=(1, 0, 0, 0), color="tomato", density=1.0,
                  friction=0.8, bounce=0.0, mesh: Mesh | None = None, collide: bool = True,
@@ -66,6 +72,7 @@ class Part:
         self.mesh = mesh
         self.collide = collide              # False: drawn only, no collisions and no mass
         self.visible = visible              # False: collides and has mass, but is not drawn (a dented solid's pieces)
+        self.mass = None                    # kg, when given: overrides density (a solid's exact mass, FP-75)
 
 
 class Body:
@@ -84,6 +91,7 @@ class Body:
         self.name = ""
         self.visible = True
         self.outline = False
+        self.approximations: tuple[str, ...] = ()   # how it differs from what it looks like (the honest model)
 
     def _add(self, part: Part) -> "Body":
         self.parts.append(part)
@@ -519,7 +527,7 @@ class World:
 
     def mesh(self, position, mesh, *, rotation=(0, 0, 0), color="orchid", density: float = 1.0,
              friction: float = 0.8, bounce: float = 0.0, fixed: bool = False, scripted: bool = False,
-             collide="hull", detail: int = 24) -> Body:
+             collide="hull", detail: int = 24, volume: float | None = None) -> Body:
         """A body of any shape: a Mesh, a manifold3d Manifold, or (vertices, triangles). It is drawn exactly.
 
         How it collides:
@@ -529,21 +537,43 @@ class World:
           the grid span its longest side: raise it for thin walls, lower it for speed. Needs a closed solid.
         - collide=[piece, ...]: as your own convex pieces (Meshes, Manifolds or (vertices, triangles)), for
           example from three.convex_pieces(solid, method="coacd").
+
+        `mesh` may also be a solid's mesh resource (`solid.mesh_resource(s)`, already in metres). `volume` (cubic
+        metres) is the solid's exact volume: the body then weighs density × 1000 × volume kg, however it collides,
+        instead of what its hull or pieces hold. `body.approximations` says, a sentence each, how it collides
+        and, for a resource, how its faces approximate the solid.
         """
         from ._pieces import box_pieces
+        source = mesh
         mesh = _as_mesh(mesh)
         body = self._new(self._kind(fixed, scripted), position, quat_from_euler(*rotation))
         material = dict(color=color, density=density, friction=friction, bounce=bounce)
         if isinstance(collide, str) and collide == "hull":
-            return body._add(Part("mesh", (1,), mesh=mesh, **material))
-        if isinstance(collide, str) and collide == "pieces":
-            pieces = [Part("box", size, position=centre, visible=False, **material)
-                      for centre, size in box_pieces(mesh, detail)]
+            pieces, volumes = [Part("mesh", (1,), mesh=mesh, **material)], [1.0]
+            said = "collides as its convex hull: dents and hollows are filled in"
+        elif isinstance(collide, str) and collide == "pieces":
+            boxes = box_pieces(mesh, detail)
+            pieces = [Part("box", size, position=centre, visible=False, **material) for centre, size in boxes]
+            volumes = [float(np.prod(size)) for _, size in boxes]
+            said = (f"collides as {len(boxes)} boxes that fill it, from a grid of at most {detail} cells across "
+                    f"(voxel pieces): edges are steps of up to one cell")
         elif isinstance(collide, (list, tuple)) and collide and not isinstance(collide, str):
-            pieces = [Part("mesh", (1,), mesh=_as_mesh(piece), visible=False, **material) for piece in collide]
+            shapes = [_as_mesh(piece) for piece in collide]
+            pieces = [Part("mesh", (1,), mesh=shape, visible=False, **material) for shape in shapes]
+            volumes = [abs(shape.volume) for shape in shapes]
+            said = f"collides as the {len(shapes)} convex pieces given"
         else:
             raise ValueError('collide is "hull", "pieces" or a list of convex pieces')
-        body.parts.append(Part("mesh", (1,), mesh=mesh, collide=False, **{**material, "density": 0.0}))
+        if volume is not None:                       # the solid's exact mass, shared by the pieces' own volumes
+            total, whole = density * engine.WATER * float(volume), sum(volumes)
+            if whole <= 0:
+                raise ValueError("the collision pieces have no volume")
+            for part, share in zip(pieces, volumes):
+                part.mass = total * share / whole
+            said += f"; it weighs what its exact volume does ({float(volume):.6g} m³)"
+        body.approximations = (said, *tuple(getattr(source, "approximations", ()) or ()))
+        if not (isinstance(collide, str) and collide == "hull"):
+            body.parts.append(Part("mesh", (1,), mesh=mesh, collide=False, **{**material, "density": 0.0}))
         body.parts.extend(pieces)
         self._changed(body)
         return body

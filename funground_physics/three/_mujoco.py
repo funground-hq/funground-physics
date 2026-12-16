@@ -224,9 +224,15 @@ def _add_geom(spec, parent, part, meshes):
         if name is None:
             name = f"m{len(meshes)}"
             meshes[part.mesh.key] = name
+            # inertia=CONVEX: a mesh weighs what its convex hull holds, which is what it collides as. MuJoCo's
+            # default (LEGACY) gives a dented mesh a mass that is neither its hull's nor its own (FP-75).
             spec.add_mesh(name=name, uservert=part.mesh.vertices.reshape(-1).tolist(),
-                          userface=part.mesh.triangles.reshape(-1).tolist())
+                          userface=part.mesh.triangles.reshape(-1).tolist(),
+                          inertia=mujoco.mjtMeshInertia.mjMESH_INERTIA_CONVEX)
         args["meshname"] = name
+    if part.mass is not None and part.collide:    # a solid's exact mass (FP-75): MuJoCo then works out the density
+        args.pop("density")
+        args["mass"] = part.mass
     g = parent.add_geom(**args)
     if not part.collide:                     # drawn only: no contacts, no mass
         g.contype = 0

@@ -34,6 +34,13 @@ class Mesh:
         props = np.asarray(mesh.vert_properties, dtype=np.float64)
         return cls(props[:, :3], np.asarray(mesh.tri_verts))
 
+    @property
+    def volume(self) -> float:
+        """Cubic metres enclosed, if the mesh is closed and its triangles turn counter-clockwise seen from outside
+        (the divergence theorem: the sum of each triangle's tetrahedron with the origin). Exact for a closed mesh."""
+        a, b, c = (self.vertices[self.triangles[:, k]] for k in range(3))
+        return float(np.sum(a * np.cross(b, c)) / 6.0)
+
     def bounds(self) -> tuple[np.ndarray, np.ndarray]:
         return self.vertices.min(axis=0), self.vertices.max(axis=0)
 
