@@ -1,4 +1,6 @@
 """FP-78 and FP-79: labels, world.assumptions(), and collision and mass lines with their sizes (core's ADR-P3)."""
+import math
+
 import pytest
 
 from funground_physics import World
@@ -321,3 +323,65 @@ def test_2d_a_moving_bodys_default_bounce_says_it_does_not_bounce_back_when_noth
     w = World()
     w.ball(100, 100, 30)
     assert "1 body has funground's default bounce, 0: it does not bounce back" in [line.text for line in w.assumptions()]
+
+
+# ---- 3D says how touching bodies share their numbers, how a bounce is made, and that there is no air (FP-84)
+
+def rebound(bounce: float, ground_bounce: float = 0.0, drop: float = 1.0) -> float:
+    """Speed kept: the fastest it goes up after landing, over the speed it hits at, sqrt(2 g h)."""
+    w = three.World()
+    w.ground(bounce=ground_bounce)
+    ball = w.ball((0, 0, drop + 0.1), 0.2, bounce=bounce)
+    hit, best = False, 0.0
+    for _ in range(240):
+        w.step()
+        hit = hit or ball.z < 0.11
+        if hit:
+            best = max(best, ball.velocity[2])
+    return best / math.sqrt(2 * 9.81 * drop)
+
+
+@pytest.mark.parametrize("bounce", [0.3, 0.6, 0.9])
+@pytest.mark.parametrize("drop", [0.3, 3.0])
+def test_3d_a_bounce_keeps_about_that_much_of_its_speed_as_its_line_says(bounce, drop):
+    assert rebound(bounce, drop=drop) == pytest.approx(bounce, abs=0.07)           # the line's band at 60 a second
+
+
+def test_3d_the_bounce_line_gives_the_band_measured_for_the_step_size():
+    from funground_physics.three._honest3d import bounce_line
+    assert "give or take 0.07" in bounce_line(1 / 60).text and "give or take 0.07" in bounce_line(1 / 240).text
+    assert "give or take 0.13" in bounce_line(1 / 30).text
+    assert "has not been measured" in bounce_line(1 / 20).text
+
+
+def test_3d_the_smaller_bounce_is_shared_and_zero_counts_as_none_given():
+    assert rebound(0.3, 0.9) == pytest.approx(rebound(0.3), abs=0.005)
+    assert rebound(0.9, 0.3) == pytest.approx(rebound(0.3), abs=0.005)
+    assert rebound(0.0, 0.6) == pytest.approx(rebound(0.6), abs=0.005)
+
+
+def test_3d_world_says_how_bodies_share_numbers_and_that_there_is_no_air():
+    from funground_physics.honest import traceable
+    w = three.World()
+    w.ground()
+    w.box((0, 0, 0.5), (0.2, 0.2, 0.2))
+    texts = [line.text for line in w.assumptions()]
+    assert any(t.startswith("two bodies that touch share friction as the larger") for t in texts)
+    assert any(t.startswith("there is no air") for t in texts)
+    assert not any(t.startswith("a bounce is a spring") for t in texts)               # nothing bounces
+    assert "1 body has funground's default bounce, 0: it does not bounce back" in texts
+    w.ball((1, 0, 0.5), 0.2, bounce=0.6)
+    lines = w.assumptions()
+    texts = [line.text for line in lines]
+    assert "a bounce is a spring with a damper, not a rule: a body keeps its bounce of its speed, give or take 0.07, for bounces 0.3 to 0.9" in texts
+    assert "1 body has funground's default bounce, 0" in texts                       # the ball can bounce it back
+    assert all(traceable(line) == [] for line in lines)
+
+
+def test_3d_default_lines_count_fixed_bodies_but_not_their_density():
+    w = three.World()
+    w.box((0, 0, 0.1), (1, 1, 0.2), fixed=True)
+    w.box((0, 0, 1), (0.2, 0.2, 0.2))
+    texts = [line.text for line in w.assumptions()]
+    assert "1 moving body and 1 fixed one have funground's default friction, 0.8" in texts
+    assert "1 body has funground's default density, 1 g/cm³ (as water)" in texts

@@ -38,7 +38,7 @@ world.mesh((0, 0, 1), solid)                                # any solid: see bel
 ```
 
 A `rotation` is three angles in degrees: about x, then about y, then about z. Materials are as in 2D:
-`density` (1 is water, 1000 kg per cubic metre), `friction`, `bounce`; plus `fixed=True` or
+`density` (1 is water, 1000 kg per cubic metre), `friction`, `bounce` (the share of its speed it keeps); plus `fixed=True` or
 `scripted=True` and a `color`.
 
 ## 3. A camera

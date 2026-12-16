@@ -121,11 +121,44 @@ def world_lines(world) -> list[Assumption]:
     if world.smooth:
         lines.append(Assumption("view", "simplified", "bodies are drawn between the last two steps, so motion looks "
                                 "smooth; the numbers you read are the latest step's", (), "world"))
+    lines.extend(touch_lines(world))
     lines.extend(default_lines(world))
     for source in world._line_sources:
         lines.extend(source())
     for body in world._bodies:
         lines.extend(body_lines(body))
+    return lines
+
+
+BOUNCE_BANDS = ((1 / 60, 0.07), (1 / 30, 0.13))   # (largest step, speed kept is the bounce give or take this)
+
+
+def bounce_line(h: float) -> Assumption:
+    """How exactly a bounce keeps its share of the speed, as measured for this step size (FP-84): a 20 cm ball and
+    box dropped 0.3 to 3 m, bounces 0.3 to 0.9, at 30, 60 and 240 steps a second."""
+    for largest, band in BOUNCE_BANDS:
+        if h <= largest + 1e-12:
+            return Assumption("model", "simplified", f"a bounce is a spring with a damper, not a rule: a body keeps its "
+                              f"bounce of its speed, give or take {sig(band)}, for bounces 0.3 to 0.9",
+                              [Value("give or take", band, source="measured: a 20 cm ball and box dropped 0.3 to 3 m"),
+                               Value("from bounce", 0.3), Value("to bounce", 0.9)], "world")
+    return Assumption("model", "simplified", "a bounce is a spring with a damper, not a rule; at fewer than 30 steps a "
+                      "second, how much of its speed a body keeps has not been measured",
+                      [Value("steps a second", 30, "/s", si=30)], "world")
+
+
+def touch_lines(world) -> list[Assumption]:
+    """How two touching bodies share their numbers, how a bounce is made, and that there is no air (FP-84): the
+    3D world's side of what the 2D world says (FP-83). MuJoCo's rules, each measured before it was written."""
+    lines = [Assumption("model", "simplified", "two bodies that touch share friction as the larger of their two "
+                        "frictions, and bounce as the smaller of their two bounces; a bounce of zero counts as none given",
+                        (), "world")]
+    if any(p.bounce > 0 for b in world._bodies for p in b.parts if p.collide) or \
+            any(p.bounce > 0 for p in world._ground_parts):           # only where something bounces
+        lines.append(bounce_line(world.step_size))
+    if any(b.kind == "free" for b in world._bodies) and engine.no_air(world):
+        lines.append(Assumption("model", "ideal", "there is no air: nothing slows a moving body down but what it "
+                                "touches", (), "world"))
     return lines
 
 
@@ -140,19 +173,32 @@ def default_lines(world) -> list[Assumption]:
     def parts(body):
         return [p for p in body.parts if p.collide]
 
+    fixed = [b for b in world._bodies if b.kind != "free"]      # a fixed ramp's friction counts too (FP-84)
+    bouncy = any(p.bounce > 0 for b in world._bodies for p in parts(b)) or \
+        any(p.bounce > 0 for p in world._ground_parts)                 # then a default bounce can still come back
     lines = []
     for name, default, unit, test in (
             ("friction", FRICTION, "", lambda p: p.friction == FRICTION),
             ("density", DENSITY, "g/cm³", lambda p: p.density == DENSITY and p.mass is None),
             ("bounce", BOUNCE, "", lambda p: p.bounce == BOUNCE)):
         n = sum(1 for b in moving if parts(b) and all(test(p) for p in parts(b)))
-        if not n:
+        m = 0 if name == "density" else \
+            sum(1 for b in fixed if parts(b) and all(test(p) for p in parts(b)))   # a fixed body's weight does nothing
+        if not (n or m):
             continue
         shown = f"{sig(default)} {unit}".strip()
-        note = {"friction": "", "density": " (as water)",
-                "bounce": ": it does not bounce back" if n == 1 else ": they do not bounce back"}[name]
-        lines.append(Assumption("model", "typical", f"{_count(n)} funground's default {name}, {shown}{note}",
-                                [Value("bodies", n), Value(name, default, unit, source=DEFAULT_SOURCE)], "world"))
+        if n and m:
+            count = f"{n} moving {'body' if n == 1 else 'bodies'} and {m} fixed {'one' if m == 1 else 'ones'} have"
+        elif n:
+            count = _count(n)
+        else:
+            count = "1 fixed body has" if m == 1 else f"{m} fixed bodies have"
+        note = {"friction": "", "density": " (as water)", "bounce": ""}[name]
+        if name == "bounce" and n and not bouncy:        # nothing in the world bounces
+            note = ": it does not bounce back" if n == 1 and not m else ": they do not bounce back"
+        values = ([Value("bodies", n)] if n else []) + ([Value("fixed bodies", m)] if m else [])
+        lines.append(Assumption("model", "typical", f"{count} funground's default {name}, {shown}{note}",
+                                [*values, Value(name, default, unit, source=DEFAULT_SOURCE)], "world"))
     if any(p.friction == GROUND_FRICTION for p in world._ground_parts):
         lines.append(Assumption("model", "typical", f"the ground has funground's default friction, "
                                 f"{sig(GROUND_FRICTION)}", [Value("friction", GROUND_FRICTION, source=DEFAULT_SOURCE)],

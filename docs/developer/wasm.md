@@ -126,7 +126,7 @@ from it: the same `qpos`, the same contact hash.
 wheel, copies `funground_physics` in, and runs `wasm/three_scene.py`: 20 bodies fall on a floor for 300 steps.
 The same file runs natively, and the two `state_hash`es must be equal. They are: `c79e9b5e4827f6b0` from
 x86_64 Python 3.13 and from wasm32 Python 3.14 (`d80da3a37621a342` since FP-ADR-0027 changed how rotations are
-computed). Since Sprint 5 it also checks a ball in a cup (FP-40) and bodies added and removed (FP-61). That last
+computed; `6f9fe4ee304a3218` since FP-84 recalibrated the 3D bounce, its balls having a bounce of 0.3). Since Sprint 5 it also checks a ball in a cup (FP-40) and bodies added and removed (FP-61). That last
 check found that `math.cos` differs in the last bit between glibc and musl: see FP-ADR-0027. Neither FunGround nor Box2D is loaded (FP-ADR-0024): the package's
 top-level 2D names now load when first used, so a 3D-only page does not download Box2D and cffi.
 
