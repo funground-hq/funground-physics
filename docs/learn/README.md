@@ -13,6 +13,9 @@ in the [glossary](glossary.md).
 | [5. Three dimensions](05_three_d.md) | falling solids, printed parts, a robot arm | 10, 11, 12 |
 | [6. Learning agents](06_learning.md) | agents that learn to balance, land and reach | 13 – 19 |
 
+**Short on time?** The [learner ladder](ladder/README.md) has three paths with a clear finish: 30 minutes, 3 hours
+and 3 days.
+
 <p>
 <img src="../images/04_pendulums.png" width="32%"> <img src="../images/08_pinball.png" width="15%">
 <img src="../images/11_printed_parts.png" width="24%"> <img src="../images/15_train_balance.png" width="24%">
