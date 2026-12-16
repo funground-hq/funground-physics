@@ -34,7 +34,9 @@ bodies share friction and bounce, **so that** I can explain a slide or a bounce 
 
   The line says the band for the world's own step size, and that it was not measured below 30 steps a second.
   Every 3D scene with a bounce now bounces lower. The FP-53 check scene has balls with bounce 0.3, so its
-  `state_hash` is now `6f9fe4ee304a3218`, the same natively (Linux) and in Pyodide (`wasm/three_smoke.mjs`).
+  `state_hash` is now `6f9fe4ee304a3218`, the same natively (Linux) and in Pyodide (`wasm/three_smoke.mjs`);
+  Windows, which has its own digests (FP-ADR-0027), moves from `7890bf612cc6d2c5` to `9440778110488b18` (CI, 3.12
+  and 3.13).
 - MuJoCo's sharing rules differ from Box2D's, and the lines say so: friction is the larger of the two (MuJoCo's
   default for geoms of equal priority); bounce is the **smaller** of the two, and a bounce of zero counts as none
   given. (Our bounce is a stiff spring with damping, set per geom; MuJoCo combines two such springs by keeping
