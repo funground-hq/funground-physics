@@ -136,6 +136,18 @@ The reward is labelled `simplified`: a reward is a stand-in for what we really w
 set `reward_text` and `failure_text` (a sentence each, with their numbers as `Value`s); until you do, the lines
 say that it does not describe itself.
 
+### Training and watching on one clock
+
+In a scene with other moving things (a circuit, a second world), an environment steps with the scene's clock
+instead of its own loop:
+
+```python
+env.join(clock, policy, seed=0)     # each clock step: one physics step; every frame_skip steps, the agent acts
+clock.latest(env)["observation"]    # what the agent saw at its last step: never a blend between two steps
+```
+
+The same seed and policy give the same episodes as `env.step()` does, at any frame rate.
+
 ## Step 4: your own environment (example 17)
 
 Subclass `Environment` and fill in five methods. The lander in example 17:

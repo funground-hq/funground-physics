@@ -49,6 +49,7 @@ class Environment:
         self.last_reward = 0.0
         self._seed: int | None = None
         self._tally = None              # a training run's Tally while a learner runs (FP-86)
+        self._scene_clock = None        # core's Clock, once joined (FP-87)
 
     # ---- to fill in
     def make_world(self):
@@ -80,7 +81,14 @@ class Environment:
         """Draw anything that is not a body (a target, a score), after the world, with funground."""
 
     # ---- the Gymnasium-shaped interface
-    def reset(self, seed: int | None = None, options: dict | None = None) -> tuple[list[float], dict]:
+    def reset(self, seed: int | None = None, options: dict | None = None, _from_clock: bool = False
+              ) -> tuple[list[float], dict]:
+        clock = getattr(self, "_scene_clock", None)
+        if clock is not None and not _from_clock:
+            if clock.n != 0:
+                self._refuse_on_clock("reset() on its own", "the scene's clock owns time; reset the clock, which "
+                                      "resets every domain on it")
+            return self._restart_on_clock()
         if seed is not None:
             self._seed = seed
             self.random.seed(seed)
@@ -98,17 +106,27 @@ class Environment:
         return self.observe(), self.info()
 
     def step(self, action) -> tuple[list[float], float, bool, bool, dict]:
+        self._refuse_on_clock("step()", "the scene's clock steps it, and its policy chooses the actions")
         if self.world is None:
             raise RuntimeError("call reset() before step()")
-        if isinstance(self.action_space, Box):
-            action = self.action_space.clip(action if isinstance(action, (list, tuple)) else list(action))
-        elif not self.action_space.contains(int(action)):
-            raise ValueError(f"action {action!r} is not one of 0 to {self.action_space.n - 1}")
-        else:
-            action = int(action)
+        action = self._checked(action)
         for _ in range(self.frame_skip):
-            self.act(action)
-            self.world.step()            # thrust given by act() acts for this one step
+            self._physics_step(action)
+        return self._agent_step_done(action)
+
+    def _checked(self, action):
+        if isinstance(self.action_space, Box):
+            return self.action_space.clip(action if isinstance(action, (list, tuple)) else list(action))
+        if not self.action_space.contains(int(action)):
+            raise ValueError(f"action {action!r} is not one of 0 to {self.action_space.n - 1}")
+        return int(action)
+
+    def _physics_step(self, action) -> None:
+        """One fixed physics step with the agent's action: the one path for step() and the scene's clock."""
+        self.act(action)
+        self.world.step()                 # thrust given by act() acts for this one step
+
+    def _agent_step_done(self, action) -> tuple[list[float], float, bool, bool, dict]:
         self.steps += 1
         reward = float(self.reward())
         terminated = bool(self.done())
@@ -124,11 +142,77 @@ class Environment:
     def close(self) -> None:
         self.world = None
 
+    # ---- on core's simulation clock (FP-87, the portfolio's SIM-1; core's ADR-P2)
+    #
+    #   clock step ─▶ advance_to(t): one physics step with the current action
+    #                 every frame_skip steps, an agent step: reward, done, a new observation, the next action
+    #                 an episode that ended starts again at the next step, with the next seed
+    #             ─▶ publish(): the agent step's observation, never a blend and never mid-step
+    def join(self, clock, policy, seed: int | None = None) -> None:
+        """Run this environment on the scene's clock: `policy` (observation -> action) chooses each action, and
+        episodes follow one another with seeds seed, seed + 1, ... (none: unseeded)."""
+        if getattr(self, "_scene_clock", None) is not None:
+            raise RuntimeError("this environment is already on a scene's clock; it steps with one clock only")
+        if not all(hasattr(clock, name) for name in ("add", "h", "t", "alpha")):
+            raise TypeError(f"join() takes the scene's clock (add, h, t, alpha); {type(clock).__name__} is not one")
+        self._policy, self._first_seed, self.episode = policy, seed, 0
+        self.observation, _ = self.reset(seed=seed)
+        if abs(clock.h - self.world.step_size) > 1e-12:
+            raise ValueError(f"this environment's world steps {self.world.step_size:g} s and the clock {clock.h:g} s: "
+                             "they must agree")
+        self._ticks, self._sub, self._ended = 0, 0, False
+        self.terminated = self.truncated = False
+        self._action = self._checked(policy(self.observation))
+        self._scene_clock = clock
+        clock.add(self)
+
+    def advance_to(self, t: float) -> None:
+        """The scene's clock's call: one physics step for each of its steps up to t."""
+        h = self._scene_clock.h
+        while (self._ticks + 1) * h <= t + 1e-9:
+            self._ticks += 1
+            if self._ended:                                   # the last episode ended: the next one starts here
+                self.episode += 1
+                seed = None if self._first_seed is None else self._first_seed + self.episode
+                self.observation, _ = self.reset(seed=seed, _from_clock=True)
+                self.terminated = self.truncated = self._ended = False
+                self._action = self._checked(self._policy(self.observation))
+            self._physics_step(self._action)
+            self._sub += 1
+            if self._sub == self.frame_skip:
+                self._sub = 0
+                self.observation, _, self.terminated, self.truncated, _ = self._agent_step_done(self._action)
+                self._ended = self.terminated or self.truncated
+                if not self._ended:
+                    self._action = self._checked(self._policy(self.observation))
+
+    def publish(self) -> dict:
+        """The latest agent step, as the agent saw it: observations never blend (ADR-P2)."""
+        return {"episode": self.episode, "steps": self.steps, "observation": list(self.observation),
+                "reward": self.last_reward, "total": self.total_reward,
+                "done": bool(self.terminated or self.truncated)}
+
+    def _refuse_on_clock(self, what: str, why: str) -> None:
+        if getattr(self, "_scene_clock", None) is not None:
+            raise RuntimeError(f"this environment is on the scene's clock, so it cannot {what}: {why}")
+
     def draw(self) -> None:
         """Draw the world and the extras with funground (for play() and recordings)."""
         if self.world is not None:
             self.world.draw()
             self.draw_extras()
+
+    def _restart_on_clock(self) -> tuple[list[float], dict]:
+        """The clock was reset (core's working default calls reset() on every domain): the first episode again."""
+        clock, policy, seed = self._scene_clock, self._policy, self._first_seed
+        self._scene_clock = None
+        self._policy, self._first_seed, self.episode = policy, seed, 0
+        self.observation, info = self.reset(seed=seed)
+        self._ticks, self._sub, self._ended = 0, 0, False
+        self.terminated = self.truncated = False
+        self._action = self._checked(policy(self.observation))
+        self._scene_clock = clock
+        return self.observation, info
 
     def as_gymnasium(self):
         """This environment as a gymnasium.Env (needs gymnasium and numpy installed)."""
