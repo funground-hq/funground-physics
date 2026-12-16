@@ -20,6 +20,7 @@ import random
 from typing import Any
 
 from .._world2d import World
+from ..honest import Value
 from ._spaces import Box, Discrete
 
 
@@ -34,6 +35,10 @@ class Environment:
     width, height = 600, 400    # the canvas it is drawn on, in pixels
     gravity: float | tuple[float, float] = 9.8
     scale = 50
+    # What a training run says about this environment (FP-86): a sentence each, with every number in it as a Value.
+    # A subclass sets them; without them the lines say that the environment does not describe itself.
+    reward_text: tuple[str, tuple] | None = None      # e.g. ("+1 for every step the pole stays up", (Value(...),))
+    failure_text: tuple[str, tuple] | None = None     # what done() means, e.g. ("the pole leaned past 30°", ...)
 
     def __init__(self) -> None:
         self.world: World | None = None
@@ -43,6 +48,7 @@ class Environment:
         self.last_action: Any = None
         self.last_reward = 0.0
         self._seed: int | None = None
+        self._tally = None              # a training run's Tally while a learner runs (FP-86)
 
     # ---- to fill in
     def make_world(self):
@@ -87,6 +93,8 @@ class Environment:
         self.steps = 0
         self.total_reward = 0.0
         self.last_action, self.last_reward = None, 0.0
+        if self._tally is not None:
+            self._tally.started(seed)
         return self.observe(), self.info()
 
     def step(self, action) -> tuple[list[float], float, bool, bool, dict]:
@@ -107,6 +115,10 @@ class Environment:
         truncated = not terminated and self.steps >= self.max_steps
         self.total_reward += reward
         self.last_action, self.last_reward = action, reward
+        if self._tally is not None:
+            self._tally.stepped()
+            if terminated or truncated:
+                self._tally.ended(terminated, self.steps)
         return self.observe(), reward, terminated, truncated, self.info()
 
     def close(self) -> None:
@@ -122,6 +134,26 @@ class Environment:
         """This environment as a gymnasium.Env (needs gymnasium and numpy installed)."""
         from ._gym import wrap
         return wrap(self)
+
+    # ---- what a training run says (FP-86)
+    def reward_says(self) -> tuple[str, tuple]:
+        """The reward in a sentence, with its numbers."""
+        if self.reward_text is not None:
+            return self.reward_text
+        return "whatever its reward() gives: this environment does not say", ()
+
+    def failure_says(self) -> tuple[str | None, tuple]:
+        """What an episode ending early means, with its numbers; (None, ()) when no episode can end early."""
+        if self.failure_text is not None:
+            return self.failure_text
+        if type(self).done is Environment.done:
+            return None, ()
+        return "its done() said so: this environment does not say why", ()
+
+    @property
+    def step_size(self) -> float:
+        """Seconds in one physics step: the world's, else funground's default."""
+        return self.world.step_size if self.world is not None else 1 / 60
 
     # ---- helpers for subclasses
     @property

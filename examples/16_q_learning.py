@@ -15,6 +15,7 @@ from funground_physics.learn import Balance, Player, evaluate, q_learning
 env = Balance()
 scores = []
 table = q_learning(env, episodes=600, bins=6, progress=lambda episode, total, q: scores.append(total))
+print(*table.training.lines(), sep="\n")         # the reward, the tries, the seed, and when it failed
 print("situations seen:", len(table.table))
 print("on 5 new episodes:", evaluate(env, table, episodes=5, seed=1000))
 player = Player(env, table, seed=1000)

@@ -86,6 +86,7 @@ class Lander(Environment):
 env = Lander()
 policy = cross_entropy(env, generations=15, population=30, elite=6, episodes=3,
                        progress=lambda g, best, p: print(f"generation {g + 1}: best {best:.1f}"))
+print(*policy.training.lines(), sep="\n")        # set reward_text and failure_text to describe yours
 print("on 10 new episodes:", evaluate(env, policy, episodes=10, seed=500))
 player = Player(env, policy, seed=500)
 

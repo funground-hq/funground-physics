@@ -23,7 +23,8 @@ def progress(generation, best, mean_policy):
 
 
 policy = cross_entropy(env, generations=12, population=30, elite=6, progress=progress)
-print("on 5 new episodes:", evaluate(env, policy, episodes=5, seed=1000))
+print(*policy.training.lines(), sep="\n")        # what it learned from, with which seeds, and how often it failed
+print("on 5 new episodes:", evaluate(env, policy, episodes=5, seed=2000))   # seeds it never trained on
 policy.save("balance_policy.json")
 player = Player(env, policy, seed=1000)
 

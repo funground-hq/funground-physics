@@ -16,6 +16,7 @@ try:                                       # only draw_extras() needs FunGround 
 except ImportError:
     f = None
 
+from ..honest import Value
 from ._env import Environment
 from ._spaces import Box, Discrete
 
@@ -31,6 +32,8 @@ class Balance(Environment):
 
     name = "balance"
     max_steps = 500
+    reward_text = ("+1 for every step the pole stays up", (Value("reward a step", 1),))
+    failure_text = ("the pole leaned past 30° or the cart ran off its track", (Value("lean", 30, "°"),))
     TRACK = 240                     # how far the cart may go either side of the middle, pixels
     PUSH = 900                      # the cart's acceleration at full push, pixels a second squared
 
@@ -87,6 +90,10 @@ class Drone(Environment):
 
     name = "drone"
     max_steps = 600
+    reward_text = ("closer to the target is better, tilting and spinning cost a little, and a crash costs 10",
+                   (Value("crash", 10),))
+    failure_text = ("it hit the floor faster than 150 pixels a second, tipped past 100°, or flew off the top",
+                    (Value("crash speed", 150, "pixels/s"), Value("tip", 100, "°")))
     LIFT = 1300                     # pixels a second squared with both rotors at full power: gravity is 490
     TURN = 900                      # degrees a second squared from one rotor alone
 
@@ -171,6 +178,8 @@ class Reacher(Environment):
 
     name = "reacher"
     max_steps = 150
+    reward_text = ("minus the tip's distance to the target (200 pixels count 1), less a little for using the motors",
+                   (Value("pixels a point", 200),))
     gravity = 0
     UPPER, LOWER = 110, 90
     SPEED = 180
@@ -239,6 +248,8 @@ class Crawler(Environment):
 
     name = "crawler"
     max_steps = 400
+    reward_text = ("a tenth of a point for every pixel it moves right", (Value("points a pixel", 0.1),))
+    failure_text = ("it turned over, past 120°", (Value("turn", 120, "°"),))
     SPEED = 240
 
     def __init__(self) -> None:
@@ -309,6 +320,7 @@ class Reach3D(Environment):
 
     name = "reach3d"
     max_steps = 200
+    reward_text = ("minus the tip's distance to the target, in metres", ())
     width, height = 640, 480
     SPEED = 120
 

@@ -130,7 +130,8 @@ class Player:
         f.fill(0, 0, 0, 170)
         f.text_size(13)
         who = "you (arrow keys)" if self.policy is None else "random" if self.policy == "random" else "agent"
-        lines = [f"{env.name}   played by {who}",
+        seed = "none" if self._seed is None else self._seed + self.episode       # the same seed, the same episode
+        lines = [f"{env.name}   played by {who}   seed {seed}",
                  f"episode {self.episode + 1}   step {env.steps}   reward {env.last_reward:+.2f}   total {env.total_reward:.1f}"]
         if self.results:
             lines.append(f"last {self.results[-1]:.1f}   best {max(self.results):.1f}")

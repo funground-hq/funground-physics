@@ -16,8 +16,16 @@ What changes for someone using funground-physics, newest first. Each entry names
 
   For the old feel, use the square root of the old value: what was `bounce=0.6` is now about `bounce=0.77`.
 
+### Fixed
+
+- Example 15 tests its policy on seeds it never trained on (2000 onwards); before, its "new" episodes were seeds it
+  had trained on. The new training lines showed it (FP-86).
+
 ### Added
 
+- Every training run says its reward, its tries, its seed, the seeds its episodes used, and how episodes failed:
+  `policy.training.lines()` (FP-86). The player shows the episode's seed.
+- A 2D or 3D world can join core's simulation clock as a domain: `world.join(clock)` (FP-85).
 - 3D `world.assumptions()` says how touching bodies share friction (the larger) and bounce (the smaller), how
   exact a bounce is at the world's step size, and that there is no air (FP-84).
 - 2D `world.assumptions()` says how touching bodies share friction (√(a × b)) and bounce (the larger), that a

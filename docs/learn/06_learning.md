@@ -105,6 +105,37 @@ come - its *Q-value*. After each step:
 The 0.99 is the *discount*: reward soon counts a little more than reward later. It mostly picks the action
 with the best Q-value, but sometimes acts at random to *explore*. It needs discrete actions (a few choices).
 
+### What a training run says about itself
+
+Every learner gives what it returns a `training` record. Print its lines to see what the run rests on:
+
+```python
+policy = cross_entropy(Balance(), generations=12)
+print(*policy.training.lines(), sep="\n")
+```
+
+```
+balance: the reward: +1 for every step the pole stays up; it stands in for what we want, and the agent learns only what it pays for
+balance: cross_entropy tried 720 episodes of at most 500 steps: 73383 steps in all, 2446 simulated seconds
+balance: its seed was 0: the same seed gives the same run
+balance: its episodes used 24 seeds, from 1000 to 1078: what it learned is tested only on those starts
+balance: 630 of 720 episodes failed (the pole leaned past 30° or the cart ran off its track); the shortest lasted 10 steps, and 90 ran all 500
+```
+
+Each line answers one question to ask of any trained agent:
+
+| Line | The question | Why it matters |
+|---|---|---|
+| the reward | What was it paid for? | It learns exactly that, which may not be what you meant. |
+| the tries | How much did it practise? | More episodes cost time; too few, and the score is luck. |
+| the seed | Can I get the same run again? | The same seed gives the same run, to the bit. |
+| the episodes' seeds | What starts did it see? | Test it on **other** seeds: a policy can be good only where it practised. |
+| when it fails | How did episodes end? | Many early failures, or a short shortest, say it has not learned yet. |
+
+The reward is labelled `simplified`: a reward is a stand-in for what we really want. For your own environment,
+set `reward_text` and `failure_text` (a sentence each, with their numbers as `Value`s); until you do, the lines
+say that it does not describe itself.
+
 ## Step 4: your own environment (example 17)
 
 Subclass `Environment` and fill in five methods. The lander in example 17:
