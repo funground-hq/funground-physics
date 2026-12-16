@@ -9,7 +9,7 @@ Stories not yet planned into a sprint, roughly in order of value. Each one moves
 | FP-52 | Agree the 3D IR with the Manifold integration session; one shared format | E2, E5 | 3 |
 | FP-54 | A neural-network learner example with Stable-Baselines3 on Reach3D | E3, E6 | 3 |
 | FP-55 | FunGround: `delta_time` should follow the recording clock when headless (a FunGround change) | E7 | 2 |
-| FP-56 | Evaluate Rapier as a second 3D engine (exact concave collisions, smaller download) | E2 | 5 |
+| FP-56 | Evaluate a second 3D engine for games and play, keeping MuJoCo for robots and learning. Candidates: Rapier (exact concave collisions, smaller download) and Box3D (0.1.0, MIT, Box2D v3's design: the same friction, bounce and contact rules as our 2D world, and cross-platform determinism). Measure for each: (1) does it build for Pyodide, and how big is the download; (2) how many bodies the Nokia phone manages, against MuJoCo's 10; (3) whether FP-53's Windows difference goes away; (4) how much binding code our 3D API needs (neither has official Python bindings for this). Box3D notes: moving bodies are convex only (meshes are static), no rewind, single-threaded by default | E2 | 5 |
 | FP-57 | 2D soft bodies (rings of small bodies joined by springs) as a helper | E1 | 3 |
 | FP-59 | Box2D: leave the release-candidate pin once box2d-python 3.2.0 is final | E1 | 1 |
 | FP-60 | Report the 32-bit shift bug in `mju_writeNumBytes` to MuJoCo upstream | E4 | 1 |
