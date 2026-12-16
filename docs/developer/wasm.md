@@ -27,6 +27,7 @@ interface: how compiled code calls Python).
 | Setting | Value |
 |---|---|
 | `PYODIDE_VERSION` | 314.0.7 (Python 3.14) |
+| `PYODIDE_RUNTIMES_CHECKED` | 314.0.7 and 314.0.8: the wheels built with 314.0.7 pass every Pyodide and browser check on 314.0.8 too (same ABI; FP-74). The public site runs 314.0.8, as Play does |
 | `PYODIDE_ABI` | 2026_0 (wheel tag `pyemscripten_2026_0_wasm32`) |
 | `EMSCRIPTEN_VERSION` | 5.0.3 |
 | `PYODIDE_BUILD_VERSION` | 0.39.1 |

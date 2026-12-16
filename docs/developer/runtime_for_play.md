@@ -8,7 +8,7 @@ gathers them. Status: answer to coordination's runtime request, 2026-12-16.
 
 | What | Value |
 |---|---|
-| Pyodide | **314.0.7** (Python 3.14.2) |
+| Pyodide | built with **314.0.7** (Python 3.14.2); **checked on 314.0.7 and 314.0.8** (FP-74: every Pyodide and browser check passes on 314.0.8 with the same wheels). The public site runs 314.0.8 |
 | ABI (the binary interface compiled wheels must share) | `2026_0`, wheel tag `pyemscripten_2026_0_wasm32` |
 | Emscripten (the C/C++-to-WebAssembly compiler) | 5.0.3 |
 | pyodide-build | 0.39.1 |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds box2d-python for Pyodide 314.0.7 (the Pyodide that funground's Play page runs), from the PyPI source release.
+# Builds box2d-python with Pyodide 314.0.7's toolchain (shared with cairo-wasm), from the PyPI source release; the wheel also runs on 314.0.8 (FP-74).
 #
 # The toolchain is funground-cairo-wasm's, unchanged: run its scripts/setup_toolchain.sh first, with the same
 # EMSDK_DIR, VENV_DIR and PYODIDE_XBUILDENV_PATH as here. Box2D is plain C with no other libraries, so no patches.

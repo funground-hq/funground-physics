@@ -15,7 +15,7 @@ package today (`funground_physics/three`: `Scene`, `Camera`, the wire format of 
 about 3 points: core gets the module, and physics refers to scene objects by handle. On the **data plane** we
 measured before answering. A frame's JSON is 2–10 KB (10–60 bodies) and `json.dumps` takes about 0.02 ms of 0.09–0.15
 ms natively, so per-frame transforms gain little from typed arrays. Meshes are where it matters: a printable solid
-with 100,000 triangles is about 1.2 MB of vertices, a third more as base64, then parsed as text. Binary mesh
+with 100,000 triangles is about 1.8 MB of vertices and triangles (corrected, see the end), a third more as base64, then parsed as text. Binary mesh
 resources first is about 3 points: a header plus transferable arrays, with JSON v1 kept for recordings and tests. The
 **shared clock** fits Runtime §7.3 as we do it: our accumulator (ADR-0003: fixed 1/60 s steps, at most 8 catch-up)
 becomes a client of core's clock, and RL already reads true, not interpolated, state. That is about 2 points, once
@@ -49,3 +49,9 @@ roughly the same share.
 - Rename ADR-0001…0029 to FP-ADR-0001…0029, at a sprint boundary.
 - The scene-model draft. Its inputs are solids' note (orthographic camera as `fov = 0`, metres, shared vertices,
   colour per instance, a solid as a body) and Runtime §5.2.
+
+## Correction (Sprint 9)
+
+The paragraph first said "about 1.2 MB of vertices". A closed mesh has about half as many vertices as
+triangles, so a 100,000-triangle solid is about 0.6 MB of vertices and 1.2 MB of triangles: 1.8 MB in all. The
+conclusion (binary meshes first) is unchanged.

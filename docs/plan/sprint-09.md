@@ -46,11 +46,18 @@ and the dated letters in `docs/coordination/`, which quote the old names. 168 te
 physics, solids and circuits on one Pyodide.
 
 **Acceptance criteria**
-- [ ] the 2D and 3D Pyodide checks and the site check pass on 314.0.8 with the wheels built for 314.0.7 (same
+- [x] the 2D and 3D Pyodide checks and the site check pass on 314.0.8 with the wheels built for 314.0.7 (same
   ABI, 2026_0), or the rebuild needed is named
-- [ ] `wasm/versions.env` and the public site move to 314.0.8 if they pass
+- [x] `wasm/versions.env` and the public site move to 314.0.8 if they pass
 
-**Design:** none needed · **ADRs:** — · **Status:** planned
+**Design:** none needed · **ADRs:** — · **Status:** done
+
+**Done notes:** every check in `ci/run_checks.sh --browser` passes on Pyodide 314.0.8 with the wheels built for
+314.0.7. The 3D state stays bit-identical to native (main, cup and churn scenes). No rebuild is needed. The
+build toolchain stays at 314.0.7, shared with cairo-wasm and manifold-wasm; `wasm/versions.env` adds
+`PYODIDE_RUNTIMES_CHECKED="314.0.7 314.0.8"`. The public site now runs 314.0.8, as Play does. This deviates from
+the criterion's wording ("move versions.env to 314.0.8"): moving the *build* pin alone would split us from the
+other wheel repositories for no gain.
 
 ## Not in this sprint
 
