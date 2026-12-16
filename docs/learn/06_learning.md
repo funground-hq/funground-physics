@@ -72,6 +72,36 @@ def my_policy(observation):
 That rule - weigh each number, add them up, act on the total - is a **linear policy**. Its *weights*
 (1.0 and 0.5) decide everything. The question for learning becomes: which weights?
 
+### Controllers: rules engineers have named (example 23)
+
+Engineers have three classic rules for "get this number to that value". Each looks at the **error** (target minus
+what was measured) once per physics step:
+
+```
+on-off        full push while below the target, none above it      → swings round the target for ever
+proportional  push = kp × error                                    → settles, but short of the target
+PID           kp × error + ki × (error added up) − kd × (speed)    → settles on the target
+```
+
+- **kp, ki, kd** are the three weights: for the error now (P), for the error added up over time (I, which removes
+  what P leaves short) and for how fast the measurement changes (D, which brakes before overshooting).
+- **Overshoot** is how far past the target it goes; **settled** means the error stays in a small band from then on.
+
+```python
+from funground_physics.control import PID
+
+lift = PID(target=2.0, kp=30, ki=20, kd=10, limits=(0, 40))
+def control():                       # thrust is in pixels, and y points down, hence the minus
+    block.thrust(0, -lift(height(block), world.step_size) * SCALE)
+
+world.on_step = control
+print(lift.summary())   # overshoot, the error left, when it settled
+```
+
+`world.on_step` runs before every fixed physics step, so the controller acts at the same moments at any frame rate.
+Example 23 lifts three blocks to 2 m, one per rule, and plots the three errors. What it measured: on-off never
+settles; proportional stops 0.49 m short (gravity, 9.8, divided by kp, 20); PID settles in about 3.2 s.
+
 ## Step 3: let the computer find the weights
 
 **Random search** tries random weights and keeps the best. Simple, slow.

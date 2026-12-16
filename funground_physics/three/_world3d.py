@@ -687,7 +687,7 @@ class World(FixedClock):
         every step of the frame instead).
         """
         self._refuse_on_clock("step()", "the scene's clock steps it", "call the clock's step()")
-        self._step()
+        self._hooked_step()
         self._alpha = 1.0
         self._after_steps(1)
 

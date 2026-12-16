@@ -5,7 +5,7 @@
 | Dates | 2026-12-16 |
 | Goal | Training runs say what they rest on; environments step on core's clock; a controller toolkit for the desktop |
 | Capacity | 6 points (coordination, 16 Dec: Samir's "keep the builders busy", lane B stories SIM-10, SIM-1 and PHY-14 from funground-product's groomed backlog) |
-| Status | in progress, on branches, each with a pull request for coordination to review |
+| Status | done, on branches, each with a pull request for coordination to review |
 
 The portfolio IDs stay for matching: FP-86 is SIM-10, FP-87 is SIM-1, FP-88 is PHY-14 (desktop first).
 
@@ -71,4 +71,28 @@ PR #40
 
 ### FP-88 (PHY-14, desktop first): A controller toolkit (points: 2)
 
-**Status:** planned, stacked on FP-87.
+There is no card for PHY-14 in funground-product's `roadmap/backlog/cards`; its `queue.md` line is "A controller
+toolkit: on-off, proportional, PID, with the error plotted", after PHY-18 (the shared plot panel). Scope:
+1. On-off, proportional and PID controllers that a learner calls once per physics step, each recording its error.
+2. A hook, `world.on_step`, that runs before every fixed step, so control is the same at any frame rate.
+3. A desktop example that plots the three errors; the shared plot panel (PHY-18, STU-16) replaces its chart later.
+
+**As** a learner who has balanced a block by hand, **I want** to write the rule that does it for me and watch its
+error, **so that** I can see why on-off swings, proportional falls short and PID gets there.
+
+**Acceptance criteria**
+- [x] `funground_physics.control`: `OnOff` (with a band, so it does not chatter), `Proportional`, `PID`
+  (derivative on the measurement, no wind-up at the limits); every call is kept as a `Reading`
+- [x] `summary()`: overshoot, the error left at the end, and when it settled (or that it never did)
+- [x] `world.on_step(world)` runs before each fixed step, in 2D and 3D; thrust given there acts for that step only
+- [x] the same controller gives the same result at 30, 60 and 144 frames a second
+- [x] [example 23](../../examples/23_controllers.py): three blocks lifted to 2 m, the three errors plotted over time
+
+**Status:** done, on its own branch
+
+**Done notes:**
+- Measured (example 23, 60 steps a second): on-off never settles, it swings round the target; proportional settles
+  in 3.9 s but stops 0.49 m short, which is g / kp = 9.8 / 20 (tested within 1%); PID settles in 3.2 s, about 5%
+  over on the way, with 0.00 m left.
+- Tests: `tests/test_control.py`, 12. The whole suite: 300 passed, 20 skipped without core's clock.
+- Not here: the browser, and the shared plot panel; SIM-7 (by hand, then a controller, then trained) builds on this.
