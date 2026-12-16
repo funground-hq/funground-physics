@@ -1,8 +1,11 @@
 // The physics side of the browser demo (DD-002, ADR-0023): Pyodide in a Web Worker.
 //
+// a sketch may also define pointer(world, x, y, pressed, width, height, zoom) to handle input itself, and
+// status(world) -> a small JSON-able dict that the page keeps as demo.status (for checks).
 // page -> worker  {type: "start", pyodide, wheel, package, sketch, options}   URLs; options: the page's query
 //                                                                             string, as sketch.options
-//                 {type: "tick", seconds}                             one at a time: the page waits for the reply
+//                 {type: "tick", seconds, pointer}                    one at a time: the page waits for the reply;
+//                   pointer: {x, y, pressed, width, height, zoom}, a snapshot (ADR-0029), or null
 // worker -> page  {type: "status", text}
 //                 {type: "ready", timings}
 //                 {type: "messages", json, stepMs, steps, wireMs}    json: the wire messages, one JSON string;
@@ -36,12 +39,16 @@ from funground_physics.three import WireSender
 world = sketch.setup()
 sender = WireSender()
 
-def tick(seconds):
+def tick(seconds, pointer_json):
+    if pointer_json:
+        pointer = json.loads(pointer_json)
+        (sketch.pointer(world, **pointer) if hasattr(sketch, "pointer") else world.handle_pointer(**pointer))
     t, steps = time.perf_counter(), world.steps
     sketch.update(world, seconds) if hasattr(sketch, "update") else world.update(seconds)
     t1 = time.perf_counter()
     text = json.dumps(sender.messages(world))
-    return text, (t1 - t) * 1000, world.steps - steps, (time.perf_counter() - t1) * 1000
+    status = json.dumps(sketch.status(world)) if hasattr(sketch, "status") else None
+    return text, (t1 - t) * 1000, world.steps - steps, (time.perf_counter() - t1) * 1000, status
 `);
   tick = py.globals.get("tick");
   const t3 = performance.now();
@@ -53,10 +60,11 @@ onmessage = async ({ data }) => {
   try {
     if (data.type === "start") await start(data);
     else if (data.type === "tick") {
-      const result = tick(Math.min(Math.max(data.seconds, 0), 0.1));   // a long pause is not a long fall
-      const [json, stepMs, steps, wireMs] = result.toJs();
+      const seconds = Math.min(Math.max(data.seconds, 0), 0.1);          // a long pause is not a long fall
+      const result = tick(seconds, data.pointer ? JSON.stringify(data.pointer) : null);
+      const [json, stepMs, steps, wireMs, status] = result.toJs();
       result.destroy();
-      postMessage({ type: "messages", json, stepMs, steps, wireMs });
+      postMessage({ type: "messages", json, stepMs, steps, wireMs, status });
     }
   } catch (error) {
     postMessage({ type: "error", text: String(error.message || error) });

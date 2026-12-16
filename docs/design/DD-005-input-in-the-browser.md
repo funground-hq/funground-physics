@@ -82,6 +82,9 @@ size, and the browser worker has no FunGround (ADR-0024). The page, which has th
 
 | Story | Change | Why |
 |---|---|---|
+| FP-67 | After a pinch, the last finger does nothing until it lifts | Lifting one of two fingers looked like a new press and grabbed whatever was under the other |
+| FP-67 | Sketches may define `status(world)`, kept by the page as `demo.status` | The input check needs facts (heights, angles), not pixels |
+| FP-67 | `Viewer.instances()` decodes instance positions; `demo.viewer` is exposed, not enumerable | The check must find the box on screen; not enumerable so `demo` still copies out as plain data |
 
 ## In short
 

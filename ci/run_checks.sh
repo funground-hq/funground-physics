@@ -26,6 +26,8 @@ if [[ "${1:-}" == "--browser" ]]; then
   if [[ -n "${MUJOCO_WHEEL:-}" && -f tools/check_demo.mjs ]]; then
     echo "== the 3D demo end to end in Chromium"
     node tools/check_demo.mjs
+    echo "== input in the browser: mouse, wheel, touch and pinch (FP-67)"
+    node tools/check_input.mjs
   fi
 fi
 echo "== all checks passed"

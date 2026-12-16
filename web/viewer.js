@@ -206,6 +206,16 @@ export class Viewer {
     this.sun.target.updateMatrixWorld();
   }
 
+  // The last frame's instances: [{id, layer, position: [x, y, z]}] (world coordinates, z up), for checks and tools.
+  instances() {
+    if (!this.frame) return [];
+    const rows = decode(this.frame.instances), out = [];
+    for (let i = 0; i < rows.length; i += INSTANCE) {
+      out.push({ id: rows[i + 20], layer: rows[i + 21], position: [rows[i + 1], rows[i + 2], rows[i + 3]] });
+    }
+    return out;
+  }
+
   // Pixel coordinates (CSS pixels, from the canvas's top left) of a world point (z up), or null if behind.
   project(x, y, z) {
     const p = zUp(x, y, z).project(this.camera);

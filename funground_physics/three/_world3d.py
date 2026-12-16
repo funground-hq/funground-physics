@@ -371,6 +371,9 @@ class World:
         self._touches: list[tuple[Body, Body]] = []
         self._scene = Scene()
         self._last_view: View | None = None
+        self.screen: tuple[float, float] | None = None   # the canvas size, when the host gives it (handle_pointer)
+        self._pointer = (False, 0.0, 0.0)                 # pressed, x, y at the last handle_pointer
+        self._looking = False                             # a press on nothing: the pointer turns the view
         self._drag = None
         self.smooth = True                  # draw between the last two steps (ADR-0021)
         self._previous = None               # (geom positions, geom matrices, built) before the last step
@@ -870,10 +873,42 @@ class World:
         body.twist(-np.asarray(body.spin) * 5)                                  # and calm its spinning
         return body
 
+    def handle_pointer(self, x: float, y: float, pressed: bool, width: float | None = None,
+                       height: float | None = None, zoom: float = 1.0, stiffness: float = 80.0) -> Body | None:
+        """Everything a pointer does to the world, for any host, with or without FunGround (DD-005).
+
+        Call it once a frame with where the pointer is (pixels from the canvas's top left), whether it is
+        pressed, and the canvas's size. Pressing on a free body picks it up and drags it (see drag); pressing on
+        nothing turns the view as the pointer moves. `zoom` is how much closer to come since the last call
+        (1.1 for a wheel notch towards you, a pinch's ratio of finger distances); 1 is none. Returns the body
+        being held, or None. The browser worker calls it for each tick (ADR-0029).
+        """
+        if width is not None and height is not None:
+            self.screen = (float(width), float(height))
+        was_pressed, px, py = self._pointer
+        held = None
+        if pressed and not was_pressed:                      # the moment of pressing decides: drag or look
+            held = self.drag(x, y, True, stiffness)
+            self._looking = held is None
+        elif pressed and self._looking:
+            self._orbit_by(x - px, y - py)
+        elif pressed:
+            held = self.drag(x, y, True, stiffness)
+        else:
+            self.drag(x, y, False)
+            self._looking = False
+        if zoom and zoom != 1.0:
+            self.view.zoom(1.0 / zoom)
+        self._pointer = (bool(pressed), float(x), float(y))
+        return held
+
+    def _orbit_by(self, dx: float, dy: float) -> None:
+        self.view.orbit(-dx * 0.4, dy * 0.4)
+
     def look_with_mouse(self) -> None:
         """Drag with the mouse (on nothing) to turn the view; the up and down arrows zoom. Call it in draw()."""
         if f.is_mouse_pressed and self._drag is None:
-            self.view.orbit(-(f.mouse_x - f.pmouse_x) * 0.4, (f.mouse_y - f.pmouse_y) * 0.4)
+            self._orbit_by(f.mouse_x - f.pmouse_x, f.mouse_y - f.pmouse_y)
         if f.key_down("up"):
             self.view.zoom(0.98)
         if f.key_down("down"):
@@ -881,7 +916,14 @@ class World:
 
     def ray_from_screen(self, sx: float, sy: float) -> tuple[np.ndarray, np.ndarray]:
         """The line of sight through a point on the canvas: (origin, unit direction) in the world."""
-        view = self._last_view or View(self.view.camera(), f.width, f.height)
+        if self.screen is not None:                      # set by handle_pointer (a host without FunGround)
+            view = View(self.view.camera(), *self.screen)
+        elif self._last_view is not None:
+            view = self._last_view
+        elif f is not None:
+            view = View(self.view.camera(), f.width, f.height)
+        else:
+            raise RuntimeError("no canvas size: call handle_pointer(x, y, pressed, width, height) first")
         cam_dir = np.array([(sx - view.cx) / view.focal, -(sy - view.cy) / view.focal, 1.0])
         world_dir = view.basis.T @ cam_dir
         return view.eye.copy(), world_dir / np.linalg.norm(world_dir)

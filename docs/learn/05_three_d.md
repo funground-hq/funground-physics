@@ -137,7 +137,18 @@ Put it next to `web/demo.html` and open `demo.html?sketch=my_world.py` ([web/REA
 says how to start the local server). Things to know:
 - The first load takes about 4 seconds: Python itself is being downloaded and started.
 - For phones, keep to about **30 moving bodies** for smooth motion.
-- The mouse and keys do not reach the world yet.
+- **Hands on, for free.** With a mouse: drag a body to pick it up, drag empty space to walk the camera round,
+  turn the wheel to come closer. On a phone: one finger drags or turns the same way, two fingers pinch to zoom.
+  The page sends where the pointer is with every tick, and `world.handle_pointer(...)` does the rest.
+- To handle the pointer yourself, add `pointer(world, x, y, pressed, width, height, zoom)` to the sketch:
+  `x, y` are pixels from the picture's top-left corner, `pressed` is whether a button or finger is down, and
+  `zoom` is how much the wheel or pinch asked for since last time (1 means none). Keys do not reach the
+  world yet.
+
+```python
+def pointer(world, x, y, pressed, width, height, zoom):
+    world.handle_pointer(x, y, pressed, width, height)   # pick up and look, but no zooming
+```
 
 ![The browser demo: Python runs the physics, three.js draws it](../images/browser_demo.png)
 
@@ -149,4 +160,4 @@ says how to start the local server). Things to know:
 
 **In short:** metres, z up, positions as (x, y, z); balls, boxes, capsules, cylinders and any Manifold
 solid (a dented one collides as it looks with `collide="pieces"`); a camera to look through; hinges about an
-axis with speed, angle or torque motors; and the same world runs in a web page, drawn by three.js.
+axis with speed, angle or torque motors; and the same world runs in a web page, drawn by three.js, where mouse and fingers pick things up and look round.
