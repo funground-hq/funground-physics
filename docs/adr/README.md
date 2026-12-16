@@ -54,6 +54,7 @@ FP-ADR-0001…0018 were made in Sprint 1 and recorded after the fact. They were 
 | [FP-ADR-0036](0036-an-environment-on-cores-clock.md) | An environment on core's clock is a domain; observations are the agent step's own | Proposed | 14 |
 | [FP-ADR-0037](0037-a-real-motor-drives-a-plain-hinge.md) | A real motor drives a plain hinge, every step, within its datasheet's limits | Proposed | 15 |
 | [FP-ADR-0038](0038-concave-shapes-convex-pieces-today-rapier-to-be-evaluated.md) | Concave shapes: convex pieces today, made once and used everywhere; Rapier next, not MuJoCo's SDF | Proposed | 15 |
+| [FP-ADR-0039](0039-a-figure-is-built-from-a-small-rig-interface.md) | A figure is built from a small rig interface; a stand-in rig until the animation tools make one | Proposed | 16 |
 
 **In short:** one decision per file, numbered, with a status. Change a decision by superseding it, never by
 deleting it.

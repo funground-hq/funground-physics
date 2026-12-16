@@ -207,6 +207,22 @@ elbow.target = 45          # degrees: drive there
 
 `strength` is the most force the motor may use. `joint.angle`, `joint.speed` and `joint.force` read it.
 
+## A figure: bones and joints
+
+A **rig** is what a figure is made of: **bones**, each with a parent, and **joints** between them that turn one
+way, within **limits**. `Figure(world, rig)` makes each bone a body and each joint a hinge:
+
+```python
+from funground_physics.figure import Figure, stand_in
+
+figure = Figure(world, stand_in(), at=(0, 0, 0.15))   # a small two-legged robot, built in code
+figure.mass, figure.balance_point                     # 0.97 kg, and where its weight acts
+figure.angles()                                       # each joint's angle, degrees
+```
+
+The stand-in is there until FunGround's animation tools make rigs; its lines say so. Nothing drives its joints
+yet, so dropped, it folds and falls, but no knee bends the wrong way. [Example 26](../../examples/26_figure_falls.py).
+
 ## In the browser
 
 The same 3D world runs in a web page: Python (Pyodide) steps it in the background, and three.js draws it with
