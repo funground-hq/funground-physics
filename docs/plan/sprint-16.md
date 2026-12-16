@@ -90,7 +90,8 @@ do for a body with real motors.
 **Acceptance criteria**
 - [x] `learn.Stand(push=...)`, registered as `"stand"`; its reward and failure lines are traceable
 - [x] [DD-009](../design/DD-009-learn-to-stand.md): the measured table, reproducible with `tools/train_stand.py`
-- [ ] 9 of 10 unseen seeds upright: **not met**; the best run is 7 of 10 (FP-95, [sprint 17](sprint-17.md))
+- [ ] 9 of 10 unseen seeds upright: **not met**; the best run is 7 of 10 (FP-95, [sprint 17](sprint-17.md)). The
+  line was later changed (FP-98) and met (FP-99, [sprint 18](sprint-18.md))
 
 **Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** explored, on its own branch; the done
 criterion is open as FP-95

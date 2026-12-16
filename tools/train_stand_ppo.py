@@ -1,6 +1,6 @@
 """PPO on learning to stand (FP-97, the backlog's FP-54): does a neural network beat standing still?
 
-    python tools/train_stand_ppo.py [--shaped] [--noise=LOG_STD] [STEPS] [SEED] [OUT.zip]
+    python tools/train_stand_ppo.py [--shaped] [--noise=LOG_STD] [--push=5] [--heel=0.06|built] [STEPS] [SEED] [OUT.zip]
 
 Desktop only: it needs Stable-Baselines3 and PyTorch (about 4 GB with PyTorch's CUDA libraries from PyPI), which
 do not run in Pyodide. `pip install stable-baselines3`.
@@ -25,7 +25,9 @@ from funground_physics.learn import Stand
 
 SHAPED = "--shaped" in sys.argv
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-PUSH, HEEL = 5, 0.06
+PUSH = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--push=")), 5.0)
+HEEL = next((None if a.split("=")[1] == "built" else float(a.split("=")[1])
+             for a in sys.argv if a.startswith("--heel=")), 0.06)
 SEEDS = range(1, 11)
 NOISE = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--noise=")), -2.0)
 
@@ -70,9 +72,13 @@ def main():
 
     still = sum(stood(lambda obs: [0.0] * 4, s) for s in SEEDS)
     learned = sum(stood(trained, s) for s in SEEDS)
+    wide = range(1, 41)
+    still40, learned40 = (sum(stood(p, s) for s in wide) for p in (lambda obs: [0.0] * 4, trained))
     reward = "shaped" if SHAPED else "plain"
     print(f"PPO, {steps} steps, {reward} reward, noise {NOISE}, seed {seed}: trained in {took:.0f} s")
-    print(f"upright out of 10 (6 cm heel, push {PUSH}, seeds 1 to 10): standing still {still}, PPO {learned}")
+    heel = "the heel as built" if HEEL is None else f"{HEEL * 100:g} cm heel"
+    print(f"upright out of 10 ({heel}, push {PUSH:g}, seeds 1 to 10): standing still {still}, PPO {learned}")
+    print(f"upright out of 40 (seeds 1 to 40): standing still {still40}, PPO {learned40}")
     if len(ARGS) > 2:
         model.save(ARGS[2])
 
