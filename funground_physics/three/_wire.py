@@ -7,6 +7,10 @@ a file) needs to draw a world.
 
 Every message is a plain dict of strings, numbers and lists: json.dumps() it, or hand it to Pyodide's to_js().
 Numbers are little-endian float32 (drawing needs no more); positions are metres, z up, as in the world.
+
+Live (worker → page, FP-ADR-0031), a mesh message can leave its numbers out of the JSON: WireSender(binary=True)
+puts {"buffer": i, "type": "f32" | "u32"} in place of the base64 text, and take_buffers() gives the bytes, which
+the worker transfers beside the JSON. Frames stay as above. Files and tests keep base64; both are one message.
 """
 from __future__ import annotations
 
@@ -32,10 +36,18 @@ def _unpack(text: str, stride: int, dtype: str = "<f4") -> np.ndarray:
     return np.frombuffer(base64.b64decode(text), dtype=dtype).reshape(-1, stride)
 
 
-def mesh_message(mesh: Mesh) -> dict:
+def mesh_message(mesh: Mesh, buffers: list | None = None) -> dict:
+    """A mesh message. With `buffers` (a list), the arrays are appended to it as bytes and the message names them
+    by index (the live encoding, FP-ADR-0031); without, they are base64 text."""
+    vertices, triangles = mesh.vertices.astype("<f4").tobytes(), mesh.triangles.astype("<u4").tobytes()
+    if buffers is None:
+        return {"v": VERSION, "type": "mesh", "key": mesh.key,
+                "vertices": base64.b64encode(vertices).decode("ascii"),
+                "triangles": base64.b64encode(triangles).decode("ascii")}
+    buffers.extend((vertices, triangles))
     return {"v": VERSION, "type": "mesh", "key": mesh.key,
-            "vertices": base64.b64encode(mesh.vertices.astype("<f4").tobytes()).decode("ascii"),
-            "triangles": base64.b64encode(mesh.triangles.astype("<u4").tobytes()).decode("ascii")}
+            "vertices": {"buffer": len(buffers) - 2, "type": "f32"},
+            "triangles": {"buffer": len(buffers) - 1, "type": "u32"}}
 
 
 def to_wire(frame: Frame, scene: Scene, sent: set, *, n: int = 0, time: float = 0.0, background=None) -> list[dict]:
@@ -56,7 +68,7 @@ def to_wire(frame: Frame, scene: Scene, sent: set, *, n: int = 0, time: float = 
 
 
 def _messages(scene: Scene, sent: set, keys: list[str], rows: np.ndarray, segments: list, shadows: np.ndarray,
-              camera: Camera, light: Light, n: int, time: float, background) -> list[dict]:
+              camera: Camera, light: Light, n: int, time: float, background, buffers: list | None = None) -> list[dict]:
     """Both paths end here: `rows` are instance rows whose column 0 is ignored and set to the index of the row's
     mesh in the frame's own list of keys (in order of first use)."""
     messages = []
@@ -69,7 +81,7 @@ def _messages(scene: Scene, sent: set, keys: list[str], rows: np.ndarray, segmen
             k = index[key] = len(used)
             used.append(key)
             if key not in sent:
-                messages.append(mesh_message(scene.meshes[key]))
+                messages.append(mesh_message(scene.meshes[key], buffers))
                 sent.add(key)
         column[i] = k
     rows = np.array(rows, dtype=float, copy=True)
@@ -122,9 +134,16 @@ def from_wire(messages: list[dict], meshes: dict[str, Mesh]) -> Frame | None:
 class WireSender:
     """Keeps what one receiver already has (its meshes) and counts frames: sender.messages(world) each frame."""
 
-    def __init__(self) -> None:
+    def __init__(self, binary: bool = False) -> None:
         self.sent: set[str] = set()
         self.n = 0
+        self.binary = binary                # mesh arrays as buffers beside the JSON (FP-ADR-0031): take_buffers()
+        self._buffers: list[bytes] = []
+
+    def take_buffers(self) -> list[bytes]:
+        """The mesh arrays named by the messages since the last call, as bytes, in order; then forgets them."""
+        out, self._buffers = self._buffers, []
+        return out
 
     def messages(self, world) -> list[dict]:
         """The same messages as to_wire(*world.frame(), ...), built from arrays: no object per instance (FP-63)."""
@@ -132,7 +151,8 @@ class WireSender:
         background = None if world.background is None else _background(world.background)
         out = _messages(world._scene, self.sent, keys, rows,
                         [[*s.start, *s.end, *s.color, s.width] for s in segments], shadows,
-                        world.view.camera(), world.light, self.n, world.time, background)
+                        world.view.camera(), world.light, self.n, world.time, background,
+                        self._buffers if self.binary else None)
         self.n += 1
         return out
 

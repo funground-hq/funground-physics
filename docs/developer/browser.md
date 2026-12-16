@@ -36,6 +36,7 @@ run it is in [web/README.md](../../web/README.md). This page is the map for chan
 | `tools/serve_web.py` | serves the repository, mounts Pyodide and the wheels, zips the package on request | used by both checks |
 | `wasm/three_scene.py`, `wasm/three_smoke.mjs` | the same scenes natively and in Pyodide; equal `state_hash` | `ci/run_checks.sh --browser` |
 | `tools/phone_budget.mjs`, `web/budget_world.py` | the phone budget, estimated in throttled Chromium | run by hand |
+| `web/big_mesh_world.py`, `tools/check_binary_meshes.mjs` | a 100,000-triangle mesh, reaching the page as transferred buffers or as base64 (FP-ADR-0031) | `ci/run_checks.sh --browser` |
 | `web/input_world.py` | one box, for the input check; `handle_pointer` takes the page's pointer snapshot (FP-ADR-0029) | `tools/check_input.mjs` |
 | `web/phone_test.html` | measures a device at 10, 30 and 60 bodies; copies or reports the numbers (FP-71) | `tools/check_site.mjs` |
 | `tools/build_site.py`, `tools/publish_site.sh` | the static site, and its push to the `gh-pages` branch (FP-ADR-0030) | `tools/check_site.mjs` (plain static server, no special headers) |

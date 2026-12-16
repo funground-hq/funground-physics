@@ -8,7 +8,10 @@
 //                   pointer: {x, y, pressed, width, height, zoom}, a snapshot (FP-ADR-0029), or null
 // worker -> page  {type: "status", text}
 //                 {type: "ready", timings}
-//                 {type: "messages", json, stepMs, steps, wireMs}    json: the wire messages, one JSON string;
+//                 {type: "messages", json, stepMs, steps, wireMs, status, buffers}
+//                                                                     buffers: mesh arrays (Uint8Array) that
+//                                                                     mesh messages name by index (FP-ADR-0031);
+//                                                                     json: the wire messages, one JSON string;
 //                                                                     steps: physics steps in this tick
 //                 {type: "error", text}
 let py = null;
@@ -37,7 +40,7 @@ import sketch
 sketch.options = json.loads(page_options)
 from funground_physics.three import WireSender
 world = sketch.setup()
-sender = WireSender()
+sender = WireSender(binary=sketch.options.get("binary", "1") != "0")   # FP-ADR-0031; ?binary=0 for base64
 
 def tick(seconds, pointer_json):
     if pointer_json:
@@ -47,8 +50,9 @@ def tick(seconds, pointer_json):
     sketch.update(world, seconds) if hasattr(sketch, "update") else world.update(seconds)
     t1 = time.perf_counter()
     text = json.dumps(sender.messages(world))
+    buffers = sender.take_buffers()
     status = json.dumps(sketch.status(world)) if hasattr(sketch, "status") else None
-    return text, (t1 - t) * 1000, world.steps - steps, (time.perf_counter() - t1) * 1000, status
+    return text, (t1 - t) * 1000, world.steps - steps, (time.perf_counter() - t1) * 1000, status, buffers
 `);
   tick = py.globals.get("tick");
   const t3 = performance.now();
@@ -62,9 +66,10 @@ onmessage = async ({ data }) => {
     else if (data.type === "tick") {
       const seconds = Math.min(Math.max(data.seconds, 0), 0.1);          // a long pause is not a long fall
       const result = tick(seconds, data.pointer ? JSON.stringify(data.pointer) : null);
-      const [json, stepMs, steps, wireMs, status] = result.toJs();
+      const [json, stepMs, steps, wireMs, status, buffers] = result.toJs();   // buffers: Uint8Arrays, own memory
       result.destroy();
-      postMessage({ type: "messages", json, stepMs, steps, wireMs, status });
+      postMessage({ type: "messages", json, stepMs, steps, wireMs, status, buffers },
+                  buffers.map((b) => b.buffer));                              // transferred, not copied
     }
   } catch (error) {
     postMessage({ type: "error", text: String(error.message || error) });

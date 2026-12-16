@@ -45,13 +45,22 @@ try {
   watch(page);
   await page.goto(origin + BASE);
   await page.click("text=The demo");
+  await page.waitForURL(/web\/demo\.html$/);                   // the landing page's link works...
+  // ...then read pictures with ?check=1, which keeps WebGL's picture between frames. Without it a picture read
+  // back may be blank, and a blank against a drawn one looks like "every pixel changed" (Sprint 10).
+  await page.goto(page.url() + "?check=1");
   await page.waitForFunction(() => window.demo?.error || (window.demo?.ready && window.demo.frames > 5), null,
                              { timeout: 120000 });
   const before = await page.evaluate(() => window.demo.snapshot());
   await page.waitForTimeout(2000);
   const after = await page.evaluate(() => window.demo.snapshot());
   let changed = 0;
-  for (let i = 0; i < before.length; i += 4) if (Math.abs(before[i] - after[i]) > 30) changed++;
+  let blank = 0;
+  for (let i = 0; i < before.length; i += 4) {
+    if (Math.abs(before[i] - after[i]) + Math.abs(before[i + 1] - after[i + 1]) + Math.abs(before[i + 2] - after[i + 2]) > 30) changed++;
+    if (after[i + 3] === 0) blank++;
+  }
+  if (blank > before.length / 8) problems.push(`the demo's picture is ${blank} transparent pixels: nothing drawn?`);
   result.demo = { error: await page.evaluate(() => window.demo.error), pixels_changed: changed,
                   first_frame_ms: await page.evaluate(() => window.demo.firstFrameMs) };
   await page.close();
@@ -72,6 +81,7 @@ try {
   console.log(JSON.stringify(result, null, 1));
   if (problems.length) console.log("problems:", problems);
   ok = problems.length === 0 && !result.demo.error && result.demo.pixels_changed > 40
+    && result.demo.pixels_changed < before.length / 4 * 0.9                  // not "everything": a blank picture
     && test.results.length === 3 && test.results.every((r) => !r.error && r.fps > 0 && r.median_ms > 0)
     && result.issue_link_carries_results;
 } finally {

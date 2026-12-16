@@ -21,10 +21,18 @@ export function zUp(x, y, z) {
   return new THREE.Vector3(x, y, z).applyMatrix4(Z_UP);
 }
 
-// base64 text to a typed array (little-endian, as every browser and Pyodide are).
-export function decode(text, Type = Float32Array) {
-  const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-  return new Type(bytes.buffer, 0, bytes.byteLength / Type.BYTES_PER_ELEMENT);
+// base64 text, or bytes already (a live mesh message's buffer, FP-ADR-0031), to a typed array (little-endian, as
+// every browser and Pyodide are).
+export function decode(data, Type = Float32Array) {
+  const bytes = typeof data === "string" ? Uint8Array.from(atob(data), (c) => c.charCodeAt(0)) : data;
+  if (bytes.byteOffset % Type.BYTES_PER_ELEMENT) return new Type(bytes.slice().buffer);   // unaligned: copy
+  return new Type(bytes.buffer, bytes.byteOffset, bytes.byteLength / Type.BYTES_PER_ELEMENT);
+}
+
+// A live mesh message names its arrays by index into the buffers sent beside it: put them in.
+export function withBuffers(message, buffers) {
+  if (message.type !== "mesh" || typeof message.vertices === "string") return message;
+  return { ...message, vertices: buffers[message.vertices.buffer], triangles: buffers[message.triangles.buffer] };
 }
 
 export class Viewer {

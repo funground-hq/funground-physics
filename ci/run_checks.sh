@@ -28,6 +28,8 @@ if [[ "${1:-}" == "--browser" ]]; then
     node tools/check_demo.mjs
     echo "== input in the browser: mouse, wheel, touch and pinch (FP-67)"
     node tools/check_input.mjs
+    echo "== a 100,000-triangle mesh reaches the page as buffers (FP-76)"
+    node tools/check_binary_meshes.mjs --runs 1
     echo "== the static site, as GitHub Pages serves it (FP-70, FP-71)"
     python tools/build_site.py --pyodide "$PYODIDE_DIR" --wheel "$MUJOCO_WHEEL"
     node tools/check_site.mjs

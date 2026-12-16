@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted |
+| Status | Accepted; extended by [FP-ADR-0031](0031-live-mesh-messages-carry-their-arrays-as-transferred-buffers.md) (live mesh arrays as buffers) |
 | Date | 2026-12-16 |
 | Sprint | 3 |
 | Story / design | FP-30, FP-31, [DD-002](../design/DD-002-3d-in-the-browser.md) |
