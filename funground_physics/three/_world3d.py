@@ -110,7 +110,8 @@ class Body:
     @property
     def approximations(self) -> tuple[str, ...]:
         """How it collides, a sentence, then a solid resource's own approximations (FP-75)."""
-        return tuple(line.text for line in self.assumptions() if line.about == "collision") + self._solid_lines
+        return tuple(line.text for line in self.assumptions() if line.about == "collision") + tuple(
+            getattr(item, "text", item) for item in self._solid_lines)
 
     def _add(self, part: Part) -> "Body":
         self.parts.append(part)

@@ -73,8 +73,16 @@ def body_lines(body) -> tuple[Assumption, ...]:
 
 def solid_lines(body, who) -> tuple[Assumption, ...]:
     """A solid resource's own approximations (FP-75), passed on as it gives them: `model` lines, `simplified`.
-    Solids gives them as sentences for now; their values come when solids adopts ADR-P3's Value."""
-    return tuple(Assumption("model", "simplified", text, (), who) for text in body._solid_lines)
+    Solids gives them as sentences for now. A line with `.text` and `.values` (ADR-P3's Assumption, when solids
+    adopts it) keeps its values, label and `about`."""
+    lines = []
+    for item in body._solid_lines:
+        if hasattr(item, "text") and hasattr(item, "values"):
+            lines.append(Assumption(getattr(item, "about", "model"), getattr(item, "label", "simplified"),
+                                    item.text, tuple(item.values), who))
+        else:
+            lines.append(Assumption("model", "simplified", str(item), (), who))
+    return tuple(lines)
 
 
 def _mass_lines(body, held, solid, who, collides_as_itself=False) -> tuple[Assumption, ...]:
