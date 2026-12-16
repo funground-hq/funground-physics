@@ -20,6 +20,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - name: Linux needs the Cairo library to build pycairo (FunGround's drawing; as FunGround's own CI does)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libcairo2-dev pkg-config python3-dev
       # funground-physics follows FunGround's main branch (0.3 development); PyPI has only 0.2.
       - run: python -m pip install "funground @ git+https://github.com/funground-hq/funground@main"
       - run: python -m pip install -e ".[dev]"
