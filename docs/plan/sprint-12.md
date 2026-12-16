@@ -61,5 +61,40 @@ effect, **so that** I finish with something I can show.
 
 ### FP-83: The 3-hour rung: predict, run, explain (points: 2)
 
-**Status:** planned, after FP-77 (time as steps × step size) is merged. Three experiments with predictions on
-paper: a fall time, a pendulum's period, a slide on a ramp. The explanation comes from `world.assumptions()`.
+**As** a learner with an afternoon, **I want** experiments I can predict on paper and then run, with the world
+telling me what it simplifies, **so that** I can explain every difference between my prediction and the result.
+
+**Acceptance criteria**
+- [x] example 22: four experiments behind one value (`EXPERIMENT`): a fall, a pendulum, a ramp, a bounce. On
+  screen: the formula's answer, physics' measurement and the difference; `a` prints `world.assumptions()`
+- [x] a page, [docs/learn/ladder/3_hours.md](../learn/ladder/3_hours.md): predict, run, explain for each, with
+  worked answers folded away, and the finish line (the table) stated
+- [x] every difference is explained either by a line of `world.assumptions()` or by the formula's own
+  simplification, and the page says which kind each is
+- [x] tests follow the page: each tolerance is the line that explains it
+- [x] built on FP-77 (`world.time` = steps × step size), merged into this branch
+
+**Design:** none needed · **ADRs:** — · **Status:** done
+
+**Done notes:**
+
+| Experiment | Formula | Physics | Explained by |
+|---|---|---|---|
+| fall from 3 m | √(2h/g) = 0.782 s | 0.783 s | the step line: measured to the nearest 1/60 s |
+| pendulum, 2 m, 10° | 2π√(L/g) = 2.838 s | 2.850 s | the step line: each swing is timed to a step |
+| pendulum, 45° | 2.838 s | 2.950 s | the formula: it is for small swings; × (1 + θ²/16) gives 2.950 |
+| ramp 30°, block friction 0.2 | g(sin − 0.2 cos) = 3.20 m/s² | 1.96 m/s² | the new sharing line: √(0.2 × 0.6) = 0.346 gives 1.96 |
+| bounce 0.6 from 3 m | e²h = 1.08 m | 1.061 m | the step line: 1.069 m at 240 steps a second, 1.079 m at 960 |
+
+- The ramp found a gap in the honest model: the world never said how two touching bodies share friction and
+  bounce, so the ramp's 0.6 had no explanation. Three 2D world lines are new (measured first: friction is
+  √(a × b), bounce the larger; Box2D's bounce threshold is 1 m/s):
+  - "two bodies that touch share friction as √(a × b) of their two frictions, and bounce as the larger of their
+    two bounces" (`simplified`);
+  - "a body that hits slower than 1 m/s does not bounce at all" (`simplified`, Box2D's default);
+  - "there is no air: nothing slows a moving body down unless you set its drag" (`ideal`; gone when every moving
+    body has drag).
+- The default lines now count fixed bodies too (friction and bounce; not density, which does nothing on a body
+  that does not move): "5 fixed bodies have funground's default friction, 0.6" is what explains the ramp.
+- Follow-up, not done here: the 3D world does not yet say how MuJoCo shares friction between touching bodies, or
+  that there is no air. The 3-hour rung is 2D, so it does not need them; 3D should say the same for parity.

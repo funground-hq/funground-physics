@@ -50,7 +50,7 @@ Then say it in one sentence: *"The higher BOUNCE is, the more speed the ball kee
 ## Going further
 
 - Notice that 0.9 is not 1.5 times as high as 0.6, but more than twice. Why? That is a question for the
-  [3-hour rung](README.md): predict, run, explain.
+  [3-hour rung](3_hours.md): predict, run, explain.
 - What does the world leave out? Add `print(*world.assumptions(), sep="\n")` at the end of `setup()`. Each line
   says one thing the simulation simplifies, with its numbers ([chapter 5](../05_three_d.md#how-far-to-trust-it)).
 

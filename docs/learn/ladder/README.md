@@ -5,7 +5,7 @@ Three rungs, each with something you make and a way to know you have done it. Ea
 | Rung | You | You have done it when | Start here |
 |---|---|---|---|
 | [30 minutes](30_minutes.md) | make one thing work, change one value, see the effect | you can show two runs side by side and say which value made the difference | example 21 |
-| 3 hours (coming) | predict what will happen, run it, explain the difference | you have a table: predicted, measured, and why they differ | — |
+| [3 hours](3_hours.md) | predict what will happen, run it, explain the difference | you have a table: predicted, measured, and why they differ | example 22 |
 | 3 days | the cup project: design a cup, drop it in a physics world, print it | you have a printed cup, and your predictions next to what happened | solids' ladder (Day 1), then [example 20](../../../examples/20_print_and_drop.py) for Day 2 |
 
 The 3-day project is shared with funground's solid library: you design the cup there (Day 1), test it here (Day 2),
