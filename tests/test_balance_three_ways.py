@@ -70,3 +70,22 @@ def test_every_player_starts_from_the_same_seed(as_shipped):
     assert {p._seed for p in as_shipped["players"].values()} == {1}       # episode k: seed 1 + k, for all three
     first = [Balance().reset(seed=1)[0] for _ in range(3)]
     assert first[0] == first[1] == first[2]                               # the same seed, the same start
+
+
+def test_the_kick_test_tells_apart_two_players_who_both_reach_the_limit(as_shipped):
+    kicks = as_shipped["kicks"]
+    assert sum(kicks["controller"]) / 10 == 72 and sum(kicks["trained"]) / 10 == 55        # the page's numbers
+    assert (min(kicks["controller"]), max(kicks["controller"])) == (60, 80)
+    assert (min(kicks["trained"]), max(kicks["trained"])) == (40, 70)
+    assert "controller 72 °/s, trained 55 °/s" in as_shipped["kick_line"]
+
+
+def test_a_tie_at_the_limit_is_said_to_be_the_limit(as_shipped):
+    ns = as_shipped
+    you, trained = ns["players"]["you"], ns["players"]["trained"]
+    saved = you.results, trained.results
+    try:
+        you.results, trained.results = [500.0, 500.0], [500.0, 500.0]
+        assert "whole 16.7 s episode: time cannot tell you apart" in ns["verdict"]()
+    finally:
+        you.results, trained.results = saved

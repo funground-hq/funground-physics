@@ -14,7 +14,8 @@ G = 9.8
 def test_datasheet_units_become_newton_metres_and_degrees_a_second():
     assert SG90.stall_torque == pytest.approx(1.8 * 0.0980665) and SG90.top_speed == pytest.approx(600)
     assert MG996R.stall_torque == pytest.approx(9.4 * KGF_CM) and MG996R.top_speed == pytest.approx(60 / 0.17)
-    assert SG90.label == MG996R.label == "datasheet" and "4.8 V" in SG90.source
+    assert SG90.label == MG996R.label == "typical"                 # commonly published, not read from a sheet
+    assert "4.8 V" in SG90.source and "not yet checked against a datasheet file" in MG996R.source
 
 
 def test_torque_falls_in_a_straight_line_to_none_at_top_speed():
@@ -79,8 +80,8 @@ def test_the_world_says_where_each_number_comes_from():
     w, servo, _ = arm_world(SG90, 0.02, steps=1)
     lines = [line for line in w.assumptions() if line.subject == "SG90 micro servo"]
     labels = [line.label for line in lines]
-    assert labels == ["datasheet", "simplified", "datasheet", "simplified"]
-    assert "TowerPro SG90 datasheet, at 4.8 V" in lines[0].text and "600 °/s" in lines[0].text
+    assert labels == ["typical", "simplified", "typical", "simplified"]
+    assert "TowerPro's SG90 figure as commonly published, at 4.8 V" in lines[0].text and "600 °/s" in lines[0].text
     assert "from -90° to 90°" in lines[2].text
     assert all(traceable(line) == [] for line in lines)
 
@@ -105,7 +106,15 @@ def test_in_3d_too():
     level = G * (0.8 * 0.15 + 0.06 * 0.075)
     assert servo.angle == pytest.approx(math.degrees(math.acos(MG996R.stall_torque / level)), abs=1.0)
     assert servo.stalled and [p.subject for p in w.problems()] == ["MG996R servo"]   # once, and no motor line
-    assert any(line.label == "datasheet" and line.subject == "MG996R servo" for line in w.assumptions())
+    assert any(line.label == "typical" and line.subject == "MG996R servo" for line in w.assumptions())
+
+
+def test_a_part_checked_against_its_sheet_is_labelled_datasheet():
+    mine = MotorSpec.from_datasheet("my servo", 2.0, 0.12, travel=(-90, 90), volts=5.0,
+                                    source="the sheet in the box, at 5 V")
+    w = World()
+    servo = w.servo(w.box(0, 0, 50, 10), None, 0, 0, mine)
+    assert servo.lines()[0].label == "datasheet" and "the sheet in the box" in servo.lines()[0].text
 
 
 def test_example_25_measures_what_its_page_predicts():

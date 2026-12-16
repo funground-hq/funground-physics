@@ -26,7 +26,9 @@
 - **Stalled** means: short of its target, using at least 95% of its stall torque, and not moving on for 0.25 s.
   It is reported once, as a diagnostic (ADR-P3), naming the torque from the sheet.
 - **Every number names its source**: `MotorSpec.from_datasheet(...)` takes the sheet's own units; each part's line
-  says "from: TowerPro SG90 datasheet, at 4.8 V" and is labelled `datasheet`.
+  says where it comes from. A part checked against its own sheet is labelled `datasheet`. The two shipped,
+  SG90 and MG996R, are labelled `typical`: their numbers are TowerPro's figures as commonly published, found by a
+  web search that quoted copies of the sheets; no datasheet file was read (coordination's review, 16 Dec).
 
 **Consequences.**
 - The same servo behaves the same in 2D and 3D: an overloaded arm sinks to where its load's pull matches the stall
