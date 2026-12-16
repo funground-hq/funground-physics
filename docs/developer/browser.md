@@ -57,7 +57,7 @@ A browser sketch is a module with `setup()`, which returns a `three.World`, and 
 |---|---|---|
 | first frame after opening the page | 4.0–4.5 s (Pyodide ≈ 2 s, numpy + MuJoCo ≈ 0.6 s, package + sketch ≈ 1.1 s) | Sprint 3 |
 | frame message, 20 bodies | ≈ 3.7 KB; the first, with meshes, ≈ 53 KB | FP-31, FP-33 |
-| phone budget (estimated) | up to 30 moving bodies at 60 fps, up to 40 at 30 fps | [wasm.md](wasm.md), FP-41 |
+| phone budget | measured on a budget Android (Nokia 5.x): about 10 moving bodies smoothly, up to 30 in real time; mid-range estimate (FP-41): up to 30 at 60 fps | [wasm.md](wasm.md), FP-41, FP-62 |
 | adding or removing a body | rebuilds the model: up to ≈ 20 ms in the browser | FP-34, backlog FP-61 |
 | line widths | ignored: WebGL lines are one pixel wide | DD-002 |
 | `Shadow` ops | ignored: three.js casts real shadows | DD-002 |

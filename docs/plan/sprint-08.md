@@ -5,7 +5,7 @@
 | Dates | 2026-12-16 |
 | Goal | Anyone can open the 3D demo from a public link, and a phone can measure itself and report back, so the phone budget is measured instead of estimated |
 | Capacity | 8 points |
-| Status | open: waiting for FP-62 (phones) |
+| Status | open: FP-62 has Android (16 Dec), waits for an iPhone |
 
 ## Stories
 
@@ -61,11 +61,15 @@ headless Chromium at a phone's viewport: 2.2, 3.8 and 6.0 ms at 10, 30 and 60 bo
 (20 bodies at 60 fps, 40 at 30 fps; FP-41) is a measurement, not an estimate.
 
 **Acceptance criteria**
-- [ ] results from at least one Android phone and one iPhone, recorded in `docs/developer/wasm.md`
-- [ ] the 4× estimate confirmed or corrected; the guide's body budget updated if it changes
+- [ ] results from at least one Android phone and one iPhone, recorded in `docs/developer/wasm.md` (Android done, 16 Dec: a Nokia 5.x; iPhone to come)
+- [x] the 4× estimate confirmed or corrected; the guide's body budget updated if it changes
 
-**Design:** none needed · **ADRs:** — · **Status:** planned (needs a person with the phones; FP-70 and FP-71
-make it a matter of opening a link)
+**Design:** none needed · **ADRs:** — · **Status:** in progress: Android measured, iPhone to come
+
+**Done notes (Android):** the maintainer ran the phone test on a Nokia 5.x (Android 10, 4 GB, Chrome 143). The
+worker takes 12.7, 16.0 and 30.2 ms a step at 10, 30 and 60 bodies: about 5× this machine, not 4×. A fixed 9 ms
+a step dominates small worlds. The budget on a budget phone is about 10 bodies smooth and up to 30 in real time.
+The learner guide now says 10. Details are in [wasm.md](../developer/wasm.md).
 
 ### FP-53: The same 3D state on every operating system (points: 1)
 

@@ -181,8 +181,36 @@ Above 60 bodies, desktop only. When the worker falls behind, the world slows dow
   instance in Python. Built from arrays (FP-63), they cost 0.7–0.9 ms for 10–90 bodies.
 - Adding or removing a body rebuilds the model (FP-61).
 
+**Measured on a real phone (FP-62).** The first result, from the maintainer's own phone, through
+`web/phone_test.html` on the public site (16 Dec 2026):
+
+- **Phone:** a Nokia 5.x on Android 10 (8 cores, 4 GB, 347 × 772 at 2.075×), Chrome 143. A 2020 budget phone,
+  below the mid-range phone FP-41 assumed.
+
+| bodies | fps | worker ms per step, median | worst | FP-41 estimate | this machine, same page | phone ÷ this machine | first frame |
+|---|---|---|---|---|---|---|---|
+| 10 | 29 | 12.7 | 17.9 | 7 | 2.2 | 5.8× | 15.7 s |
+| 30 | 12.5 | 16.0 | 21.6 | 12 | 3.8 | 4.2× | 15.9 s |
+| 60 | 5.6 | 30.2 | 34.1 | 26 | 6.0 | 5.0× | 15.9 s |
+
+What it shows:
+- **About 5×, not 4×,** on this phone. FP-41's estimate was close for 60 bodies and too low for 10.
+- **A fixed cost dominates small worlds.** A straight line through the three points gives about **9 ms a step
+  before any body, plus 0.35 ms a body**. On this machine it is about 1 ms plus 0.1 ms a body. The fixed part is
+  the frame's messages and Python's work around the step, and it is the lever for small worlds on phones.
+- **Frame rates follow the worker.** With one tick in flight (FP-ADR-0023), 12.7 ms of worker time plus the page's
+  part misses a 16.7 ms frame, so 10 bodies draw at about 30 fps. 30 bodies need about 5 steps a frame (12.5 fps),
+  still in real time. 60 bodies need about 11, over the cap of 8 (FP-ADR-0003), so that world runs at about
+  three-quarters speed.
+- **First frame:** about 16 s, including the first download of about 21 MB over the phone's network.
+
+**Budget, measured:** on a budget Android phone, **about 10 moving bodies** for smooth motion (about 30 fps), and
+**up to 30** in real time but jerky. On a mid-range phone, FP-41's estimate (30 smooth, 40 at 30 fps) still
+waits for a measurement; an iPhone result is still to come.
+
 Still to do:
-- measure on a real phone (FP-62); the 4× factor is an estimate
+- an iPhone, and a mid-range Android (FP-62)
+- the fixed cost per step on phones: about 9 ms (above)
 - build the plugins in statically
 - default `nthread` to 1 in the browser
 - build in CI

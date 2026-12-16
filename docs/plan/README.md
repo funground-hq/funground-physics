@@ -26,7 +26,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [5](sprint-05.md) | Lighter and faster in the browser | 7 (5 done) | closed |
 | [6](sprint-06.md) | A home of its own: the new repository, CI on | 1 | closed |
 | [7](sprint-07.md) | Hands on the 3D world in the browser: pick, drag, look, zoom | 6 | closed |
-| [8](sprint-08.md) | The demo on real phones | 8 | open: waiting for FP-62 |
+| [8](sprint-08.md) | The demo on real phones | 8 | open: FP-62 has Android, waits for an iPhone |
 | [9](sprint-09.md) | One family of records, and a first draft of the core scene model | 5 | closed |
 | [10](sprint-10.md) | A solid falls, and big meshes cross as binary | 5 | closed (on branch `sprint-10`; merge waits for the maintainer) |
 

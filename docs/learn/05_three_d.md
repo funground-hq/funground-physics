@@ -161,7 +161,7 @@ To see it first, open the demo at https://funground-hq.github.io/funground-physi
 Put your sketch next to `web/demo.html` and open `demo.html?sketch=my_world.py` ([web/README.md](../../web/README.md)
 says how to start the local server). Things to know:
 - The first load takes about 4 seconds: Python itself is being downloaded and started.
-- For phones, keep to about **30 moving bodies** for smooth motion.
+- For phones, keep to about **10 moving bodies** for smooth motion. That was measured on a budget Android phone; a newer phone manages more. Up to 30 still move at the right speed, but less smoothly.
 - **Hands on, for free.** With a mouse: drag a body to pick it up, drag empty space to walk the camera round,
   turn the wheel to come closer. On a phone: one finger drags or turns the same way, two fingers pinch to zoom.
   The page sends where the pointer is with every tick, and `world.handle_pointer(...)` does the rest.
