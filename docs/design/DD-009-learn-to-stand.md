@@ -259,3 +259,21 @@ What it would take:
 
 Recommendation: do FP-54 with this test as its done criterion, and change SIM-27's done line to ask the learner to
 beat standing still.
+
+## FP-96: the learner fixed, and the table again (measured 16 Dec 2026)
+
+Step 3 found that `cross_entropy` kept a lucky generation-0 sample. FP-96 fixes it for every learner using it:
+each generation plays the best so far again on its own seeds, and at the end the best and the final mean each play
+10 episodes from seed 1500; the better is returned.
+
+| Upright, seeds 1 to 10 (three runs) | before the fix | after the fix |
+|---|---|---|
+| 4 cm heel, push 4 | 7, 7, 4 | 7, 3, 2 |
+| 6 cm heel, push 4 | 10, 10, 9 | 10, 5, 8 |
+| 6 cm heel, push 5 | 3, 5, 1 | 3, 0, 3 |
+| standing still: 4 cm push 4 / 6 cm push 4 / 6 cm push 5 | 3 / 10 / 4 | the same |
+
+**The earlier "trained" numbers were mostly the lucky sample**: a set near "stand still", chosen on 3 episodes.
+A fair learner returns what CEM actually learns here, and on this task that is worse than standing still. So, with a
+fair learner, step 4's "9 of 10" is not met even on paper (10, 5, 8). Nothing in this design note's conclusion
+changes: a linear policy found by CEM does not learn to stand; the foot matters more than the learning.

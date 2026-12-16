@@ -155,3 +155,44 @@ def test_reach3d_can_be_solved_by_a_simple_controller():
     for _ in range(150):
         obs, _, _, _, info = env.step(by_hand(obs))
     assert info["distance"] < min(0.2, start)
+
+
+from funground_physics.learn import Environment  # noqa: E402
+
+
+class _Lucky(Environment):
+    """One step, one action. On generation 0's seeds (1000, 1001) an action near -0.5 is paid a bonus of 10;
+    everywhere else the best action is +0.5. A learner that keeps a generation-0 score never moves on."""
+    name = "lucky"
+    max_steps = 1
+
+    def __init__(self):
+        super().__init__()
+        self.action_space = Box(-1, 1, 1, names=("a",))
+        self.observation_space = Box(-1, 1, 1, names=("one",))
+        self._paid = 0.0
+
+    def build(self, world):
+        pass
+
+    def act(self, action):
+        a = action[0]
+        lucky = self._seed in (1000, 1001)
+        self._paid = 10 - (a + 0.5) ** 2 if lucky else -(a - 0.5) ** 2
+
+    def observe(self):
+        return [1.0]
+
+    def reward(self):
+        return self._paid
+
+    def done(self):
+        return False
+
+
+def test_cross_entropy_does_not_keep_a_lucky_early_sample():
+    """FP-96: before, the best set of generation 0, scored on generation 0's lucky seeds, stayed "best" for ever,
+    as no later generation was scored on those seeds; it was what came back."""
+    env = _Lucky()
+    policy = cross_entropy(env, generations=10, population=20, elite=5, episodes=2, spread=1.0)
+    assert policy([1.0])[0] == pytest.approx(0.5, abs=0.15)          # not near -0.5, the lucky seeds' answer

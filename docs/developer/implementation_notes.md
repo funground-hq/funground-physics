@@ -215,6 +215,11 @@ in parallel on a desktop, run separate processes *around* the package (for examp
   and spread, and adds *decaying extra noise* (`spread × 0.5`, falling to 0 by the last generation, plus 0.02).
   Without it, the discrete Balance search collapsed early (283 in training, 59 on new seeds); with it, unseen
   seeds scored 466–500.
+- `cross_entropy` compares only on the same seeds (FP-96). Before, it kept the best score it ever saw, but each
+  generation plays different seeds (1000 + 7g), so a set lucky on generation 0's seeds stayed "best" for good and
+  came back (DD-009 found it learning to stand). Now each generation re-plays the best so far on its own seeds,
+  and at the end the best and the final mean each play `check` (10) episodes from seed 1500; the better is
+  returned, the mean on a tie. Cost: `episodes` more per generation, plus `2 × check`.
 - Each generation evaluates on the same seeds (`1000 + 7g`), so candidates are compared fairly.
 - `QTable` cuts each observation into `bins` between ±`limit`; situations are tuples, values are created on
   first sight.

@@ -70,22 +70,23 @@ starting to fall and pushes before the lean grows. Is that what you did by hand?
 
 ## 3. Train one (60 minutes)
 
-Press **3**. Before the window opened, the computer played 720 episodes with policies it invented (example 15), and
+Press **3**. Before the window opened, the computer played 762 episodes with policies it invented (example 15), and
 kept the best. Press **a** to read what its score rests on.
 
 Three questions for your table:
 
 1. **Does it balance longer than you?** The last line of the sketch answers it, on the starts you both played. If
    you both reach 16.7 s, the limit, time cannot tell you apart: kick it (k) and compare.
-2. **Is the race fair?** Read the line about seeds. It trained on seeds 1000 to 1078; the sketch tests it on 1, 2,
-   3, and so on: starts it has never seen. A test on the starts it trained on would flatter it.
+2. **Is the race fair?** Read the line about seeds. It trained on seeds 1000 to 1078 and chose its answer on 1500
+   to 1509; the sketch tests it on 1, 2, 3, and so on: starts it has never seen. A test on the starts it trained on
+   would flatter it.
 3. **What does it want?** Read the line about the reward: +1 for every step the pole stays up. Nothing in it says
    "keep the cart in the middle". If a policy drifts to the edge of the track, that is why.
 
 <details><summary>What it measured</summary>
 
 Trained for 12 generations, it lasts the full **16.7 s** on all 10 starts it never trained on, as the controller
-with D does. 630 of its 720 training episodes failed: learning by trying means failing a lot first.
+with D does. 659 of its 762 training episodes failed: learning by trying means failing a lot first.
 
 **But 16.7 s is the episode's limit**, not a tie in skill: an episode stops after 500 steps, so both players hit
 the ceiling and this test cannot tell them apart. The sketch's **kick test** can. On the same ten starts, it kicks

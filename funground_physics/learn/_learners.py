@@ -128,31 +128,43 @@ def hill_climb(env, rounds: int = 100, episodes: int = 3, step: float = 0.5, see
 
 @tracked("cross_entropy")
 def cross_entropy(env, generations: int = 20, population: int = 30, elite: int = 6, episodes: int = 2,
-                  spread: float = 1.0, seed: int = 0, progress: Progress | None = None) -> LinearPolicy:
+                  spread: float = 1.0, seed: int = 0, progress: Progress | None = None,
+                  check: int = 10) -> LinearPolicy:
     """The cross-entropy method: sample a population of weights around a mean, keep the best few (the elite),
-    move the mean to their average and the spread to theirs, and repeat."""
+    move the mean to their average and the spread to theirs, and repeat.
+
+    Every comparison is on the same seeds (FP-96). Each generation plays all its candidates on its own seeds,
+    1000 + 7 × generation, and plays the best set so far on them too, so a set that was lucky on one generation's
+    seeds cannot stay "best" on that luck. At the end the best set and the final mean play `check` episodes on
+    seeds from 1500, which training never used, and the better of the two is returned (the mean on a tie)."""
     rng = random.Random(seed)
     size = LinearPolicy.for_env(env).size
     mean = [0.0] * size
     sd = [spread] * size
-    best, best_score = LinearPolicy.for_env(env), -math.inf
+    best, best_score = None, -math.inf
     for g in range(generations):
+        seeds = 1000 + g * 7
         scored = []
         for _ in range(population):
             weights = [rng.gauss(m, s) for m, s in zip(mean, sd)]
             policy = LinearPolicy.for_env(env, weights)
-            scored.append((evaluate(env, policy, episodes, seed=1000 + g * 7), weights))
+            scored.append((evaluate(env, policy, episodes, seed=seeds), weights))
         scored.sort(key=lambda item: item[0], reverse=True)
+        if best is not None:
+            best_score = evaluate(env, best, episodes, seed=seeds)      # the best so far, on these seeds
+        if best is None or scored[0][0] > best_score:
+            best_score, best = scored[0][0], LinearPolicy.for_env(env, scored[0][1])
         top = [w for _, w in scored[:elite]]
         mean = [sum(col) / elite for col in zip(*top)]
         extra = spread * 0.5 * max(0.0, 1 - g / max(1, generations - 1))   # extra noise early on, none at the end,
         sd = [math.sqrt(sum((x - m) ** 2 for x in col) / elite) + extra + 0.02   # so the search does not settle too soon
               for col, m in zip(zip(*top), mean)]
-        if scored[0][0] > best_score:
-            best_score, best = scored[0][0], LinearPolicy.for_env(env, scored[0][1])
         if progress:
             progress(g, best_score, best)
-    return best
+    final = LinearPolicy.for_env(env, mean)
+    if best is None or check <= 0:
+        return final if best is None else best
+    return final if evaluate(env, final, check, seed=1500) >= evaluate(env, best, check, seed=1500) else best
 
 
 class QTable:

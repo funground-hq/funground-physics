@@ -1,0 +1,43 @@
+# Sprint 18: lane B: a fair cross-entropy method, then PPO
+
+| | |
+|---|---|
+| Dates | 2026-12-16 |
+| Goal | Fix `cross_entropy`'s choice of what to return, for every learner using it; then try PPO on standing |
+| Capacity | 5 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21) |
+| Status | in progress, on branches |
+
+## Stories
+
+### FP-96: A fair cross-entropy method (points: 2)
+
+Scope, from coordination: score each generation's candidates on a common seed set, or re-score the best so far on
+the new seeds; return the final mean or a re-validated best, not a lucky generation-0 sample; a regression test
+where a lucky early sample must not win; re-run SIM-7 and SIM-10's examples and correct any published number.
+
+**As** anyone training with `cross_entropy`, **I want** what it returns to be what it learned, **so that** a score
+is not one lucky start.
+
+**Acceptance criteria**
+- [x] each generation plays the best so far again on its own seeds; at the end the best and the final mean play
+  `check` episodes (10) from seed 1500, and the better is returned
+- [x] `tests/test_learn.py`: an environment that pays a bonus to a wrong answer on generation 0's seeds only; the
+  old code returns −0.57 (the lucky answer), the new 0.5
+- [x] every example that trains with it, re-run before and after; every published number that changed, corrected
+
+**Design:** [DD-009](../design/DD-009-learn-to-stand.md) (where it was found) ·
+[implementation notes](../developer/implementation_notes.md) · **Status:** done, on its own branch
+
+**Done notes: what changed, before → after**
+
+| Example | Published | Before | After | Page |
+|---|---|---|---|---|
+| 15 balance (SIM-10's lines) | 500 on new seeds | 500 | 500 | none to change |
+| 15 balance: training lines | 720 episodes, seeds 1000–1078, 630 failed | as published | 762, seeds 1000–1509, 659 failed | [06](../learn/06_learning.md) corrected |
+| 24 balance three ways (SIM-7) | 16.7 s on 10 of 10; kick 55 °/s | as published | the same | [3 hours](../learn/ladder/3_hours_balance.md): training lines corrected |
+| 17 lander | lands 20 of 20 | 20 of 20 | **19 of 20** | [06](../learn/06_learning.md) corrected |
+| 19 reach in 3D | about −100 (by hand −41) | −136.7 (by hand −43.1) | **−105.6** (by hand −43.1) | [06](../learn/06_learning.md) corrected; −41 was already off |
+| learn to stand | DD-009's tables | 7, 7, 4 | 7, 3, 2 | [DD-009](../design/DD-009-learn-to-stand.md): a new section |
+
+- Example 19's "about −100" was already wrong before the fix (it measured −136.7); the fix brings it close.
+- Tests: one new; two updated for the new counts. The whole suite: 359 passed, 21 skipped.

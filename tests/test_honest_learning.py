@@ -33,10 +33,12 @@ def test_the_tally_counts_every_episode_and_step():
     env = Balance()
     policy = cross_entropy(env, generations=2, population=5, elite=2, episodes=2)
     t = policy.training.tally
-    assert t.episodes == 2 * 5 * 2 == t.failed + t.timed_out
-    assert t.seeds == {1000, 1001, 1007, 1008}                 # cross_entropy's seeds: 1000 + 7 × generation, + 1
+    # 2 generations of 5, 2 episodes each; the best so far again on generation 2's seeds; then the best and the
+    # final mean, 10 episodes each, to choose between them (FP-96)
+    assert t.episodes == 2 * 5 * 2 + 2 + 2 * 10 == t.failed + t.timed_out
+    assert t.seeds == {1000, 1001, 1007, 1008} | set(range(1500, 1510))     # 1000 + 7 × generation, + 1; the check
     assert t.steps >= t.episodes and t.shortest_failure >= 1
-    assert f"tried 20 episodes of at most 500 steps: {t.steps} steps in all" in str(policy.training)
+    assert f"tried 42 episodes of at most 500 steps: {t.steps} steps in all" in str(policy.training)
 
 
 def test_the_same_seed_says_the_same_run():

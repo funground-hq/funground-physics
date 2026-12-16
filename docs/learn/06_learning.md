@@ -118,7 +118,11 @@ To put the three side by side on the pole, by hand, with a PID and trained, foll
                                                                               new spread = how they differ
  generation 2:  30 policies near the new guess ──▶ play ──▶ keep the best 6 ──▶ ...
                 (the spread shrinks as the elite agree: the search narrows onto what works)
+ at the end:    the best policy it met and the last guess each play 10 new starts; it keeps the better
 ```
+
+Every comparison is on the same starts: a policy that was lucky once does not stay "best" on that luck. Each
+generation plays the best so far again, on that generation's starts.
 
 ```python
 from funground_physics.learn import cross_entropy, evaluate
@@ -149,10 +153,10 @@ print(*policy.training.lines(), sep="\n")
 
 ```
 balance: the reward: +1 for every step the pole stays up; it stands in for what we want, and the agent learns only what it pays for
-balance: cross_entropy tried 720 episodes of at most 500 steps: 73383 steps in all, 2446 simulated seconds
+balance: cross_entropy tried 762 episodes of at most 500 steps: 82401 steps in all, 2747 simulated seconds
 balance: its seed was 0: the same seed gives the same run
-balance: its episodes used 24 seeds, from 1000 to 1078: what it learned is tested only on those starts
-balance: 630 of 720 episodes failed (the pole leaned past 30° or the cart ran off its track); the shortest lasted 10 steps, and 90 ran all 500
+balance: its episodes used 34 seeds, from 1000 to 1509: what it learned is tested only on those starts
+balance: 659 of 762 episodes failed (the pole leaned past 30° or the cart ran off its track); the shortest lasted 10 steps, and 103 ran all 500
 ```
 
 Each line answers one question to ask of any trained agent:
@@ -222,8 +226,8 @@ model.learn(total_timesteps=50_000)
 |---|---|---|---|
 | 15: balance, CEM | 9 – 40 | 500 (perfect) | ~3 s |
 | 16: balance, Q-learning | ~20 | 500 | ~4 s |
-| 17: lander, CEM | crashes | lands 20 times in 20 | ~5 s |
-| 19: 3D reach, CEM | −267 | about −100 (hand-written: −41) | ~30 s |
+| 17: lander, CEM | crashes | lands 19 times in 20 | ~5 s |
+| 19: 3D reach, CEM | −267 | about −106 (hand-written: −43) | ~30 s |
 
 **In short:** an agent's policy turns observations into actions; the environment answers with a reward;
 learning means finding a policy with a bigger total. Try it by hand, write a rule, then let CEM or
