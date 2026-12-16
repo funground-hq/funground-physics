@@ -7,7 +7,7 @@ Stories not yet planned into a sprint, roughly in order of value. Each one moves
 | FP-50 | Run 3D sketches inside funground-web's real runner (with real FunGround and the Cairo wheels) | E4 | 5 |
 | FP-51 | A desktop GPU renderer (pygfx or moderngl) for the 3D wire format | E5 | 5 |
 | FP-52 | Agree the 3D IR with the Manifold integration session; one shared format | E2, E5 | 3 |
-| FP-53 | Check determinism on Windows and macOS arm64 (CI matrix, after the move) | E7 | 2 |
+| FP-53 | Compare 3D `state_hash`es across Windows, macOS arm64 and Linux in CI (the rotation digest already matches on all of them, Sprint 6) | E7 | 1 |
 | FP-54 | A neural-network learner example with Stable-Baselines3 on Reach3D | E3, E6 | 3 |
 | FP-55 | FunGround: `delta_time` should follow the recording clock when headless (a FunGround change) | E7 | 2 |
 | FP-56 | Evaluate Rapier as a second 3D engine (exact concave collisions, smaller download) | E2 | 5 |
