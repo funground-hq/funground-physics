@@ -90,6 +90,9 @@ Markdown; **Report** opens a new GitHub issue with them filled in. Nothing is se
 
 | Story | Change | Why |
 |---|---|---|
+| FP-71 | The page measures the worker's cost per step (1/60 s), not per frame | A slow frame holds several steps; per step is what FP-41 estimated |
+| FP-71 | Each run waits for the frame's `load` before reading `demo` | It read the previous run's world, which had stopped: 0 fps |
+| FP-70 | `publish_site.sh` sets the author itself | The repository's git config names a different author |
 
 ## In short
 

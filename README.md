@@ -3,6 +3,8 @@
 Physics for [FunGround](https://github.com/funground-hq/funground) sketches, in 2D and 3D. It is also a
 place for games and for agents that learn. **A prototype**: it is not released yet, and names may change.
 
+**Try the 3D demo in a browser or on a phone:** https://funground-hq.github.io/funground-physics/
+
 <p>
 <img src="docs/images/04_pendulums.png" width="38%"> <img src="docs/images/08_pinball.gif" width="17%">
 <img src="docs/images/11_printed_parts.png" width="21%"> <img src="docs/images/15_train_balance.png" width="21%">
@@ -70,7 +72,7 @@ git clone https://github.com/funground-hq/funground-physics && cd funground-phys
 # on Linux first: sudo apt-get install libcairo2-dev pkg-config python3-dev   (pycairo is built there)
 python -m pip install "funground @ git+https://github.com/funground-hq/funground@main"   # FunGround 0.3 (main)
 python -m pip install -e ".[dev]"           # Python 3.12 or newer
-python -m pytest                            # 167 tests, about 20 s
+python -m pytest                            # 168 tests, about 20 s
 python tools/record_example.py examples/08_pinball.py out.gif 4     # record without a window
 ```
 

@@ -133,7 +133,8 @@ def update(world, seconds):
     world.update(seconds)              # in the browser, update() is told how much time passed
 ```
 
-Put it next to `web/demo.html` and open `demo.html?sketch=my_world.py` ([web/README.md](../../web/README.md)
+To see it first, open the demo at https://funground-hq.github.io/funground-physics/ (on a phone too).
+Put your sketch next to `web/demo.html` and open `demo.html?sketch=my_world.py` ([web/README.md](../../web/README.md)
 says how to start the local server). Things to know:
 - The first load takes about 4 seconds: Python itself is being downloaded and started.
 - For phones, keep to about **30 moving bodies** for smooth motion.

@@ -10,7 +10,15 @@ Python runs the 3D world in a Web Worker; three.js draws it on the page. The des
 | `demo.html` | the page: the viewer, the worker, a status line, and the pointer (mouse, touch, pen, wheel, pinch) |
 | `demo_world.py` | the demo's world: shapes rain onto a floor (a sketch with `setup()` and `update(world, seconds)`) |
 | `input_world.py` | the input check's world: one box on a floor |
+| `budget_world.py` | a pile of `?bodies=N` shapes, for measuring |
+| `phone_test.html` | measures a device at 10, 30 and 60 bodies; **Copy** or **Report** the numbers (FP-71) |
 | `viewer_check.html`, `check/stream.json` | the viewer's check page and its recorded stream (`tools/record_stream.py`) |
+
+## On the web
+
+The demo is published as a static site (ADR-0030): https://funground-hq.github.io/funground-physics/, with the
+phone test at `web/phone_test.html`. [docs/developer/browser.md](../docs/developer/browser.md#the-public-site)
+says how it is built, checked and published.
 
 ## Run the demo
 

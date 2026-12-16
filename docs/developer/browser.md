@@ -35,7 +35,10 @@ run it is in [web/README.md](../../web/README.md). This page is the map for chan
 | `web/demo.html` | the page: viewer, worker, status line; query parameters reach the sketch as `options` | `tools/check_demo.mjs` |
 | `tools/serve_web.py` | serves the repository, mounts Pyodide and the wheels, zips the package on request | used by both checks |
 | `wasm/three_scene.py`, `wasm/three_smoke.mjs` | the same scenes natively and in Pyodide; equal `state_hash` | `ci/run_checks.sh --browser` |
-| `tools/phone_budget.mjs`, `web/budget_world.py` | the phone budget | run by hand |
+| `tools/phone_budget.mjs`, `web/budget_world.py` | the phone budget, estimated in throttled Chromium | run by hand |
+| `web/input_world.py` | one box, for the input check; `handle_pointer` takes the page's pointer snapshot (ADR-0029) | `tools/check_input.mjs` |
+| `web/phone_test.html` | measures a device at 10, 30 and 60 bodies; copies or reports the numbers (FP-71) | `tools/check_site.mjs` |
+| `tools/build_site.py`, `tools/publish_site.sh` | the static site, and its push to the `gh-pages` branch (ADR-0030) | `tools/check_site.mjs` (plain static server, no special headers) |
 
 ## Writing a sketch for the browser
 
@@ -44,7 +47,8 @@ A browser sketch is a module with `setup()`, which returns a `three.World`, and 
 
 - there is no FunGround in the worker, so it never calls `world.draw()` or `f.*`; the page draws
 - `update()` needs its `seconds`, given by the worker
-- input from the page (mouse, keys) does not reach the world yet
+- the pointer reaches the world through `world.handle_pointer`, or the sketch's own `pointer(...)`; keys do not
+  reach it yet
 
 ## Limits, measured
 
@@ -56,6 +60,21 @@ A browser sketch is a module with `setup()`, which returns a `three.World`, and 
 | adding or removing a body | rebuilds the model: up to ≈ 20 ms in the browser | FP-34, backlog FP-61 |
 | line widths | ignored: WebGL lines are one pixel wide | DD-002 |
 | `Shadow` ops | ignored: three.js casts real shadows | DD-002 |
+
+## The public site
+
+`tools/build_site.py` builds `_site/`: the pages, the sketches, three.js, the package as a zip, the MuJoCo wheel,
+and only the six Pyodide files the demo uses (21 MB in all). It needs no special headers: no `SharedArrayBuffer`
+(memory shared between threads, which needs them) is used. `tools/check_site.mjs` checks it as GitHub Pages
+serves it; `tools/publish_site.sh` makes it the one commit of `gh-pages` (ADR-0030).
+
+```
+python tools/build_site.py --pyodide PATH/TO/pyodide --wheel PATH/TO/mujoco_core-...wasm32.whl
+node tools/check_site.mjs && tools/publish_site.sh
+```
+
+Once Pages is switched on (Settings → Pages → Deploy from a branch → `gh-pages`, `/ (root)`), it is at
+https://funground-hq.github.io/funground-physics/. The phone test is at `web/phone_test.html` there.
 
 ## In short
 

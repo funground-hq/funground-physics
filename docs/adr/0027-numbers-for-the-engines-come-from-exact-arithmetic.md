@@ -35,6 +35,12 @@
   angular velocity into rotation). The scenes match today, but a future difference there would need a change
   upstream or a MuJoCo build with its own maths functions. Manifold's meshes come from its own trigonometry, so
   a mesh can differ in the last bits between platforms too.
+- **Found in Sprint 8 (FP-53):** CI now runs the three scenes natively on every platform
+  (`tests/test_same_everywhere.py`). Linux x86_64, macOS arm64 and Pyodide agree. **Windows does not:** the
+  falling shapes and the added-and-removed scenes differ there, while the cup matches. Both Python versions
+  give the same Windows digests. Since the rotations we pass in are exact, the difference is inside MuJoCo
+  (built with MSVC, the Microsoft compiler, and its C library). So a run on Windows replays exactly on Windows,
+  but not on the other platforms. The test keeps Windows' own digests, and FP-64 follows it up.
 
 **Alternatives.**
 - **Round the angles to fewer digits:** that makes a difference rarer but cannot remove it.

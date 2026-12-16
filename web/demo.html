@@ -20,7 +20,8 @@
 <div id="status">loading…</div>
 <script type="module">
 // Python (in a worker) steps the world and sends wire messages; three.js (here) draws them. DD-002.
-//   ?pyodide=/pyodide/  where Pyodide is served    ?wheel=URL  the MuJoCo wheel
+//   ?pyodide=../pyodide/  where Pyodide is served  ?wheel=URL  the MuJoCo wheel   ?package=URL  the zip
+//   (defaults are relative, so the page works from tools/serve_web.py and from the static site, DD-006)
 //   ?sketch=demo_world.py                           ?check=1    keep the drawing buffer, for tools/check_demo.mjs
 //   every parameter also reaches the sketch, as the dict `options` (strings)
 import { Viewer } from "./viewer.js";
@@ -62,7 +63,8 @@ function snapshot() {
 }
 
 const demo = window.demo = { ready: false, error: null, timings: null, frames: 0, stepMs: 0, wireMs: 0, worstStepMs: 0, pageMs: 0,
-                             steps: 0, physicsMs: 0,
+                             steps: 0, physicsMs: 0, firstFrameMs: null,
+                             samples: [],      // the worker's cost of 1/60 s, last 1000 ticks (ms: one step + messages), for phone_test.html
                              fps: 0, status: null, snapshot: picture };
 Object.defineProperty(demo, "viewer", { value: viewer });   // for checks; not enumerable, so demo stays plain data
 function picture() {                           // the picture, 80 x 50, as numbers: for the check's "did it move?"
@@ -96,6 +98,9 @@ worker.onmessage = ({ data }) => {
     demo.pageMs += performance.now() - t;        // the page's own work: decode, place, issue draw calls
     demo.steps += data.steps;
     if (data.status) demo.status = JSON.parse(data.status);
+    if (demo.firstFrameMs === null) demo.firstFrameMs = Math.round(performance.now());   // from the page's start
+    if (data.steps > 0) demo.samples.push(data.stepMs / data.steps + data.wireMs);   // per 1/60 s step, as FP-41
+    if (demo.samples.length > 1000) demo.samples.shift();
     demo.physicsMs += data.stepMs;
     inFlight = false;
     demo.frames++; fpsFrames++;
@@ -113,9 +118,10 @@ worker.onmessage = ({ data }) => {
   }
 };
 
-worker.postMessage({ type: "start", pyodide: here(params.get("pyodide") ?? "/pyodide/"),
-                     wheel: here(params.get("wheel") ?? "/wheels/mujoco_core-4.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"),
-                     package: here("/funground_physics.zip"), sketch: here(params.get("sketch") ?? "demo_world.py"),
+worker.postMessage({ type: "start", pyodide: here(params.get("pyodide") ?? "../pyodide/"),
+                     wheel: here(params.get("wheel") ?? "../wheels/mujoco_core-4.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"),
+                     package: here(params.get("package") ?? "../funground_physics.zip"),
+                     sketch: here(params.get("sketch") ?? "demo_world.py"),
                      options: Object.fromEntries(params) });
 requestAnimationFrame(loop);
 </script>
