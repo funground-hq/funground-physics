@@ -23,6 +23,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- Convex pieces made once, used everywhere: `three.save_pieces(...)` and `three.load_pieces(...)`, so CoACD's
+  pieces from a desktop collide the same in the browser. The concave-shape bake-off and its decision: DD-008,
+  FP-ADR-0038 (FP-91).
 - Motors and servos with real limits: `world.servo(...)` and `world.motor(...)` in 2D and 3D, with a datasheet's
   stall torque, top speed and travel (SG90 and MG996R included); an overloaded servo stalls and says so
   ([example 25](examples/25_servos.py), FP-90).

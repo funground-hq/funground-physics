@@ -89,7 +89,15 @@ It is drawn exactly as built. How it **collides** is your choice:
 - **`collide=[piece, piece, ...]`**: your own convex pieces, for example made with Manifold, or with
   `three.convex_pieces(cup, method="coacd")` when the CoACD library is installed. CoACD fits curved shapes
   closely but takes seconds and is not available in the browser, so make the pieces once, save them, and
-  pass them in.
+  pass them in:
+
+  ```python
+  pieces = three.convex_pieces(cup, method="coacd")                 # on a computer with CoACD: seconds
+  three.save_pieces(pieces, "cup_pieces.json", made_by="coacd, threshold 0.05, seed 0")
+  world.mesh((0, 0, 0), cup, collide=three.load_pieces("cup_pieces.json"))     # anywhere, the browser too
+  ```
+
+  How the three compare, measured on a cup and a ring over a peg: [DD-008](../design/DD-008-concave-shapes-bake-off.md).
 
 Example 11 drops balls into a cup with `collide="pieces"`.
 

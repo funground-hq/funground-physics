@@ -5,7 +5,7 @@
 | Dates | 2026-12-16 |
 | Goal | One 3-hour exploration from hand to controller to training; motors with datasheet limits; solids that collide as convex pieces, with a decision on concave shapes |
 | Capacity | 6 points (coordination, 16 Dec: lane B's next three from funground-product's `queue.md`, each its own pull request stacked on the one before) |
-| Status | in progress, on branches, each with a pull request for coordination to review |
+| Status | done, on branches, each with a pull request for coordination to review |
 
 The portfolio IDs stay for matching: FP-89 is SIM-7, FP-90 is PHY-13, FP-91 is SIM-4. None of the three has a card
 in `roadmap/backlog/cards`, so each scope below comes from its `queue.md` row. PHY-8 waits for core's PLT-7.
@@ -75,3 +75,34 @@ works on my desk, and I can predict when it will not.
 - Found: a 300 g weight welded to a 15 g arm rings by ±2° in Box2D (the weld goes soft); a 60 g arm does not.
 - Tests: `tests/test_motors.py`, 10. The whole suite: 317 passed, 20 skipped without core; 335 passed, 2 skipped with
   PR #40's clock.
+
+### FP-91 (SIM-4): A solid becomes something to collide with (points: 2)
+
+Scope, from the queue row ("convex pieces today, and a decision on concave shapes (a cup, a hinge)"; done when "a
+bake-off on one scene decides: decomposition, MuJoCo SDF or Rapier"):
+1. Convex pieces today: the voxel split everywhere, and CoACD's pieces made once, saved, and loaded anywhere.
+2. A bake-off on scenes with exact answers: a cup, a loose cup, a ring over a peg (a hinge's pin in its hole).
+3. A written decision on concave shapes, with the bake-off's numbers.
+
+**As** a learner who printed a cup and a hinge, **I want** them to collide as they are, **so that** a ball stays in
+the cup and the pin goes through the hole, on my computer and in the browser.
+
+**Acceptance criteria**
+- [x] `three.save_pieces(pieces, path, made_by)` and `three.load_pieces(path)`: the same pieces, bit for bit, and
+  the same world; a file that is not pieces is refused
+- [x] `tools/bake_off_concave.py` (MuJoCo: hull, voxels, CoACD) and `tools/bake_off_rapier.mjs` (Rapier's
+  WebAssembly build: triangles, its own decomposition) on the same meshes
+- [x] [DD-008](../design/DD-008-concave-shapes-bake-off.md): the table, and why MuJoCo's SDF could not be measured
+- [x] [FP-ADR-0038](../adr/0038-concave-shapes-convex-pieces-today-rapier-to-be-evaluated.md): the decision
+- [x] FP-56 (a second 3D engine) carries the first Rapier numbers
+
+**Status:** done, on its own branch
+
+**Done notes:**
+- Measured: hull 350 mm (cup) and 500 mm (ring) out; voxel boxes within 8.3 mm; CoACD within 0.2 mm, 3.4–4.3 s a
+  solid; Rapier's triangles within 0.3 mm, 0.1 ms to make.
+- MuJoCo's SDF: the pip wheel's plugin library has only fixed shapes (bowl, torus, gear, nut, bolt), no `sdflib`
+  for a learner's mesh; our Pyodide build has no plugins.
+- "A solid" here is a Manifold solid or a Mesh, as FP-75 made it a body; core's scene solid (PHY-8) waits for PLT-7.
+- Tests: `tests/test_concave.py`, 5 (the voxel and hull rows of the table; save and load). The whole suite: 322
+  passed, 20 skipped without core; 340 passed, 2 skipped with PR #40's clock.

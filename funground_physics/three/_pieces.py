@@ -6,9 +6,11 @@ few axis-aligned boxes as it can. numpy only, deterministic, milliseconds; the s
 
     box_pieces(mesh, detail=24, most=64) -> [(centre, size), ...]     in the mesh's own coordinates
     convex_pieces(mesh, method="voxels" | "coacd") -> [Mesh, ...]     to look at, save, or pass to world.mesh
+    save_pieces(pieces, path, made_by=...) / load_pieces(path)         make them once, use them everywhere (FP-91)
 """
 from __future__ import annotations
 
+import json
 import math
 
 import numpy as np
@@ -140,3 +142,34 @@ def convex_pieces(mesh, method: str = "voxels", *, detail: int = 24, most: int =
                                 max_convex_hull=most)
         return [Mesh(v, t) for v, t in parts]
     raise ValueError(f'method is "voxels" or "coacd", not {method!r}')
+
+
+FORMAT = "funground-physics convex pieces"
+
+
+def save_pieces(pieces, path: str, made_by: str = "") -> None:
+    """Write convex pieces to a JSON file, so every platform collides with the same ones (FP-91, FP-ADR-0038).
+
+    Make CoACD's pieces once on a desktop, save them, and load them in the browser, where CoACD cannot run.
+    `made_by` says how they were made ("coacd, threshold 0.05, seed 0"), for whoever reads the file later.
+    """
+    parts = []
+    for piece in pieces:
+        if not isinstance(piece, Mesh):
+            piece = Mesh(*piece) if isinstance(piece, tuple) else Mesh.from_manifold(piece)
+        parts.append({"vertices": [[float(x) for x in v] for v in piece.vertices],
+                      "triangles": [[int(i) for i in t] for t in piece.triangles]})
+    with open(path, "w", encoding="utf-8") as out:
+        json.dump({"format": FORMAT, "version": 1, "made_by": made_by, "pieces": parts}, out)
+
+
+def load_pieces(path: str) -> list[Mesh]:
+    """Convex pieces saved by save_pieces, as Meshes: pass them to world.mesh(..., collide=pieces)."""
+    with open(path, encoding="utf-8") as source:
+        data = json.load(source)
+    if data.get("format") != FORMAT:
+        raise ValueError(f"{path} is not a file of convex pieces (no {FORMAT!r} format line)")
+    if data.get("version") != 1:
+        raise ValueError(f"{path} is version {data.get('version')!r} of the pieces format; this reads version 1")
+    return [Mesh(np.asarray(p["vertices"], dtype=float), np.asarray(p["triangles"], dtype=np.int32))
+            for p in data["pieces"]]
