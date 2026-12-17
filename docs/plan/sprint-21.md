@@ -38,9 +38,13 @@ why randomisation matters before real hardware."
   coordination asked. Held still it falls (median 29 of 180 steps), so no top mass is needed.
 - **Each gap alone is nearly harmless; all together are not**: the exact-trained controllers hold 38 to 40 of 40
   starts with any one gap, 1 of 40 with all of them.
-- **Randomisation helps**: with the full guessed gaps, 37 of 40 starts against 1 (39 wins, 0 losses, p 3.6e-12); at
-  half, 40 of 40 against 14 (26 wins, 0 losses, p 3e-08). It costs some steps on the exact stand-in (median 135.5
-  for the full-gaps learners). With the first, guessed masses the full-gaps result was weaker: neither coped (DD-017
+- **Randomisation helps**: with the full guessed gaps, 35 of 40 starts against 1 (38 wins, 1 loss, p 1.5e-10), with
+  the sensor at the body block's centre (coordination's decision, 17 Dec, after circuits' CIR-30). With it at the
+  top: 37 against 1, and at half the gaps 40 of 40 against 14 (p 3e-08). It costs steps on the exact stand-in
+  (median 79.5 for the full-gaps learners; 135.5 with the sensor at the top).
+- **Follow-up, 17 Dec:** the sensor moved to the body block's centre; held still and the full gaps re-run
+  (`--full-only`); DD-017 names three things not modelled: how often the sensor is read, the gyroscope's range, the
+  accelerometer shaken by the swing (circuits' CIR-30). With the first, guessed masses the full-gaps result was weaker: neither coped (DD-017
   keeps both).
 - A bug found on the way: with the play model's extra body, the body and the foot collided, and holding still
   "stood" with the gaps on. The stand-in's parts are now on a layer that ignores itself.
