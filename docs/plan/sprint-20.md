@@ -1,11 +1,11 @@
-# Sprint 20: lane B: your own environment
+# Sprint 20: lane B: your own environment; where training runs
 
 | | |
 |---|---|
 | Dates | 2026-12-17 |
-| Goal | Let a learner make an environment by naming what the agent sees, what it can do and how it is scored, on a world they build, without subclassing |
-| Capacity | 2 points (coordination, 17 Dec: "SIM-9, your own environment, on the Python side only", on #33) |
-| Status | done, on a branch; stopped for review |
+| Goal | Let a learner make an environment by naming what the agent sees, what it can do and how it is scored, on a world they build, without subclassing; then recommend where each task should train |
+| Capacity | 3 points (coordination, 17 Dec: "SIM-9, your own environment, on the Python side only", on #33; then SIM-29, "an explore of where training runs, as a design note only", on #34) |
+| Status | done, on branches; stopped for review |
 
 ## Stories
 
@@ -33,3 +33,26 @@ Play integration is the web lane's.
 - Continuous actions only; example 17's subclass stays for drawing extras, discrete actions, 3D and state kept
   between steps.
 - Tests: 8 new in `tests/test_your_environment.py`.
+
+### FP-110 (SIM-29): Where training runs, an explore (points: 1)
+
+Scope, from coordination: "an explore of where training runs, as a design note only. Use SIM-5's and SIM-28's numbers
+to recommend where each task should train: the browser worker, the desktop, or a rented machine. Leave the rented
+machine's row as "not measured: needs Samir's account and budget", with an estimate from public per-hour CPU prices
+if you can cite them, or else mark it "unknown"."
+
+**Acceptance criteria**
+- [x] [DD-016](../design/DD-016-where-training-runs.md): each task's measured desktop time, its estimated browser time
+  (SIM-5's share), and where it should train
+- [x] what is measured and what is estimated, said apart; the lines between the three places given as choices
+- [x] the rented machine "not measured: needs Samir's account and budget", with an estimate from cited public prices
+
+**Design:** [DD-016](../design/DD-016-where-training-runs.md) · **Status:** done; stopped for review
+
+**Done notes:**
+- Recommendation: example-sized learners in the browser worker (estimated at about a minute or less); fair
+  comparisons and PPO on the 3D figure on the desktop; only long sweeps on a rented machine, measured first.
+  (Revised 17 Dec for numpy PPO, FP-ADR-0048: PyTorch is out, so it no longer decides where anything trains.)
+- From public prices (AWS c7i.xlarge about $0.18 an hour; Hetzner CCX13 about €0.069 an hour), the computer time is
+  cents. The real costs are the account and the set-up.
+- No code; no tests.
