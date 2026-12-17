@@ -32,6 +32,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- [RESULTS.md](RESULTS.md): measured numbers, starting with training steps per second on desktop and in Pyodide;
+  `tools/steps_per_second.py` and `.mjs` make them (FP-106).
 - `tools/same_seed.py` and `tools/same_seed.mjs`: fingerprints of runs on core's Clock, natively and in Pyodide,
   against `tests/same_seed_reference.json`; CI checks every platform (FP-105).
 - `tools/stages.py`: learning in stages (a curriculum) against learning the hard stage directly, for the same
