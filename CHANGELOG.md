@@ -23,6 +23,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `Stand(shaped=True)`: a reward that pays less for lean and lean speed, and says so (FP-95). Measured in
+  [DD-009](docs/design/DD-009-learn-to-stand.md): no gain, because the learner never uses it.
 - `Stand(knees=True)`: the crouch as a fifth action (FP-95). Measured in
   [DD-009](docs/design/DD-009-learn-to-stand.md): no reliable gain; still not 9 of 10.
 - `learn.Stand`: the stand-in figure, pushed three times, keeps its balance with its ankles and hips; a first

@@ -74,3 +74,13 @@ def test_with_knees_a_fifth_action_crouches_and_keeps_the_torso_upright():
         assert servos[f"ankle pitch {side}"].target == pytest.approx(-15)
     assert run_episode(env, lambda obs: [0.0] * 5, seed=1) == Stand.max_steps
     assert max(map(abs, env.lean())) < 5
+
+
+def test_the_shaped_reward_pays_less_for_leaning_and_says_so():
+    env = Stand(push=4, shaped=True)
+    assert traceable(Explanation("result", *env.reward_text)) == []
+    assert "shaped" in env.reward_text[0]
+    total = run_episode(env, STILL, seed=2)               # pushed, it rocks and falls: every step pays less than 1
+    assert env.steps < Stand.max_steps and total < env.steps - 5
+    calm = Stand(push=0, shaped=True)
+    assert run_episode(calm, STILL, seed=1) > Stand.max_steps - 3   # standing still, it pays almost 1 a step
