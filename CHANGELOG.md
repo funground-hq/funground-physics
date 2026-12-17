@@ -23,6 +23,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `learn.Stand`: the stand-in figure, pushed three times, keeps its balance with its ankles and hips; a first
+  attempt at learning it, measured in [DD-009](docs/design/DD-009-learn-to-stand.md): 7 of 10, not yet 9 (FP-94).
 - A servo at every joint of a figure: `Figure(world, rig, servos=MG996R)`, `figure.pose({...})`, and a stand-in
   `Timeline` of poses ([example 27](examples/27_figure_servos.py), FP-93).
 - A figure in 3D physics: `Figure(world, rig)` makes each bone a body and each joint a hinge with its limits,

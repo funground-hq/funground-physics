@@ -5,7 +5,7 @@
 | Dates | 2026-12-16 |
 | Goal | A rigged figure falls as a body, its joints driven by servos, and a first attempt at learning to stand |
 | Capacity | 6 points (coordination, 16 Dec: B2's PHY-23, PHY-24 and SIM-27, side-stepping ANI-21 with a stand-in) |
-| Status | in progress, on branches, each with a pull request for coordination to review |
+| Status | done, on branches, each with a pull request for coordination to review; SIM-27's 9 of 10 is open as FP-95 |
 
 The portfolio IDs stay for matching: FP-92 is PHY-23, FP-93 is PHY-24, FP-94 is SIM-27. None has a card in
 `roadmap/backlog/cards`; each scope comes from its `queue.md` row. ANI-21 (the rig format) is not built, so the
@@ -74,3 +74,31 @@ its own branch
   30° survive the jump.
 - The servo figures are FP-90's: labelled typical, not yet checked against a datasheet file.
 - Tests: `tests/test_figure_servos.py`, 8. The whole suite: 345 passed, 20 skipped.
+
+### FP-94 (SIM-27): Learn to stand: the figure keeps its balance when pushed (points: 2, explore)
+
+Scope, from the queue row (done when "a trained policy keeps the figure upright for 10 s under three pushes on 9 of
+10 seeds; the reward, tries and failures are shown with honest lines"), cut by coordination to "a short design note
+plus a first measured attempt":
+1. A `Stand` environment: the stand-in with MG996R servos, pushed three times, four ankle and hip actions.
+2. A first attempt with the learners the package has, measured against standing still and a hand rule.
+3. A design note: what it measured, and what it would take to reach 9 of 10.
+
+**As** a learner, **I want** to train a figure to keep its balance, **so that** I see what learning can and cannot
+do for a body with real motors.
+
+**Acceptance criteria**
+- [x] `learn.Stand(push=...)`, registered as `"stand"`; its reward and failure lines are traceable
+- [x] [DD-009](../design/DD-009-learn-to-stand.md): the measured table, reproducible with `tools/train_stand.py`
+- [ ] 9 of 10 unseen seeds upright: **not met**; the best run is 7 of 10 (backlog FP-95)
+
+**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** explored, on its own branch; the done
+criterion is open as FP-95
+
+**Done notes:**
+- At push 4 (a 0.4 m/s kick), on seeds 1 to 10: standing still survives 3, the hand rule 5, three CEM runs 7, 7
+  and 4. Each run trains in about a minute.
+- Spread 1.0 never learns: all 864 training episodes fall, so there is nothing to choose between.
+- No policy survives push 6: straight legs and 20° of ankle cannot catch it; that needs a step.
+- The training lines (FP-86) show the reward, the 864 tries and how many failed.
+- Tests: `tests/test_stand.py`, 6: the environment and the measured baselines, not a trained policy.
