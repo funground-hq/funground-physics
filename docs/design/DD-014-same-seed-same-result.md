@@ -92,30 +92,32 @@ and does not fail.
 
 ## The Windows note
 
-CI ran `tools/same_seed.py` on Windows (x86-64, Python 3.12 and 3.13), run 49943266911:
+CI ran `tools/same_seed.py` on every machine in its matrix, Python 3.12 and 3.13 each (runs 49943266911 and
+49944172837). The reference was made on Linux x86-64 with an Intel Xeon.
 
-| Run | Linux (reference) | Windows | Linux on GitHub's runners |
-|---|---|---|---|
-| world | 4e5c00043a4a8682 | the same | the same |
-| balance clock, balance step | 4d8363be3c911d0a | the same | the same |
-| learned | 9e2192f897b4fe97 | the same | the same |
-| reach3d clock | 655bf520f08246f4 | a9cd43b49960d8af | a07da9b9cab1483a |
+| Run | Linux, Intel (reference) | Windows x86-64 | macOS arm64 | Linux, AMD EPYC (GitHub) |
+|---|---|---|---|---|
+| world | 4e5c00043a4a8682 | the same | the same | the same |
+| balance clock, balance step | 4d8363be3c911d0a | the same | the same | the same |
+| learned | 9e2192f897b4fe97 | the same | the same | the same |
+| reach3d clock | 655bf520f08246f4 | a9cd43b49960d8af | 2fff0415e6191af4 | a07da9b9cab1483a |
 
-- **2D and learning are the same on Windows, bit for bit.** Box2D built with MSVC (the Microsoft compiler) gives
-  the same bits as with GCC and as in WebAssembly, and the exact functions remove the C library from our side.
-- **MuJoCo on Windows differs, as FP-53 found** for two of its three scenes. It is the same on both Python versions,
-  so a 3D run replays exactly on Windows, but not elsewhere.
+Each machine gave the same digests on both Python versions.
+
+- **2D and learning are the same on Windows and macOS, bit for bit.** Box2D built with MSVC (the Microsoft
+  compiler), with Clang for Apple's arm64 processors, with GCC and for WebAssembly gives the same bits, and the
+  exact functions remove the C library from our side.
+- **MuJoCo differs on Windows**, as FP-53 found for two of its three scenes, **and on macOS**, though FP-53's
+  three short scenes agree there. Each is the same on both Python versions, so a 3D run replays exactly on the
+  machine that made it, but not elsewhere.
 - **MuJoCo also differs between two Linux x86-64 machines.** GitHub's runners and the machine that made the
-  reference have the same glibc (2.39, Ubuntu) and differ in their processors. glibc picks its `sin` and `cos` at
-  run time for the processor's features, and MuJoCo may too, so the difference may come from either. That was not
-  narrowed down. So 3D runs are bound to the *machine*, not just the operating system. The test now checks what
+  reference have the same glibc (2.39, Ubuntu) and differ in their processors (AMD EPYC against Intel Xeon).
+  glibc picks its `sin` and `cos` at run time for the processor's features, and MuJoCo may too, so the
+  difference may come from either. That was not narrowed down. So 3D runs are bound to the *machine*, not just the operating system. The test now checks what
   holds everywhere: a 3D run replays on the machine that runs it. Its digest against the reference is reported,
   not required.
 - FP-53's three scenes still agree on Linux runners, macOS and Pyodide (`tests/test_same_everywhere.py`): short
   scenes can stay clear of the few inputs where the libraries differ; Reach3D's 100 agent steps do not.
-
-**macOS:** CI's macOS jobs were still queued when this was written; their result is in the pull request, not
-here. FP-53 found macOS arm64 agrees with Linux on its three 3D scenes.
 
 ## What is not claimed
 
@@ -129,5 +131,5 @@ here. FP-53 found macOS arm64 agrees with Linux on its three 3D scenes.
 
 **In short:** the same seed gives the same 2D episode and the same learned weights on Linux and in Pyodide, bit
 for bit, on core's Clock or not. It took replacing the maths library's `sin`, `cos`, `atan2`, `tanh` and `log`
-wherever they touch physics or learning. It holds on Windows too. MuJoCo's 3D runs stay bound to the machine that made
-them, because MuJoCo calls the C library itself.
+wherever they touch physics or learning. It holds on Windows and macOS too. MuJoCo's 3D runs stay bound to the
+machine that made them, because MuJoCo calls the C library itself.

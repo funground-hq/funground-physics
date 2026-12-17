@@ -7,7 +7,7 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Behaviour change
 
-- **The same seed now gives the same 2D episode and the same learned weights on Linux, Windows and in the browser** (FP-105).
+- **The same seed now gives the same 2D episode and the same learned weights on Linux, Windows, macOS and in the browser** (FP-105).
   Angles read back from 2D bodies, the environments' trigonometry, continuous actions (`tanh`) and the learners'
   random draws no longer use the platform's maths library, which rounds the last bit differently on different
   machines. A run may differ from before in its last bits; no result pinned in the tests changed. MuJoCo's 3D runs

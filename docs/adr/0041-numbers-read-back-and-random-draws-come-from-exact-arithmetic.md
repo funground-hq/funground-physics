@@ -34,14 +34,14 @@
   maths helpers use `_exact` in place of `math` for these functions.
 - **MuJoCo's runs are bound to the machine.** MuJoCo's own C code turns positions into rotations with the C
   library's `sin` and `cos`. We cannot replace those, so a 3D episode replays exactly only on the machine that
-  made it. Pyodide, Windows and even two Linux x86-64 machines with the same glibc each give their own.
+  made it. Pyodide, Windows, macOS and even two Linux x86-64 machines with the same glibc each give their own.
   `tools/same_seed.py` marks those runs (`PLATFORM_BOUND`): they are reported, not failed, elsewhere.
 - CI checks it: every machine in the matrix runs `tools/same_seed.py` against the Linux reference. Pyodide is
   checked by `node tools/same_seed.mjs`, in `ci/run_checks.sh --browser`.
 
 **Consequences.**
-- 2D environments, a `World` and the learners give the same bits on Linux, Windows and in Pyodide (macOS was
-  not yet seen: DD-014).
+- 2D environments, a `World` and the learners give the same bits on Linux, Windows, macOS and
+  in Pyodide (DD-014).
 - No pinned result changed: our functions agree with glibc on 82 % to 99 % of inputs, and in the cases measured
   the episodes did not move.
 - A little slower: Python versions of these functions cost about 1 µs a call. An agent step calls a few.
