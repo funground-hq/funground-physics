@@ -27,6 +27,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `tools/step_spike.py`: a first try at a scripted recovery step (FP-100). It catches 1 of the 6 pushes that need
+  one; [DD-010](docs/design/DD-010-a-recovery-step.md) plans the cheapest way to a real step.
 - `tools/check_sim27.py`: SIM-27's adopted done line, checked: at push 4 the trained policy stands 23 of 40
   against standing still's 13 (sign test 0.011); numpy PPO stands 17, 20 and 19 in three runs (two of
   them pass). SIM-27 is done (FP-99).

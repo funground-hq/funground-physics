@@ -4,7 +4,7 @@
 |---|---|
 | Dates | 2026-12-16 |
 | Goal | Fix `cross_entropy`'s choice of what to return, for every learner using it; try PPO on standing; then ask whether the body can stand at all |
-| Capacity | 8 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23; then FP-99, SIM-27 against its adopted line, on #24) |
+| Capacity | 9 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23; then FP-99, SIM-27 against its adopted line, on #24; then FP-100, a stepping explore, on #25) |
 | Status | done, on branches; push 5 needs a step; SIM-27 done against its adopted line |
 
 ## Stories
@@ -117,4 +117,24 @@ line**
 - A single CEM run is not reliable: runs score 23, 15 and 5 of 40. Three runs and a pick on held-out seeds pass.
 - Nor is a single PPO run: one of numpy PPO's three does not pass. SIM-27's done rests on CEM's procedure.
 - Tests: none new; the tool is the check.
+
+### FP-100 (SIM-30, S-463): A recovery step, explored (points: 1, explore)
+
+Scope, from coordination: "an explore only: write a design note (DD-010) with the cheapest way to get one recovery
+step, a scripted step first, then a learned one; one measured spike if cheap; then stop for reviews".
+
+**Acceptance criteria**
+- [x] [DD-010](../design/DD-010-a-recovery-step.md): the time a step has, what it must do, the cheapest ways in order,
+  and a proposed SIM-30 done line
+- [x] a spike, `tools/step_spike.py` (25 s): 36 scripted steps on the six fatal pushes catch 1 of 6 at best (the
+  slowest fall), at the MG996R's speed and with servos 4 times faster
+
+**Design:** [DD-010](../design/DD-010-a-recovery-step.md) · **Status:** explored; stopped for review
+
+**Done notes:**
+- From 3° of lean to the fall: about 0.47 s. A 40° servo swing: about 0.2 s. A loaded leg cannot lift: the weight
+  must move first.
+- Next, proposed: a planned scripted step (capture point, phases) on a test where the fall is slow, before any
+  learning.
+- Tests: none new; the spike is a tool.
 
