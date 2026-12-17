@@ -6,6 +6,7 @@
 | Status | Explored 16 Dec 2026. Nothing adopted: every body here is a **what-if, not the built figure** |
 | Builds on | [DD-010](DD-010-a-recovery-step.md) (path step 1: one scripted step falls short), [DD-009](DD-009-learn-to-stand.md) (FP-95's heel) |
 | Decision needed | The maintainer's: whether to change the printed figure (see the end) |
+| Defaults (coordination, 17 Dec; the maintainer can overturn them) | The figure does not change; the 6 cm heel is on the maintainer's list as a question. SIM-30 is parked, not closed: a scripted step is out of reach for this body (DD-010, DD-011); a learned step waits for a desktop run and the maintainer's word |
 
 ## The question
 
