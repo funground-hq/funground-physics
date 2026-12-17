@@ -23,6 +23,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- A figure in 3D physics: `Figure(world, rig)` makes each bone a body and each joint a hinge with its limits,
+  from a small rig interface; `stand_in()` is a two-legged robot built in code until the animation tools make rigs
+  ([example 26](examples/26_figure_falls.py), FP-92).
 - Convex pieces made once, used everywhere: `three.save_pieces(...)` and `three.load_pieces(...)`, so CoACD's
   pieces from a desktop collide the same in the browser. The concave-shape bake-off and its decision: DD-008,
   FP-ADR-0038 (FP-91).

@@ -152,6 +152,7 @@ In 3D one more thing happens per step: `mj_forward` recomputes derived positions
 | Module | Responsibility | Imports |
 |---|---|---|
 | `_clock.py` | `FixedClock`, mixed into both worlds: `time`, `steps`, `step_size`, the accumulator, `dropped_seconds`; `join(clock)`, `advance_to`, `publish` for core's clock (FP-ADR-0035); `on_step` and motors (`_drives`), called before each fixed step | nothing (core's clock is duck-typed) |
+| `figure.py` | `Bone`, `RigJoint`, `Rig` (the rig interface), `stand_in()`, `Figure`: a rig as bodies and hinges (FP-ADR-0039) | `honest` (+ a 3D world) |
 | `motors.py` | `MotorSpec`, `Motor`, `Servo`: a datasheet's limits, driving a hinge before each step; stalls; their lines (FP-ADR-0037) | `honest` |
 | `control.py` | `OnOff`, `Proportional`, `PID`: one call per step, each kept as a `Reading`; `summary()` | pure Python |
 | `_world2d.py` | `World`: units, body/joint makers, layers, events, queries, snapshot/reset, drag | `_box2d`, `_body2d`, `_joints2d`, `_draw2d` |
