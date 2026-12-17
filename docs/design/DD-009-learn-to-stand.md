@@ -278,40 +278,46 @@ A fair learner returns what CEM actually learns here, and on this task that is w
 fair learner, step 4's "9 of 10" is not met even on paper (10, 5, 8). Nothing in this design note's conclusion
 changes: a linear policy found by CEM does not learn to stand; the foot matters more than the learning.
 
-## FP-97: PPO, measured (16 Dec 2026)
+## FP-97: PPO, measured (16 Dec 2026; measured again with numpy PPO, 17 Dec)
 
-The proposal above, built as a tool, not a library feature: `tools/train_stand_ppo.py`, with Stable-Baselines3's
-PPO and a network of two layers of 64. Desktop only: `pip install funground-physics[ppo]` brings PyTorch, 4.2 GB
-here (1.2 GB of PyTorch, 3.0 GB of its CUDA libraries from PyPI), and neither runs in Pyodide. The test is the one
-proposed: 6 cm heel, push 5, seeds 1 to 10 never trained on; standing still stands 4.
+The proposal above, built as a tool, not a library feature: `tools/train_stand_ppo.py`, PPO with a network of two
+layers of 64. The test is the one proposed: 6 cm heel, push 5, seeds 1 to 10 never trained on; standing still
+stands 4.
 
-| Run | Training | Upright, seeds 1 to 10 |
-|---|---|---|
-| standing still | – | 4 |
-| PPO, SB3's default noise (a spread of 1.0, about 20° of joint), plain reward, 300 000 steps | 249 s | **0** |
-| the same, shaped reward | 269 s | **0** |
-| PPO, noise 0.14 (about 3°), plain reward, 300 000 steps | 212 s | 5 |
-| the same, shaped reward | 221 s | 4 |
-| PPO, noise 0.14, plain reward, **1 000 000 steps** | 696 s | **5** |
+**It was first run with Stable-Baselines3 and PyTorch** (16 Dec). Samir's answer to Q-P1 (17 Dec) was "Keep
+PyTorch out", so PPO is now `tools/_ppo.py`, about 200 lines of numpy with Stable-Baselines3's settings
+(FP-ADR-0048), and every run was measured again with it. Both are below; only the numpy one can be reproduced from
+this repository.
 
-On 30 more unseen seeds (11 to 40) the 1 000 000-step network stands 12 and standing still 11: over all 40, 17
-against 15. **That is a tie, not a win.** The training curve says the same: the mean training episode lasts 127
-steps at 50 000 steps and about 155 at 1 000 000, still short of standing still's 192 (its mean over seeds 10000 to
-10039, with 10 of 40 upright).
+| Run (4 copies on 4 cores) | numpy PPO: training | numpy PPO: upright, seeds 1 to 10 | first run, Stable-Baselines3 |
+|---|---|---|---|
+| standing still | – | 4 | 4 |
+| PPO, noise 1.0 (about 20° of joint, SB3's default), plain reward, 300 000 steps | 134 s | **1** | 0 |
+| the same, shaped reward | 125 s | **0** | 0 |
+| PPO, noise 0.14 (about 3°), plain reward, 300 000 steps | 117 s | 4 | 5 |
+| the same, shaped reward | 116 s | 3 | 4 |
+| PPO, noise 0.14, plain reward, **1 000 000 steps** | 388 s | **4** | 5 |
+
+On all 40 seeds (1 to 40) the 1 000 000-step network stands 15, and standing still 15 (with Stable-Baselines3: 17
+against 15). **That is a tie, not a win**, with either PPO. The training curve says the same: the mean training
+episode lasts about 125 steps at the start and about 150 over the last 200 000 steps, short of standing still's 192 (its mean
+over seeds 10000 to 10039, with 10 of 40 upright).
 
 ```
- mean training episode, steps (300 = stood the whole 10 s)
- 192 ┤· · · · · · · · · · · · · · · · · · · · · · ·  standing still
- 160 ┤                                    ▁▂▃▂▃▄▃▄▃
- 130 ┤▃▄▃▄▃▃▃▄▃▄▄▃
-     └───────────────────────────────────────────────▶ 1 000 000 training steps (12 minutes, 4 cores)
+ mean training episode, steps (300 = stood the whole 10 s), numpy PPO, every 50 000 steps
+ 192 ┤· · · · · · · · · · · · · · · · · · ·  standing still
+     ┤▁ ▃ ▂ ▂ ▁ ▃ ▂ ▁ ▃ ▂ ▅ ▄ ▃ ▂ ▂ ▄ ▄ ▄ ▅ ▃   from 123 to 158; 143 at the end
+ 115 └───────────────────────────────────────▶ 1 000 000 training steps (6.5 minutes, 4 cores)
 ```
+
+numpy PPO trains at about 2 600 agent steps a second on 4 cores here, Stable-Baselines3 at about 1 440: the time
+goes into the physics, and the small network costs little either way.
 
 What it found:
-- **Too much exploration throws it over.** At SB3's default noise every early episode falls at the first push, and
-  PPO learns nothing (0 of 10). With a twentieth of the noise it at least keeps up with standing still.
-- **It is climbing, slowly**: about 30 steps of episode length in a million steps. Whether 10 million would beat
-  standing still is open; at about 1 000 steps a second that is three hours a run here.
+- **Too much exploration throws it over.** At a spread of 1.0 every early episode falls at the first push, and
+  PPO learns nothing (0 or 1 of 10). With a twentieth of the noise it keeps up with standing still.
+- **It is climbing, slowly**: about 25 steps of episode length in a million steps. Whether 10 million would beat
+  standing still is open; at about 2 600 steps a second that is an hour a run here.
 - So no learner here, linear or neural, yet keeps the stand-in up better than doing nothing. The next question is
   not the learner but the body: whether this figure, with these servos, *can* recover from push 5 at all. A
   controller written by hand that recovers would answer it; if none can, the test is asking the impossible.
@@ -370,19 +376,28 @@ two stands, the trained policy must win so many that a fair coin would do as wel
 |---|---|---|---|---|
 | standing still | 3 | 13 | | |
 | **CEM** (fixed, FP-96), the run picked on seeds 500 to 539 | **7** | **23** | 13 / 3 | **0.011** |
-| **PPO**, 1 000 000 steps, one run (643 s) | **5** | **20** | 7 / 0 | **0.008** |
+| PPO (numpy, FP-ADR-0048), 1 000 000 steps, training seed 0 (464 s) | 4 | 17 | 7 / 3 | 0.17 |
+| PPO (numpy), training seed 1 (406 s) | **5** | **20** | 8 / 1 | **0.020** |
+| PPO (numpy), training seed 2 (400 s) | **5** | **19** | 7 / 1 | **0.035** |
+| *first run, 16 Dec: PPO (Stable-Baselines3), one run (643 s)* | *5* | *20* | *7 / 0* | *0.008* |
 
-**Both beat standing still clearly. SIM-27 is done against its adopted line.**
+**CEM's procedure beats standing still clearly. SIM-27 is done against its adopted line.**
+
+PPO was first run once with Stable-Baselines3, and passed. With PyTorch out (FP-ADR-0048) it was run again with
+numpy PPO, on three training seeds, because one run had proved unreliable for CEM: two pass (0.020, 0.035) and one
+does not (0.17). **One PPO run is not reliable either**; SIM-27's "done" rests on CEM's procedure, which did not
+change.
 
 How the CEM row was chosen, because it matters: three runs (seeds 0, 1, 2) score 23, 15 and 5 on seeds 1 to 40.
 Picking the best of those by its test score would be choosing on the test. So `tools/check_sim27.py` picks on seeds
 500 to 539, which neither training nor the test uses (19, 10 and 9 of 40; standing still 11), and only then tests
 the pick. It picked run 0. **One CEM run alone is not reliable**: one of three beat standing still. The procedure
-(three runs and a pick on held-out seeds) is what passes. PPO passed in its one run; its training curve rose from 149
-steps an episode to about 190 over a million steps, where at push 5 it had stayed below standing still.
+(three runs and a pick on held-out seeds) is what passes. numpy PPO's training curve (seed 0) rose from 144 steps an
+episode to about 180 over a million steps, where at push 5 it had stayed below standing still.
 
 Reproduce: `python tools/check_sim27.py` (3 minutes) and
-`python tools/train_stand_ppo.py --push=4 --heel=built 1000000` (11 minutes, desktop, the `ppo` extra).
+`python tools/train_stand_ppo.py --push=4 --heel=built 1000000 SEED` (about 7 minutes on 4 cores; numpy, no
+PyTorch).
 
 What is still not claimed:
 - 9 of 10: the best here is 7. It returns as a line only once something has shown it can be done.
