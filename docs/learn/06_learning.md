@@ -247,6 +247,27 @@ It is an `Environment`, so every learner, `Player`, `as_gymnasium()` and `join(c
 28 trains it with CEM: the ball stays in the cup about 212 of 240 steps on 20 new episodes, against about 42 for a
 cup that never moves. When you need more (drawing extras, discrete actions, a 3D world), subclass as in example 17.
 
+### Before real hardware: train on many slightly different stand-ins
+
+*Simulation; real hardware not tested.* `ServoStand` is a printed body balanced on one SG90 servo, on a rocker foot.
+`Gaps` are the ways a real one will differ: a slower, weaker servo, a dead band, 50 Hz pulses, a noisy and late
+sensor, other masses and friction. Each range is a guess.
+
+```python
+from funground_physics.learn import Gaps, ServoStand, cross_entropy
+
+exact = ServoStand()                          # one stand-in, exactly as simulated
+varied = ServoStand(gaps=Gaps.scaled(0.5))    # a different stand-in every episode, drawn by its seed
+policy = cross_entropy(varied, generations=25, population=20, elite=5, episodes=5)
+```
+
+**Predict:** a controller trained on the exact stand-in passes a test against each gap on its own. Does it pass with
+all of them at once? `python tools/servo_stand_gaps.py --each-gap` measured it (DD-017): 38 to 40 of 40 starts with
+any one gap, 1 of 40 with all of them. Trained with the gaps drawn afresh each episode (randomisation), CEM held 36
+of 40 starts with all the guessed gaps, against 0 for the exact-trained one. But trained only at the full guesses, it
+held 15 of 40 on the exact stand-in: drawing the gaps' size too (`Gaps.drawn_scale(0, 1)`) held 40 of 40 there and
+34 of 40 at the full guesses. The real gaps may be smaller than the guesses, so train for any size up to them.
+
 ## Step 5: bigger learners (example 18)
 
 A linear policy can only learn simple rules. The 3D arm (example 19) shows its limit: each joint's best

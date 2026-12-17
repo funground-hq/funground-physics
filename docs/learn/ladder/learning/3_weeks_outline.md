@@ -38,9 +38,13 @@ is plain: the figure stands, or it does not, and the learner can say why.
 **Recommended scope: the stand-in first.** The full figure has 10 servos. In simulation, the best learned
 controller so far survives 7 of 10 unseen pushes, against a target of 9 ([DD-009](../../../design/DD-009-learn-to-stand.md)).
 A real one will do worse, not better. So the rung should start from a **stand-in**: the figure's legs and torso
-printed as one stiff piece, standing on **one servo at the ankle**, tilting forwards and back only. That is an upside-down
-pendulum (it balances on its bottom end) with one motor. The full figure is the stretch goal, for learners who
-finish early. Open question 1 asks if this is right.
+printed as one stiff piece, standing on **one servo at the ankle**, tilting forwards and back only. The full figure
+is the stretch goal, for learners who finish early. Open question 1 asks if this is right.
+
+**Its foot is a rocker** (FP-113, measured in simulation). On a flat foot the stand-in stands by itself, and holding
+the servo still did as well as any controller tried: nothing to learn. On a rocker, a sole curved like the bottom of
+a rocking chair, it falls unless the servo rolls the foot under it, as a rider balances a unicycle. That is a real
+balance task for one servo. It is built as `learn.ServoStand` ([DD-017](../../../design/DD-017-randomisation-before-hardware.md)).
 
 ```
    stand-in (one servo)                 full figure (stretch: 10 servos)
@@ -49,7 +53,7 @@ finish early. Open question 1 asks if this is right.
         │ │                                hip ●   ●
         │ │                               knee ●   ●
    ankle●  ◀── one SG90                   ankle ●   ●
-     ▀▀▀▀▀  printed foot, on the table       ▀▀▀ ▀▀▀
+      ╰───╯  printed rocker foot              ▀▀▀ ▀▀▀
 ```
 
 ## Week by week
@@ -98,8 +102,8 @@ None of these are built. Each is a proposal for the lane that owns it, to be agr
 | A **servo part** in the Python package (`c.servo(pin)`), with the horn's angle readable each step | circuits | The Rust engine has `servo.rs` and the browser build has `servoState`; the Python package does not offer a servo yet | Its pulse widths and speed should match physics' `SG90` spec, or both say why not |
 | A **lean sensor** part (for example an MPU-6050 on I2C), fed from outside the circuit | circuits | Week 2's program reads the lean; today circuits has no motion sensor | The value it reports comes from physics each step (next row) |
 | **Linking a circuit to a physics world** on one clock, in SI units: the servo's target out, the lean in | core (the clock's `link`), then circuits and physics | ADR-P2 names this ("a servo turning a physics joint"); core's `Clock` has no `link` yet | Circuits lists it under "still to do" in its `Simulation_Clock.md` |
-| A **one-servo stand-in** environment (`learn.Balance` on a servo, or a `YourEnvironment` example) | physics | Today's `learn.Stand` is the full figure with four offsets | Could start as an example with `YourEnvironment` (FP-109), no new name |
-| **Sim-to-real knobs** on an environment: sensor delay and noise, servo dead band and play, randomised masses | physics | So week 1 can train against the gaps in the table above, and week 2 can measure each | New names; a design note first |
+| A **one-servo stand-in** environment | physics | Today's `learn.Stand` is the full figure with four offsets | **Built in FP-113** as `learn.ServoStand`, on a rocker foot; simulation, real hardware not tested |
+| **Sim-to-real knobs** on an environment: sensor delay and noise, servo dead band and play, randomised masses | physics | So week 1 can train against the gaps in the table above, and week 2 can measure each | **Built in FP-113** as `learn.Gaps`, every range a guess ([FP-ADR-0043](../../../adr/0043-the-gaps-to-real-hardware-are-knobs-drawn-by-seed.md)); gear play is not modelled yet |
 | **Writing a policy out as Uno code** (the weights as a C array and the multiply), with a check that 32-bit floats give the same actions to within a stated amount | physics | Week 2 must not ask learners to copy weights by hand | A tool first, `tools/policy_to_sketch.py`, before any public name |
 | The figure's **printed parts from the rig**: each bone a printable solid with a pocket sized for its servo | solids | The figure exists only as capsules and boxes in physics | Servo pocket sizes come from the part's body (circuits' `bodies.py` or solids' own) |
 | **Masses from the printed parts back into the rig** | solids and physics | So week 3's version 2 uses weighed or computed masses | `.volume` × density exists in solids; the rig takes masses today |
@@ -119,16 +123,16 @@ None of these are built. Each is a proposal for the lane that owns it, to be agr
    printed, unpowered figure enough to finish the rung?
 6. **The browser.** All three lanes have a Pyodide build, but training ran at about half the desktop's speed in the
    browser (FP-106: 54% for Balance, 46% for Reach3D). Does the 3-week page promise the browser, or only a computer?
-7. **Which lane hosts the page?** It spans three lanes. It could live here, with solids' and circuits' ladders
-   pointing to it, or in core's docs.
+7. **Which lane hosts the page?** It spans three lanes. Default from coordination (17 Dec): **physics hosts it**,
+   linking out to the solids and circuits ladders. Samir can overturn it.
 
 ## In short
 
 - Proposed: a printed figure kept upright by servos, driven by a simulated (then real) Uno, running a controller
-  trained in simulation. Start with a one-servo stand-in; the full 10-servo figure is a stretch goal.
+  trained in simulation. Start with a one-servo stand-in on a rocker foot; the full 10-servo figure is a stretch goal.
 - Week 1 trains it in simulation, week 2 puts the controller on the Uno, week 3 prints, wires and measures the gap.
 - Sim-to-real: servo speed and play, sensor noise and delay, the Uno's 32-bit floats, printed masses and power will
   all differ; the page asks the learner to predict each and measure it.
 - Before it can be written: a Python servo part and a lean sensor (circuits), linking a circuit to a world on one
-  clock (core), a one-servo environment, sim-to-real knobs and a policy-to-sketch tool (physics), printed parts
-  from the rig (solids), and answers to the seven questions above.
+  clock (core), a policy-to-sketch tool (physics), printed parts from the rig (solids), and answers to the open
+  questions. The one-servo environment and its sim-to-real knobs now exist (FP-113, simulation only).

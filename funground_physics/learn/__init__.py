@@ -16,6 +16,7 @@ from ._envs import ENVIRONMENTS, Balance, Crawler, Drone, Reach3D, Reacher, make
 from ._learners import (LinearPolicy, QTable, cross_entropy, evaluate, hill_climb, q_learning, random_search,
                         run_episode)
 from ._spaces import Box, Discrete
+from ._servo_stand import Gaps, ServoStand
 from ._stand import Stand
 from ._yours import Ends, Score, YourEnvironment
 
@@ -30,7 +31,7 @@ def __getattr__(name):
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-__all__ = ["Environment", "Box", "Discrete", "Balance", "Drone", "Reacher", "Crawler", "Reach3D", "Stand", "make",
+__all__ = ["Environment", "Box", "Discrete", "Balance", "Drone", "Reacher", "Crawler", "Reach3D", "Stand", "ServoStand", "Gaps", "make",
            "ENVIRONMENTS", "YourEnvironment", "Score", "Ends",
            "LinearPolicy", "QTable", "random_search", "hill_climb", "cross_entropy", "q_learning", "evaluate",
            "run_episode", "Player", "play", "keyboard_action"]

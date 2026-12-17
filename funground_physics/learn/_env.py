@@ -32,6 +32,7 @@ class Environment:
     action_space: Box | Discrete
     max_steps = 1000            # an episode is cut short ("truncated") after this many agent steps
     frame_skip = 2              # physics steps per agent step: the agent decides 30 times a second
+    physics_step = 1 / 60       # seconds in one physics step; a clock it joins must step the same
     width, height = 600, 400    # the canvas it is drawn on, in pixels
     gravity: float | tuple[float, float] = 9.8
     scale = 50
@@ -236,8 +237,8 @@ class Environment:
 
     @property
     def step_size(self) -> float:
-        """Seconds in one physics step: the world's, else funground's default."""
-        return self.world.step_size if self.world is not None else 1 / 60
+        """Seconds in one physics step: the world's, else the environment's own (funground's default, 1/60)."""
+        return self.world.step_size if self.world is not None else self.physics_step
 
     # ---- helpers for subclasses
     @property
