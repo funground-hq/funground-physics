@@ -1,5 +1,5 @@
-"""SIM-28 (FP-107): search beside reward learning, on one 2D movement task. Crawl right: by hand, CEM, an evolution
-strategy that extends CEM, and PPO.
+"""SIM-28 (FP-107): search beside reward learning, on one 2D movement task. Crawl right: by hand, random search,
+CEM, an evolution strategy that extends CEM, and PPO.
 
     python tools/search_beside_reward.py            # everything; PPO needs Stable-Baselines3 and PyTorch
     python tools/search_beside_reward.py --no-ppo   # PPO's row says "not run"
@@ -13,6 +13,9 @@ Preparing uses seeds from 1000: tuning 1000-1009, learners' episodes 1000 onward
 
   by hand   a rhythm, written by hand: shoulder = sin(2πft), elbow = sin(2πft + φ). No feedback. f from 0.5, 1,
             1.5, 2, 3 Hz and φ from 0°, 90°, 180°, 270° are tuned on seeds 1000-1009.
+  random    pure random search, the package's random_search: 219 linear policies drawn at random, each played on
+            the same 2 seeds, the best kept. 438 episodes, as CEM's (added after the first run, at coordination's
+            request: SIM-28's done line names random search; fixed before it was run)
   CEM       the package's cross_entropy, a linear policy: 10 generations of 20, the best 4 kept, 2 episodes each.
             The baseline that the evolution strategy extends.
   ES        a (4+17) evolution strategy (below): CEM's sampling, but the best 4 survive into the next generation
@@ -28,8 +31,8 @@ The learners are each trained 5 times (training seeds 0-4). On a test start, a l
 distance of its 5 trained policies, so one lucky or unlucky training run does not decide it. By hand is tuned once:
 it has no randomness.
 
-A difference is claimed only from a two-sided sign test over the 40 starts (ties left out), p below 0.05 / 6
-(six pairs: a Bonferroni correction).
+A difference is claimed only from a two-sided sign test over the 40 starts (ties left out), p below 0.05 / 10
+(ten pairs: a Bonferroni correction; it was 0.05 / 6 for the first run's four ways).
 """
 import collections
 import itertools
@@ -40,13 +43,13 @@ import sys
 import time
 
 from funground_physics._exact import cos_sin_radians, gauss
-from funground_physics.learn import Crawler, cross_entropy, evaluate
+from funground_physics.learn import Crawler, cross_entropy, evaluate, random_search
 from funground_physics.learn._learners import LinearPolicy
 
 TEST = range(1, 41)
 TUNE = range(1000, 1010)
 RUNS = range(5)
-P = 0.05 / 6
+P = 0.05 / 10
 STEPS_A_SECOND = 30
 episodes = collections.Counter()      # episodes played while preparing, by way
 steps = collections.Counter()         # agent steps played while preparing, by way
@@ -146,11 +149,14 @@ def learned(way):
     policies = []
     for run in RUNS:
         env = Crawl(way)
-        if way == "CEM":
+        if way == "random":
+            policies.append(random_search(env, tries=219, episodes=2, seed=run))
+        elif way == "CEM":
             policies.append(cross_entropy(env, generations=10, population=20, elite=4, episodes=2, seed=run))
         else:
             policies.append(es(env, seed=run))
-    return policies, "10 generations, 42 episodes each, 5 runs"
+    return policies, ("219 tries of 2 episodes, 5 runs" if way == "random"
+                      else "10 generations, 42 episodes each, 5 runs")
 
 
 def ppo(budget):
@@ -185,7 +191,8 @@ def sign_test(wins, losses):
 def main():
     with_ppo = "--no-ppo" not in sys.argv
     rows, per_start = {}, {}
-    for way, prepare in (("by hand", by_hand), ("CEM", lambda: learned("CEM")), ("ES", lambda: learned("ES"))):
+    for way, prepare in (("by hand", by_hand), ("random", lambda: learned("random")), ("CEM", lambda: learned("CEM")),
+                         ("ES", lambda: learned("ES"))):
         start = time.perf_counter()
         policies, how = prepare()
         took = time.perf_counter() - start
@@ -217,7 +224,7 @@ def main():
     if not with_ppo:
         print("| PPO | desktop, not run | | | | |")
 
-    print(f"\nSign tests, two-sided, fixed in advance at p < 0.05 / 6 = {P:.4f}:")
+    print(f"\nSign tests, two-sided, fixed in advance at p < 0.05 / 10 = {P:.4f}:")
     for a, b in itertools.combinations(per_start, 2):
         wins = sum(x > y for x, y in zip(per_start[a], per_start[b]))
         losses = sum(x < y for x, y in zip(per_start[a], per_start[b]))

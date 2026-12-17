@@ -114,8 +114,8 @@ reward learning, CEM-sized or PPO only if it runs in the cloud. Show one table: 
 with sign tests fixed in advance."
 
 **Acceptance criteria**
-- [x] `tools/search_beside_reward.py`: `Crawler`, each seed with its own ground and body; by hand, CEM, a (4+17)
-  evolution strategy extending CEM, and PPO (it runs in the cloud, on the CPU)
+- [x] `tools/search_beside_reward.py`: `Crawler`, each seed with its own ground and body; by hand, random search,
+  CEM, a (4+17) evolution strategy extending CEM, and PPO (it runs in the cloud, on the CPU)
 - [x] one table: episodes and agent steps before the test, computer time, median distance on unseen seeds 1-40
 - [x] learners trained 5 times each, scored by the median of the 5; two-sided sign tests at 0.05 / 6, fixed before
   the run
@@ -129,5 +129,8 @@ with sign tests fixed in advance."
 - PPO took five times CEM's computer time for the same number of agent steps (426 s against 86 s).
 - The simple evolution strategy lost to the CEM it extends: 3 of its 5 runs stalled. Reported as fixed in advance;
   not tuned afterwards.
+- Added the same day, at coordination's request (SIM-28's done line names it): pure random search at CEM's budget.
+  It covers 201 px on the median start: better than ES (35 of 40), worse than CEM (37 of 40). The threshold became
+  0.05 / 10; every earlier verdict stands, and the re-run gave every earlier distance again to the pixel.
 - Backlog: FP-108, FP-106's zero-byte string in Pyodide, as a bug note (not investigated).
 - Tests: 5 new in `tests/test_search_beside_reward.py`.
