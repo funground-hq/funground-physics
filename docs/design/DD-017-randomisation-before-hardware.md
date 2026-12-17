@@ -46,6 +46,15 @@ before any real hardware exists? And can a learner see why?
 
 So the foot became a rocker. A rocker foot is a real thing to print; the outline now says so.
 
+**How these masses compare with solids' printed parts** (funground #59, SOL-30, not merged): its body is 33.2 g,
+bracket 19.3 g and flat foot plate 47.6 g (centre of mass (0.0600, 0.0400, 0.0020) m in the plate's frame), with an
+MG996R servo of 55 g, all at **100% infill**. The stand-in here assumes the learner prints at the usual walls and
+about 15% infill, modelled as 30% of each part's outside volume (`FILL`), so its body is 50 g for a larger block
+(30 × 220 × 20 mm). It uses an SG90 (9 g), and its foot is a rocker with a guessed 60 g, not #59's flat plate. So the
+figures differ in three ways: infill (#59's figures are the solid upper bound), part sizes, and servo. The mass knob
+(× 0.85 to 1.15) does not cover the difference. Once solids publishes a matching rocker foot, its weighed or
+sliced masses should become the nominal values here, and the comparison should be run again.
+
 ## The gaps: `learn.Gaps`
 
 Each episode's seed draws one value from each range. **Every range is a guess, not a measurement.**

@@ -41,4 +41,6 @@ why randomisation matters before real hardware."
   holding still gets (56): neither copes. Which applies depends on the real gaps' sizes, unknown until week 3.
 - A bug found on the way: with the play model's extra body, the body and the foot collided, and holding still
   "stood" with the gaps on. The stand-in's parts are now on a layer that ignores itself.
+- The masses differ from solids' printed parts in funground #59 (100% infill, a flat plate, an MG996R): DD-017
+  says how and why; nominal values move to solids' rocker foot once it exists.
 - Not done, and not asked: the policy-to-sketch tool (the outline's other physics piece).
