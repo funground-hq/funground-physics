@@ -40,6 +40,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [19](sprint-19.md) | Lane B: the same task four ways; learning in stages; same seed, same result; steps a second; search beside reward learning | 9 | done (branches) |
 | [20](sprint-20.md) | Lane B: your own environment; where training runs; the learning ladder; a 3-week outline | 6 | done (branches) |
 | [21](sprint-21.md) | Lane B: the one-servo stand-in, its gaps to real hardware, and why randomisation matters | 3 | done (branches) |
+| [22](sprint-22.md) | Lane B: the trained controller as a plain file, run with no physics, and the seam for the board link | 2 | done (branches) |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 
