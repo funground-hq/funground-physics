@@ -4,8 +4,8 @@
 |---|---|
 | Dates | 2026-12-16 |
 | Goal | Fix `cross_entropy`'s choice of what to return, for every learner using it; try PPO on standing; then ask whether the body can stand at all |
-| Capacity | 9 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23; then FP-99, SIM-27 against its adopted line, on #24; then FP-100, a stepping explore, on #25) |
-| Status | done, on branches; push 5 needs a step; SIM-27 done against its adopted line |
+| Capacity | 11 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23; then FP-99, SIM-27 against its adopted line, on #24; then FP-100, a stepping explore, on #25; then FP-101, path step 1, on #26) |
+| Status | done, on branches; SIM-27 done against its adopted line; a scripted step cannot catch half the falls (FP-101) |
 
 ## Stories
 
@@ -138,3 +138,28 @@ step, a scripted step first, then a learned one; one measured spike if cheap; th
   learning.
 - Tests: none new; the spike is a tool.
 
+
+### FP-101 (SIM-30 path step 1): A planned scripted step (points: 2)
+
+Scope, from coordination: "path step 1, the planned scripted step: capture point and shift → lift → swing → place
+phases, on a slow-fall test case ... Stop when one scripted step catches at least half of the unseen seeds where
+standing still falls, or when you can show it can't."
+
+**Acceptance criteria**
+- [x] the test case is named: SIM-27's push 4, heel as built, seeds 1-40 (27 falls standing still), tuned on 500-539.
+  The 1 s shove was tried first and dropped: unfair, and a 6 cm heel never falls under it.
+- [x] `tools/scripted_step.py`: the step (capture point; shift, lift and swing, place), the test, the trigger sweep, and the
+  shove
+- [x] `Stand(push_seconds=)`: a push can last longer than 0.1 s; 0 is refused
+- [x] a result: no. The best of 192 settings outlasts the fatal kick on 6 of 27 unseen falls and stands on 4. It
+  also fells 8 of the 13 seeds that stood. Overall it stands 9 of 40 against standing still's 13.
+
+**Design:** [DD-010](../design/DD-010-a-recovery-step.md), "Path step 1, measured" · **Status:** done; stopped for
+review
+
+**Done notes:**
+- No trigger works. An early one steps on harmless kicks and fells the figure; a late one is too late (sweep: 0 to 5
+  of 29 caught).
+- Per-leg actions (path step 2) were not needed: `Figure.pose` sets each leg.
+- Next, proposed: path step 4 (the body) before a learned step.
+- Tests: 2 new in `tests/test_stand.py`: the push length; one seed caught and one felled by the step.
