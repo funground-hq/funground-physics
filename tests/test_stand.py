@@ -60,3 +60,17 @@ def test_its_lines_are_traceable():
     env = Stand()
     for text, values in (env.reward_text, env.failure_text):
         assert traceable(Explanation("result", text, values)) == []
+
+
+def test_with_knees_a_fifth_action_crouches_and_keeps_the_torso_upright():
+    env = Stand(push=0, knees=True)
+    assert env.action_space.shape == (5,) and env.observation_space.shape == (11,)
+    env.reset(seed=1)
+    env.step([0.0, 0.0, 0.0, 0.0, 0.0])                    # a crouch of 15° × (0 + 1)
+    servos = env.figure.servos
+    for side in ("left", "right"):
+        assert servos[f"knee {side}"].target == pytest.approx(30)
+        assert servos[f"hip pitch {side}"].target == pytest.approx(-15)
+        assert servos[f"ankle pitch {side}"].target == pytest.approx(-15)
+    assert run_episode(env, lambda obs: [0.0] * 5, seed=1) == Stand.max_steps
+    assert max(map(abs, env.lean())) < 5
