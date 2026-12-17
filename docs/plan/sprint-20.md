@@ -78,6 +78,8 @@ the predict, run, compare rhythm."
 - New measured answers on the pages: a switch (on-off, band 0°) keeps the pole up 3.9 s against doing nothing's
   3.0, and a 4° band 1.8 s; a slower cup (`SPEED = 150`) learns to 169.5 of 240, not 211.9; one in-stages run and
   one direct run (seed 10) both hold 40 of 40, which is why DD-013 counted 20 runs.
-- Not on the pages: making the cup's sides 15 px tall gave a learned score of 211.9 again, to the digit. That was
-  not understood, so it was left out rather than explained wrongly.
+- Checked, and real: 15 px cup sides also give a learned 211.9, because once the ball lands in the cup the learned
+  policies keep it there and never touch a side (test seeds 1-20: 0 side contacts, 0 falls), so the score only
+  counts steps after the ball first lands. The change does reach the scene (a still cup scores 62.25, not 41.5) and
+  the learned weights differ; a policy trained with tall sides also scores 211.9 with low ones. No code fix.
 - No package change. Tests: 9 new in `tests/test_ladder_learning.py`, about 95 s.
