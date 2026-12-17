@@ -37,6 +37,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [16](sprint-16.md) | Lane B, B2: a figure in physics, driven, learning to stand | 6 | done (branches); FP-95 open |
 | [17](sprint-17.md) | Lane B: learn to stand, the rest | 3 | four steps (branches); met by the figure, not by learning |
 | [18](sprint-18.md) | Lane B: a fair cross-entropy method, then PPO | 5 | in progress (branches) |
+| [24](sprint-24.md) | Core's contracts: the honest model and the Clock from `funground.core_contracts` (sprints 19-23 are on open branches) | 2 | done (branch) |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 
