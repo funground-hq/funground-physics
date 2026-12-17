@@ -5,6 +5,14 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ## Unreleased
 
+### Added
+
+- `funground_physics.sensing`: simulated sensors for 2D worlds that read like their real parts: `DistanceSensor`
+  (HC-SR04: 2 to 400 cm, else None), `TiltSensor` (MPU-6050: ±250 °/s and ±2 g, saturating at its counts),
+  `TouchSensor` (a microswitch: pressed from 0.5 N) and `WheelSensor` (a 20-slot wheel: counts up either way).
+  Noise and response are off by default; their figures match funground-circuits'. Example 28: a car that brakes
+  before a wall (PHY-16, FP-117, FP-ADR-0046).
+
 ### Behaviour change
 
 - **The honest model is core's** (FP-116, FP-ADR-0045). `Assumption`, `Explanation` and `Value` are
