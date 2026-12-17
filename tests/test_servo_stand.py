@@ -10,8 +10,8 @@ from funground_physics.learn import Gaps, LinearPolicy, ServoStand, run_episode
 from funground_physics.learn._servo_stand import EXACT
 
 ROOT = Path(__file__).resolve().parent.parent
-# a controller found by CEM while the stand-in was designed: it holds every start below
-HOLDS = [-4.47, -0.67, 2.36, -0.06]
+# a controller found by CEM (seed 0) on solids' parts (funground #60): it holds every start below
+HOLDS = [-19.12, -2.12, 2.6, 0.06]
 
 
 def still(observation):

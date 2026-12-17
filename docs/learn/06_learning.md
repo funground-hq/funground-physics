@@ -262,9 +262,9 @@ policy = cross_entropy(varied, generations=25, population=20, elite=5, episodes=
 ```
 
 **Predict:** a controller trained on the exact stand-in passes a test against each gap on its own. Does it pass with
-all of them at once? `python tools/servo_stand_gaps.py --each-gap` measured it (DD-017): 40 of 40 starts with any one
-gap, 4 of 40 with all of them. Trained with the gaps drawn afresh each episode (randomisation), CEM held 37 of 40
-starts at half the guessed gaps, against 26 for the exact-trained one.
+all of them at once? `python tools/servo_stand_gaps.py --each-gap` measured it (DD-017): 38 to 40 of 40 starts with
+any one gap, 1 of 40 with all of them. Trained with the gaps drawn afresh each episode (randomisation), CEM held 37
+of 40 starts with all the guessed gaps, against 1 for the exact-trained one.
 
 ## Step 5: bigger learners (example 18)
 

@@ -34,13 +34,16 @@ why randomisation matters before real hardware."
 **Done notes:**
 - **The stand-in's foot is a rocker.** On a flat foot, holding the servo still did as well as any controller: nothing
   to learn. A 40 mm rocker could not be balanced by any linear controller found; a 100 mm one can.
-- **Each gap alone is harmless; all together are not**: the exact-trained controllers hold 40 of 40 starts with any
-  one gap, 4 of 40 with all of them.
-- **Randomisation helps**: at half the guessed gaps, 37 of 40 starts against 26 (14 wins, 0 losses, p 0.00012). At
-  the full guesses, gaps on holds longer (30 wins, 10 losses, p 0.0022), but its median, 58.5 steps, is about what
-  holding still gets (56): neither copes. Which applies depends on the real gaps' sizes, unknown until week 3.
+- **The masses are solids' printed parts** (funground #60, d7f24bf: the ankle at the rocker circle's centre), as
+  coordination asked. Held still it falls (median 29 of 180 steps), so no top mass is needed.
+- **Each gap alone is nearly harmless; all together are not**: the exact-trained controllers hold 38 to 40 of 40
+  starts with any one gap, 1 of 40 with all of them.
+- **Randomisation helps**: with the full guessed gaps, 37 of 40 starts against 1 (39 wins, 0 losses, p 3.6e-12); at
+  half, 40 of 40 against 14 (26 wins, 0 losses, p 3e-08). It costs some steps on the exact stand-in (median 135.5
+  for the full-gaps learners). With the first, guessed masses the full-gaps result was weaker: neither coped (DD-017
+  keeps both).
 - A bug found on the way: with the play model's extra body, the body and the foot collided, and holding still
   "stood" with the gaps on. The stand-in's parts are now on a layer that ignores itself.
-- The masses differ from solids' printed parts in funground #59 (100% infill, a flat plate, an MG996R): DD-017
-  says how and why; nominal values move to solids' rocker foot once it exists.
+- An earlier solids foot (#59, and #60 before d7f24bf) put the ankle below the rocker circle's centre: it rights
+  itself, held still it survived pushes up to 800 mm/s, so it was not used (reported to coordination first).
 - Not done, and not asked: the policy-to-sketch tool (the outline's other physics piece).

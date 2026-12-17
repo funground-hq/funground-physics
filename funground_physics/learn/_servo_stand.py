@@ -6,7 +6,7 @@ servo at the ankle, tilting forwards and back only. Seen from the side, in 2D:
 
           ┌──┐  ◀── the lean sensor
           │  │
-          │  │  the body: one stiff printed piece, 22 cm tall
+          │  │  the body: one stiff printed piece, 22 cm tall; masses from solids' parts (funground #60)
           │  │
         ╭─●─╮  ◀── the ankle: an SG90 servo; the agent sets its angle, the body against the foot
        ╰─────╯  the foot: a rocker, its sole an arc of 10 cm radius, rolling on the table
@@ -58,6 +58,16 @@ UNTESTED = "simulation; real hardware not tested"
 def printed_grams(length_mm: float, width_mm: float, depth_mm: float) -> float:
     """A printed block's mass, from its outside size: volume × FILL × PLA's density."""
     return length_mm * width_mm * depth_mm / 1000 * FILL * PLA
+
+
+SOLIDS = "solids' printed parts, funground #60 (commit d7f24bf), at FILL; not weighed"
+# The stand-in's parts as solids printed them (funground #60, d7f24bf), at FILL: grams, and the centre of mass in
+# millimetres from the ankle, forward (x) and up (z), seen from the side. Each part sits at its centre of mass; its
+# own spread is not modelled, except the body's, which is a block.
+FOOT_PARTS = (("two runners", 7.8, 0.0, -85.8), ("deck", 4.7, 0.0, -74.5), ("hollow tower", 9.2, 0.0, -44.5),
+              ("SG90 bracket", 3.9, 5.5, -6.2),
+              ("SG90", SG90_GRAMS, 5.0, -0.1))     # the SG90's place: what #60's whole-figure centre leaves for it
+BODY_PART = ("body block", 48.9, 0.0, 95.3)        # 30 wide × 220 tall × 20 thick
 
 
 @dataclass(frozen=True)
@@ -119,7 +129,6 @@ class ServoStand(Environment):
 
     # the stand-in, in millimetres
     ROCKER = 100.0                          # mm: the foot's sole is an arc of this radius, centred on the ankle
-    ROCKER_GRAMS = 60.0                     # the rocker printed as a rim and spokes: a guess, not a weighed part
     BODY = (30.0, 220.0, 20.0)              # width, height, depth
     TOP = 0.0                               # grams: an extra weight at the top (none as built)
     FLOOR = 400.0
@@ -151,19 +160,22 @@ class ServoStand(Environment):
             self._phase = knobs_random.uniform(0, self.PULSE)
         k = self.knobs
         bw, bh, bd = self.BODY
-        self.foot_grams = (self.ROCKER_GRAMS + SG90_GRAMS) * k["mass"]
-        self.body_grams = printed_grams(bw, bh, bd) * k["mass"]
+        self.foot_grams = sum(part[1] for part in FOOT_PARTS) * k["mass"]
+        self.body_grams = BODY_PART[1] * k["mass"]
         self.top_grams = (self.TOP + SENSOR_GRAMS) * k["mass"]
         x, floor = self.width / 2, self.FLOOR
         world.line(0, floor, self.width, floor, friction=k["friction"])
         r = self.ROCKER
         world.ignore("stand-in")                 # its parts pass through each other: only the foot meets the table
-        self.foot = world.ball(x, floor - r, 2 * r, density=self.foot_grams / 1000 / (math.pi * (r / 1000) ** 2),
-                               friction=k["friction"], layer="stand-in")
+        # the rocker's sole is the shape that meets the table; its mass is in the parts, each at its own place
+        self.foot = world.ball(x, floor - r, 2 * r, density=1e-3, friction=k["friction"], layer="stand-in")
+        for _, grams, dx, dz in FOOT_PARTS:
+            self.foot.add_box(dx, -dz, 6, 6, density=self._density(grams * k["mass"], 6, 6))
         ankle = floor - r
-        self.body = world.box(x, ankle - 1 - bh / 2, bw, bh, density=self._density(self.body_grams, bw, bh),
+        up = BODY_PART[3]                                      # the body's centre, above the ankle
+        self.body = world.box(x, ankle - up, bw, bh, density=self._density(self.body_grams, bw, bh),
                               layer="stand-in")
-        self.body.add_box(0, -bh / 2 + 15, bw, 30, density=self._density(self.top_grams, bw, 30))
+        self.body.add_box(0, -bh / 2 + 5, 10, 10, density=self._density(self.top_grams, 10, 10))
         spec = SG90 if (k["servo_speed"], k["servo_torque"]) == (1.0, 1.0) else MotorSpec(
             SG90.name, SG90.stall_torque * k["servo_torque"], SG90.top_speed * k["servo_speed"], SG90.travel,
             SG90.volts, f"{SG90.source}; × {k['servo_torque']:.2f} torque and × {k['servo_speed']:.2f} speed, "
@@ -232,13 +244,13 @@ class ServoStand(Environment):
         return [
             Assumption("model", "simplified", f"{UNTESTED}: a 2D side view; the stand-in tilts forwards and back "
                        "only, and the gears' play is not modelled", (), self.name),
-            Assumption("model", "typical", f"the printed body weighs its outside volume × {FILL} (walls and infill) "
-                       f"× PLA's {PLA} g/cm³: {self.body_grams:.0f} g; the rocker is a guess for a rim and spokes, "
-                       f"{self.ROCKER_GRAMS:g} g, so the foot is {self.foot_grams:.0f} g with its SG90; the top "
-                       f"{self.top_grams:.0f} g with the sensor",
+            Assumption("model", "typical", f"the masses are {SOLIDS}: printed at {FILL} of solid (walls and infill) "
+                       f"in PLA at {PLA} g/cm³, the body {self.body_grams:.1f} g and the foot "
+                       f"{self.foot_grams:.1f} g with its runners, deck, tower, bracket and SG90; each part is a small "
+                       f"block at its centre of mass; the lean sensor adds {self.top_grams:.0f} g at the top",
                        (Value("fill", FILL), Value("PLA density", PLA, "g/cm³"),
-                        Value("body", self.body_grams, "g"), Value("rocker", self.ROCKER_GRAMS, "g"),
-                        Value("foot", self.foot_grams, "g"), Value("top", self.top_grams, "g")), self.name),
+                        Value("body", self.body_grams, "g"), Value("foot", self.foot_grams, "g"),
+                        Value("top", self.top_grams, "g")), self.name),
             Assumption("model", "typical", f"an SG90 weighs {SG90_GRAMS:g} g and the lean sensor {SENSOR_GRAMS:g} g",
                        (Value("SG90", SG90_GRAMS, "g"), Value("sensor", SENSOR_GRAMS, "g")), self.name),
             Assumption("model", "simplified" if self.gaps is None else "typical",
