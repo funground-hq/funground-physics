@@ -51,7 +51,8 @@ if you can cite them, or else mark it "unknown"."
 
 **Done notes:**
 - Recommendation: example-sized learners in the browser worker (estimated at about a minute or less); fair
-  comparisons and anything with PyTorch on the desktop; only long sweeps on a rented machine, measured first.
+  comparisons and PPO on the 3D figure on the desktop; only long sweeps on a rented machine, measured first.
+  (Revised 17 Dec for numpy PPO, FP-ADR-0048: PyTorch is out, so it no longer decides where anything trains.)
 - From public prices (AWS c7i.xlarge about $0.18 an hour; Hetzner CCX13 about €0.069 an hour), the computer time is
   cents. The real costs are the account and the set-up.
 - No code; no tests.
