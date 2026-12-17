@@ -4,8 +4,8 @@
 |---|---|
 | Dates | 2026-12-16 |
 | Goal | Fix `cross_entropy`'s choice of what to return, for every learner using it; try PPO on standing; then ask whether the body can stand at all |
-| Capacity | 11 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23; then FP-99, SIM-27 against its adopted line, on #24; then FP-100, a stepping explore, on #25; then FP-101, path step 1, on #26) |
-| Status | done, on branches; SIM-27 done against its adopted line; a scripted step cannot catch half the falls (FP-101) |
+| Capacity | 13 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23; then FP-99, SIM-27 against its adopted line, on #24; then FP-100, a stepping explore, on #25; then FP-101, path step 1, on #26; then FP-102, path step 4, on #27) |
+| Status | done, on branches; SIM-27 done against its adopted line; a scripted step cannot catch half the falls, on any body tried (FP-101, FP-102) |
 
 ## Stories
 
@@ -163,3 +163,24 @@ review
 - Per-leg actions (path step 2) were not needed: `Figure.pose` sets each leg.
 - Next, proposed: path step 4 (the body) before a learned step.
 - Tests: 2 new in `tests/test_stand.py`: the push length; one seed caught and one felled by the step.
+
+### FP-102 (SIM-30 path step 4): What-if bodies for a step (points: 2, explore)
+
+Scope, from coordination: "path step 4 (the body) ... an explore of what-ifs. Nothing gets adopted. Sweep the
+cheapest body changes one at a time ... For each, report the standing-still fall rate and whether the best scripted
+step then reaches at least half. Find the smallest change that does it, if one exists. Label all of it 'what-if, not
+the built figure' ... the note ends with a recommendation and a question for Samir."
+
+**Acceptance criteria**
+- [x] `tools/body_what_ifs.py`: 14 what-ifs one at a time (heel, foot width, leg spacing, torso mass and height,
+  servo speed) and 2 combinations; each says "what-if, not the built figure" in its lines
+- [x] for each: how often standing still falls, and the scripted step, picked again for that body, on seeds 1-40
+- [x] a result: none reaches half; the closest is feet 8 cm wide (11 of 28, and it never fells a stander). A 6 cm
+  heel leaves nothing to catch: standing still never falls.
+- [x] [DD-011](../design/DD-011-what-if-bodies-for-a-step.md) ends with a recommendation and a question for Samir
+
+**Design:** [DD-011](../design/DD-011-what-if-bodies-for-a-step.md) · **Status:** explored; stopped for review
+
+**Done notes:**
+- Nothing adopted; the figure as built is unchanged.
+- Tests: 1 new in `tests/test_stand.py`: a what-if body's lines say so, with traceable numbers.
