@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Dates | 2026-12-17 |
-| Goal | Compare four ways of doing one task, fairly: the same unseen starts, the cost of each counted, a difference only with a sign test; then learning in stages against learning directly; then the same seed, the same result, on every platform; then training steps a second, desktop and Pyodide |
-| Capacity | 7 points (coordination, 16 Dec: "SIM-11, the same task four ways, compared fairly", on #28; 17 Dec: "SIM-21, tasks in stages", on #29; then SIM-3, "same seed, same result", on #30; then SIM-5, "training steps per second", on #31) |
+| Goal | Compare four ways of doing one task, fairly: the same unseen starts, the cost of each counted, a difference only with a sign test; then learning in stages against learning directly; then the same seed, the same result, on every platform; then training steps a second, desktop and Pyodide; then search beside reward learning |
+| Capacity | 9 points (coordination, 16 Dec: "SIM-11, the same task four ways, compared fairly", on #28; 17 Dec: "SIM-21, tasks in stages", on #29; then SIM-3, "same seed, same result", on #30; then SIM-5, "training steps per second", on #31; then SIM-28, "search beside reward learning", on #32) |
 | Status | done, on branches; stopped for review |
 
 ## Stories
@@ -105,3 +105,35 @@ that Node/V8 is not a real browser page."
 - Found on the way: in Pyodide, a string returned to Node after the 5-run MuJoCo measure came back as zero bytes.
   The tool prints from Python instead; not investigated.
 - Tests: 2 new in `tests/test_steps_per_second.py`.
+
+### FP-107 (SIM-28): Search beside reward learning (points: 2)
+
+Scope, from coordination: "Pick the simplest 2D movement task you already have ... where the score is distance
+covered ... Solve it three ways: hand-written, a simple evolutionary search (with CEM as the baseline it extends), and
+reward learning, CEM-sized or PPO only if it runs in the cloud. Show one table: tries, score, time, and unseen seeds
+with sign tests fixed in advance."
+
+**Acceptance criteria**
+- [x] `tools/search_beside_reward.py`: `Crawler`, each seed with its own ground and body; by hand, random search,
+  CEM, a (4+17) evolution strategy extending CEM, and PPO (it runs in the cloud, on the CPU)
+- [x] one table: episodes and agent steps before the test, computer time, median distance on unseen seeds 1-40
+- [x] learners trained 5 times each, scored by the median of the 5; two-sided sign tests at 0.05 / 6, fixed before
+  the run
+- [x] [DD-015](../design/DD-015-search-beside-reward-learning.md): the results and what is not claimed
+
+**Design:** [DD-015](../design/DD-015-search-beside-reward-learning.md) · **Status:** done; stopped for review
+
+**Done notes:**
+- PPO > CEM > ES on every one of the 40 starts (p 1.8e-12 each). PPO also beats the hand-written rhythm (39 of 40).
+  Median distance: PPO 736 px, CEM 278, by hand 80, ES 46.
+- PPO took five times CEM's computer time for the same number of agent steps (426 s against 86 s).
+- The simple evolution strategy lost to the CEM it extends: 3 of its 5 runs stalled. Reported as fixed in advance;
+  not tuned afterwards.
+- Added the same day, at coordination's request (SIM-28's done line names it): pure random search at CEM's budget.
+  It covers 201 px on the median start: better than ES (35 of 40), worse than CEM (37 of 40). The threshold became
+  0.05 / 10; every earlier verdict stands, and the re-run gave every earlier distance again to the pixel.
+- Backlog: FP-108, FP-106's zero-byte string in Pyodide, as a bug note (not investigated).
+- Re-run 17 Dec with numpy PPO (`tools/_ppo.py`), after Samir's Q-P1 answer, "Keep PyTorch out" (FP-ADR-0048). The
+  searches came out the same to the pixel. PPO: 732 px on the median start (Stable-Baselines3: 736); it still beats
+  every other way, on at least 38 of 40 starts; about twice CEM's computer time (184 s against 85 s).
+- Tests: 5 new in `tests/test_search_beside_reward.py`.
