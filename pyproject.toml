@@ -22,7 +22,6 @@ Documentation = "https://github.com/funground-hq/funground-physics/tree/main/doc
 dev = ["pytest>=8", "pillow>=11", "gymnasium>=1.0", "numpy>=2", "mujoco-core>=4.1,<5", "manifold3d>=3"]
 three = ["mujoco-core>=4.1,<5", "numpy>=2"]       # 3D: pip install funground-physics[three]
 learn = ["gymnasium>=1.0", "numpy>=2"]           # only for as_gymnasium(); the built-in learners need neither
-ppo = ["stable-baselines3>=2.3", "gymnasium>=1.0", "numpy>=2"]   # desktop only: PyTorch, about 4 GB (FP-97)
 
 [tool.setuptools]
 packages = ["funground_physics", "funground_physics.learn", "funground_physics.three"]
