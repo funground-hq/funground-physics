@@ -129,7 +129,7 @@ def after_update(world, built, steps: int) -> None:
                 f"touches: the lighter one may shake or sink in", [Value("ratio", ratio)], subject(heavy),
                 world.steps))
     for joint in world._joints:
-        if joint.motor not in ("angle", "speed"):
+        if joint.motor not in ("angle", "speed") or getattr(joint, "_driven", False):    # a servo says it itself
             continue
         full = abs(joint.force) >= 0.999 * joint.strength
         watch._saturated[joint] = watch._saturated.get(joint, 0) + steps if full else 0

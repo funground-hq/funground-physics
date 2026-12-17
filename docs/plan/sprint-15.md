@@ -44,3 +44,43 @@ one problem, **so that** I can see what each one knows and why the trained one w
 - Tests: `tests/test_balance_three_ways.py`, 7.
 - "In Play" is not here: Play does not exist yet. The sketch is the desktop version; the page says so.
 - The hand cannot be tested; the verdict's logic is, with made-up hand results.
+
+### FP-90 (PHY-13): Motors and servos with real limits (points: 2)
+
+Scope, from the queue row ("A top speed and torque from a datasheet, labelled as such, and stalling under
+overload"):
+1. A motor or servo has a stall torque, a top speed and (a servo) a travel, from a named datasheet.
+2. Its torque falls with its speed; a servo turns to a target within its travel; overloaded, it stalls and says so.
+3. Every number is an ADR-P3 line saying its source, labelled `datasheet`, `typical` or `simplified`, in 2D and 3D.
+
+**As** a learner building an arm, **I want** the servo I can buy, with its limits, **so that** what works on screen
+works on my desk, and I can predict when it will not.
+
+**Acceptance criteria**
+- [x] `funground_physics.motors`: `MotorSpec` (from a sheet's kgf·cm and s/60°), `Motor` (power -1 to 1),
+  `Servo` (target, travel, `arrived`, `stalled`); `SG90` and `MG996R` from TowerPro's sheets
+- [x] `world.servo(...)` and `world.motor(...)` in 2D and 3D
+- [x] torque available falls in a straight line from the stall torque at rest to none at the top speed
+- [x] a stall is reported once as a diagnostic; the 3D "motor at full strength" line is not doubled for it
+- [x] `world.assumptions()` gives each part's source, travel and simplifications; every line is traceable
+- [x] [example 25](../../examples/25_servos.py): SG90 and MG996R lift one load; the page predicts where the
+  small one's arm sinks to
+
+**Design:** [FP-ADR-0037](../adr/0037-a-real-motor-drives-a-plain-hinge.md) · **Status:** done, on its own branch
+
+**Done notes:**
+- Measured (example 25, 0.3 kg on a 15 cm, 60 g arm, which need 0.485 N·m held level): the MG996R holds 45° using
+  0.343 N·m (0.485 × cos 45°); the SG90 stalls and sinks to 68.7° below level, where cos⁻¹(0.177 ÷ 0.485) puts it.
+  The same set-up in 3D sinks the MG996R under 0.8 kg to within a degree of its prediction.
+- A free SG90 motor reaches 600 °/s, its top speed, and no faster.
+- Sheets differ: copies of TowerPro's own sheets give the SG90 1.8 kgf·cm and 0.1 s/60°, and the MG996R 9.4 kgf·cm,
+  0.17 s/60° and ±60° of travel, at 4.8 V; sellers' sheets give other numbers (an SG90 at 1.2 kgf·cm, an MG996R
+  at 0.19 s/60° and 180°). The module and the learn chapter say so.
+- Coordination's review asked whether the figures were read from a datasheet file. They were not: a web search
+  quoted copies of TowerPro's sheets, and fetching the PDFs failed (their hosts are outside this session's
+  network). So SG90 and MG996R are labelled `typical`, "as commonly published; not yet checked against a datasheet
+  file". A part a learner checks against its own sheet is labelled `datasheet` (tested). Coordination has put
+  "check the servo figures" on Samir's list.
+- Found: a 300 g weight welded to a 15 g arm rings by ±2° in Box2D (the weld goes soft); a 60 g arm does not.
+- Tests: `tests/test_motors.py`, 11. The whole suite: 320 passed, 20 skipped without core (after merging FP-89's fix); 335 passed, 2 skipped with
+  PR #40's clock.

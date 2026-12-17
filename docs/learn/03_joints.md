@@ -50,6 +50,28 @@ for joint in list(links):
         joint.remove()
 ```
 
+## Real motors: a datasheet's limits
+
+A plain motor has any speed you ask, up to its `strength`. A real one has two limits on its datasheet: a **top
+speed** (how fast it turns with nothing to move) and a **stall torque** (the most turning force it has, held
+still). The faster it turns, the less force it has left: none at all at its top speed.
+
+```python
+from funground_physics.motors import SG90
+
+servo = world.servo(arm, None, x, y, SG90)    # a hinge driven as an SG90 micro servo drives it
+servo.target = -45                            # degrees: a servo turns there by itself, within its travel
+servo.stalled                                 # True when its load needs more than its stall torque
+```
+
+A **servo** is a motor with its own controller: give it an angle. Its **travel** is the angles it can reach.
+Asked to hold more than its stall torque, it **stalls**: it stops short, or is pushed back, and
+`world.problems()` says so. `world.assumptions()` says where each number came from.
+The SG90 and MG996R included here are
+TowerPro's figures as commonly published, labelled *typical*: sheets differ between sellers, so check yours.
+[Example 25](../../examples/25_servos.py) lifts one weight with a small servo and a big one: predict where the
+small one's arm ends up before you run it.
+
 ## A car, step by step
 
 ```

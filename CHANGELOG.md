@@ -23,6 +23,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- Motors and servos with real limits: `world.servo(...)` and `world.motor(...)` in 2D and 3D, with a datasheet's
+  stall torque, top speed and travel (SG90 and MG996R included); an overloaded servo stalls and says so
+  ([example 25](examples/25_servos.py), FP-90).
 - A second 3-hour path on the learner ladder: balance a pole by hand, with a PID controller, then trained, all on
   the same starts ([example 24](examples/24_balance_three_ways.py), FP-89).
 - Controllers: `funground_physics.control` has on-off, proportional and PID, each keeping its error step by

@@ -647,6 +647,29 @@ class World(FixedClock):
         """Let `a` slide along an axis (limits in metres)."""
         return self._join("slider", a, b, point, axis, limits, motor, strength, damping)
 
+    def servo(self, a: Body, b: Body | None, point, spec, axis=(0, 1, 0), name: str | None = None):
+        """A hinge driven as a real servo drives it (FP-90): `spec`'s top speed and stall torque, and its travel
+        as hard stops. Set `servo.target` in degrees. See funground_physics.motors."""
+        from ..motors import Servo
+        joint = self.hinge(a, b, point, axis, limits=spec.travel, motor="speed", strength=spec.stall_torque,
+                           damping=0.0)
+        joint._driven = True
+        return Servo(self, joint, spec, name)
+
+    def motor(self, a: Body, b: Body | None, point, spec, axis=(0, 1, 0), name: str | None = None):
+        """A hinge turned by a real motor (FP-90): set `motor.power` from -1 to 1."""
+        from ..motors import Motor
+        joint = self.hinge(a, b, point, axis, motor="speed", strength=spec.stall_torque, damping=0.0)
+        joint._driven = True
+        return Motor(self, joint, spec, name)
+
+    def _drive_set(self, drive, speed: float, torque: float) -> None:
+        drive.hinge.target = speed
+        engine.set_force_limit(self._ensure(), drive.hinge, torque)
+
+    def _drive_torque(self, drive) -> float:
+        return drive.hinge.force
+
     def ball_joint(self, a: Body, b: Body | None, point, *, damping: float = 0.05) -> Joint:
         """Let `a` turn every way about `point`, like a shoulder."""
         return self._join("ball", a, b, point, (0, 0, 1), None, None, 0.0, damping)
@@ -672,7 +695,7 @@ class World(FixedClock):
     def assumptions(self) -> list:
         """What this world leaves out, a line each (honest.Assumption): the world's own first (soft contact, the
         step size, how it is drawn, numbers nobody gave), then each body's (how it collides, what it weighs)."""
-        return _honest3d.world_lines(self)
+        return _honest3d.world_lines(self) + [line for drive in self._drives for line in drive.lines()]
 
     # ---- time
     def close(self) -> None:

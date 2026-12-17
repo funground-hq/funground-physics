@@ -35,6 +35,7 @@ class FixedClock:
         self._own_alpha = 1.0
         self._scene_clock = None        # core's Clock, once joined (FP-85)
         self.on_step = None             # called before every fixed step: a controller's place (FP-88)
+        self._drives = []               # motors and servos with real limits, driven every fixed step (FP-90)
 
     @property
     def _alpha(self) -> float:
@@ -99,14 +100,19 @@ class FixedClock:
         return steps
 
     def _hooked_step(self, remember: bool = False) -> None:
-        """One fixed step, with `on_step` first (FP-88): thrust and twist given in on_step act for this step only."""
-        if self.on_step is None:
-            self._step(remember=remember)
-            return
-        self.on_step()
+        """One fixed step: motors and servos set their speed and torque (FP-90), then `on_step` (FP-88), then the
+        step. Thrust and twist given in on_step act for this step only."""
+        h = self._step_size
+        for drive in self._drives:
+            drive._before(h)
+        if self.on_step is not None:
+            self.on_step()
         self._step(remember=remember)
-        for body in self._bodies:
-            body._clear_pending()
+        for drive in self._drives:
+            drive._after(h)
+        if self.on_step is not None:
+            for body in self._bodies:
+                body._clear_pending()
 
     # ---- a domain of core's simulation clock (FP-85; core's ADR-P2)
     @property

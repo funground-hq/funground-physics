@@ -248,6 +248,26 @@ class World(FixedClock):
         native = self._engine.hinge(nb, na, *self._point_m(x, y), collide, **options)
         return self._keep_joint(Hinge(self, native, a, b))
 
+    def servo(self, a: Body, b: Body | None, x: float, y: float, spec, name: str | None = None):
+        """A hinge at (x, y) driven as a real servo drives it (FP-90): `spec`'s top speed and stall torque, and its
+        travel as hard stops. Set `servo.target` in degrees, clockwise. See funground_physics.motors."""
+        from .motors import Servo
+        hinge = self.hinge(a, b, x, y, motor_speed=0.0, strength=spec.stall_torque, limits=spec.travel)
+        return Servo(self, hinge, spec, name)
+
+    def motor(self, a: Body, b: Body | None, x: float, y: float, spec, name: str | None = None):
+        """A hinge at (x, y) turned by a real motor (FP-90): set `motor.power` from -1 to 1."""
+        from .motors import Motor
+        hinge = self.hinge(a, b, x, y, motor_speed=0.0, strength=spec.stall_torque)
+        return Motor(self, hinge, spec, name)
+
+    def _drive_set(self, drive, speed: float, torque: float) -> None:
+        drive.hinge.motor_speed = speed
+        drive.hinge.strength = torque
+
+    def _drive_torque(self, drive) -> float:
+        return drive.hinge.torque
+
     def spring(self, a: Body, b: Body | None, ax: float, ay: float, bx: float, by: float, *, stiffness: float = 3.0,
                damping: float = 0.2, length: float | None = None, collide: bool = True) -> Spring:
         """A spring from (ax, ay) on a to (bx, by) on b (or on the world, if b is None).
@@ -366,7 +386,7 @@ class World(FixedClock):
     def assumptions(self) -> list:
         """What this world leaves out, a line each (honest.Assumption): soft contact, the step size, how it is
         drawn, and numbers nobody gave. Every 2D body collides as exactly what is drawn, so bodies add none."""
-        return _honest2d.world_lines(self)
+        return _honest2d.world_lines(self) + [line for drive in self._drives for line in drive.lines()]
 
     # ---- time
     def step(self) -> None:
