@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Dates | 2026-12-17 |
-| Goal | Compare four ways of doing one task, fairly: the same unseen starts, the cost of each counted, a difference only with a sign test; then learning in stages against learning directly |
-| Capacity | 4 points (coordination, 16 Dec: "SIM-11, the same task four ways, compared fairly", on #28; 17 Dec: "SIM-21, tasks in stages", on #29) |
+| Goal | Compare four ways of doing one task, fairly: the same unseen starts, the cost of each counted, a difference only with a sign test; then learning in stages against learning directly; then the same seed, the same result, on every platform |
+| Capacity | 6 points (coordination, 16 Dec: "SIM-11, the same task four ways, compared fairly", on #28; 17 Dec: "SIM-21, tasks in stages", on #29; then SIM-3, "same seed, same result", on #30) |
 | Status | done, on branches; stopped for review |
 
 ## Stories
@@ -55,3 +55,31 @@ unseen seeds, with a sign test."
 - Why: generations spent on easy stages are not spent on the hard one, and the gate can stall (3 of 20 runs never
   reached stage 3).
 - Tests: 4 new in `tests/test_stages.py`.
+
+### FP-105 (SIM-3): Same seed, same result (points: 2)
+
+Scope, from coordination: "SIM-3: same seed, same result. Run an environment on core's Clock on Linux and in the
+browser (Pyodide ...), check they agree, add it to CI, and write up the Windows note."
+
+**Acceptance criteria**
+- [x] `tools/same_seed.py`: fingerprints of a World, Balance on core's Clock and by `step()`, a learner's weights
+  and Reach3D on core's Clock; `--write` makes the reference, `--diverge` finds the first number that differs
+- [x] `node tools/same_seed.mjs`: the same runs in Pyodide, against the same reference (in `ci/run_checks.sh --browser`)
+- [x] Linux, Windows and Pyodide agree bit for bit on every 2D run and the learner; the 3D run is marked bound to the machine
+- [x] CI runs it on Linux, Windows and macOS, Python 3.12 and 3.13; `tests/test_same_seed.py`
+- [x] the Windows note, in [DD-014](../design/DD-014-same-seed-same-result.md)
+- [x] [FP-ADR-0041](../adr/0041-numbers-read-back-and-random-draws-come-from-exact-arithmetic.md)
+
+**Design:** [DD-014](../design/DD-014-same-seed-same-result.md) · **Status:** done; stopped for review
+
+**Done notes:**
+- At first Pyodide differed from Linux on every run. The maths library's `sin`, `cos`, `atan2`, `tanh` and `log`
+  round differently in the last bit on a few per cent of inputs (glibc against musl). They now come from
+  `_exact` (fdlibm in plain Python) wherever they touch physics or learning, reading back included.
+- After that, Linux, Windows and Pyodide agree on every 2D run and the learner. MuJoCo does not: its own C code
+  calls the C library, and Windows, Pyodide and GitHub's Linux runners each give their own 3D digest. 3D runs
+  replay on the machine that made them, and the test checks that.
+- Found on the way: core does not ship `funground._simulation` (its `pyproject.toml` does not list it), so CI's
+  installed funground had no Clock and every Clock test skipped there. CI copies core's folder in until core
+  ships it; reported to coordination.
+- Tests: 5 new in `tests/test_same_seed.py`.

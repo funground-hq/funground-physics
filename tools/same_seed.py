@@ -12,7 +12,7 @@ The runs, each from a fixed seed, with nothing read from the clock on the wall:
   balance step    the same, by step() and reset(): the same numbers as on the clock (SIM-1's contract)
   learned         the cross-entropy method, 3 generations of 10, on Balance: its weights
   reach3d clock   Reach3D (MuJoCo) on core's Clock, 100 agent steps (only where MuJoCo is installed); bound to
-                  the platform: MuJoCo's C code uses the platform's maths library, so this one may differ elsewhere
+                  the machine: MuJoCo's C code uses the C maths library, so this one may differ on another machine
 
 Each digest is the first 16 hex digits of SHA-256 over the run's numbers written exactly (`repr` of a float gives
 back the same bits). Two machines agree when every digest is equal: the same bits, not "close enough".
@@ -138,8 +138,9 @@ def diverge(mine: dict, theirs: dict) -> dict:
     return out
 
 
-# MuJoCo's C code takes sin, cos and the like from the platform's maths library, which rounds differently in the
-# last bit from one platform to another (FP-105): its runs are the same on one platform, not across platforms.
+# MuJoCo's C code takes sin, cos and the like from the C maths library, which rounds differently in the last bit
+# from one platform to another, and even between two Linux x86-64 machines with the same glibc (FP-105, DD-014):
+# its runs replay on the machine that made them, not across machines.
 PLATFORM_BOUND = ("reach3d clock",)
 
 
@@ -154,7 +155,13 @@ if __name__ == "__main__":
         theirs = json.loads(Path(sys.argv[sys.argv.index("--diverge") + 1]).read_text(encoding="utf-8"))
         print(json.dumps(diverge(traces(mujoco="reach3d clock" in theirs), theirs), indent=1))
         sys.exit(0)
+    import platform
     mine = fingerprints()
+    cpu = platform.processor()
+    if Path("/proc/cpuinfo").exists():       # Linux names its processor here, not in platform.processor()
+        cpu = next((line.split(":", 1)[1].strip() for line in open("/proc/cpuinfo") if line.startswith("model name")),
+                   cpu)
+    print(platform.system(), platform.machine(), cpu, "Python", platform.python_version())
     print(json.dumps(mine, indent=1))
     if "--write" in sys.argv:
         REFERENCE.write_text(json.dumps(mine, indent=1) + "\n", encoding="utf-8")
@@ -163,5 +170,5 @@ if __name__ == "__main__":
         differ, bound = compare(mine, json.loads(REFERENCE.read_text(encoding="utf-8")))
         print("same as the reference" if not differ else f"DIFFERENT from the reference: {differ}")
         if bound:
-            print(f"bound to the platform, and different here (expected off Linux x86-64): {bound}")
+            print(f"bound to the machine, and different here (expected on another machine): {bound}")
         sys.exit(1 if differ else 0)
