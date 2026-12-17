@@ -19,6 +19,7 @@ import random
 from collections.abc import Callable, Sequence
 
 from ._honest_learn import tracked
+from .._exact import gauss as _gauss, tanh as _tanh
 from ._spaces import Box, Discrete
 
 
@@ -53,7 +54,7 @@ class LinearPolicy:
             return max(range(self.outputs), key=lambda k: sums[k])
         actions = []
         for s, lo, hi in zip(sums, self.action_space.low, self.action_space.high):
-            actions.append(lo + (math.tanh(s) + 1) / 2 * (hi - lo))
+            actions.append(lo + (_tanh(s) + 1) / 2 * (hi - lo))
         return actions
 
     def save(self, path: str) -> None:
@@ -95,7 +96,7 @@ def random_search(env, tries: int = 100, episodes: int = 3, spread: float = 1.0,
     rng = random.Random(seed)
     best, best_score = LinearPolicy.for_env(env), -math.inf
     for i in range(tries):
-        candidate = LinearPolicy.for_env(env, [rng.gauss(0, spread) for _ in range(best.size)])
+        candidate = LinearPolicy.for_env(env, [_gauss(rng, 0, spread) for _ in range(best.size)])
         score = evaluate(env, candidate, episodes, seed=1000)
         if score > best_score:
             best, best_score = candidate, score
@@ -113,7 +114,7 @@ def hill_climb(env, rounds: int = 100, episodes: int = 3, step: float = 0.5, see
     best_score = evaluate(env, best, episodes, seed=1000)
     stuck = 0
     for i in range(rounds):
-        candidate = LinearPolicy.for_env(env, [w + rng.gauss(0, step) for w in best.weights])
+        candidate = LinearPolicy.for_env(env, [w + _gauss(rng, 0, step) for w in best.weights])
         score = evaluate(env, candidate, episodes, seed=1000)
         if score > best_score:
             best, best_score, stuck = candidate, score, 0
@@ -146,7 +147,7 @@ def cross_entropy(env, generations: int = 20, population: int = 30, elite: int =
         seeds = 1000 + g * 7
         scored = []
         for _ in range(population):
-            weights = [rng.gauss(m, s) for m, s in zip(mean, sd)]
+            weights = [_gauss(rng, m, s) for m, s in zip(mean, sd)]
             policy = LinearPolicy.for_env(env, weights)
             scored.append((evaluate(env, policy, episodes, seed=seeds), weights))
         scored.sort(key=lambda item: item[0], reverse=True)

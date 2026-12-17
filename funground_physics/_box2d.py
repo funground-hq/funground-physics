@@ -14,6 +14,9 @@ from dataclasses import dataclass
 import gc
 
 import box2d
+from box2d._checked import ffi, lib
+
+from ._exact import atan2 as _atan2, cos_sin_radians
 
 SUBSTEPS = 4                       # Box2D v3's usual trade of speed for accuracy
 MAX_POLYGON_POINTS = 8             # Box2D's B2_MAX_POLYGON_VERTICES
@@ -119,7 +122,7 @@ class Engine:
     def new_body(self, kind: str, x: float, y: float, angle: float, bullet: bool = False):
         builder = self.native.new_body()
         builder = {"dynamic": builder.dynamic, "static": builder.static, "kinematic": builder.kinematic}[kind]()
-        builder = builder.position(x, y).rotation(angle)
+        builder = builder.position(x, y).rotation(_rotation(angle))
         if bullet:
             builder = builder.bullet()
         return builder.build()
@@ -212,7 +215,7 @@ class Engine:
 
 
 def _relative_angle(a, b) -> float:
-    return b.rotation - a.rotation
+    return _angle(b) - _angle(a)
 
 
 # ---- reading and writing one native body (so _world2d never touches a box2d object's attributes)
@@ -221,14 +224,27 @@ def is_valid(thing) -> bool:
     return thing.is_valid
 
 
+def _rotation(angle: float):
+    """A Box2D rotation from radians, its cos and sin the same bits everywhere (FP-105): box2d-python's own Rot
+    takes them from the platform's maths library, which rounds differently in Pyodide and on Windows."""
+    c, s = cos_sin_radians(angle)
+    return ffi.new("b2Rot*", {"c": c, "s": s})
+
+
+def _angle(body) -> float:
+    """A body's angle in radians, read with fdlibm's atan2 (FP-105), not the platform's."""
+    r = lib.b2Body_GetRotation(body._body_id)
+    return _atan2(r.s, r.c)
+
+
 def get_pose(body) -> tuple[float, float, float]:
     p = body.position
-    return p.x, p.y, body.rotation
+    return p.x, p.y, _angle(body)
 
 
 def set_pose(body, x: float, y: float, angle: float) -> None:
     body.position = (x, y)
-    body.rotation = angle
+    body.rotation = _rotation(angle)
     body.awake = True
 
 
