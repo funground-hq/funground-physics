@@ -268,6 +268,22 @@ of 40 starts with all the guessed gaps, against 0 for the exact-trained one. But
 held 15 of 40 on the exact stand-in: drawing the gaps' size too (`Gaps.drawn_scale(0, 1)`) held 40 of 40 there and
 34 of 40 at the full guesses. The real gaps may be smaller than the guesses, so train for any size up to them.
 
+### Taking the controller out of the simulation
+
+A trained stand-in controller is 4 numbers. `export` writes them to a plain file, with what goes in and comes out and
+in which units; `Controller` runs the file with plain Python, no physics engine, and gives the simulation's servo
+angles to the last bit (FP-114). *Simulation; real hardware not tested.*
+
+```python
+from funground_physics.stand_in_controller import Controller
+
+controller = Controller.load("examples/controllers/stand_in.json")
+controller.step(lean=2.0, lean_speed=-10.0)      # degrees and °/s in; the servo angle out, in degrees
+```
+
+The file says it decides 30 times a second. A board link plugs in through `tick(controller, link)`: the link gives
+the newest reading it already has and takes the servo angle, and neither waits.
+
 ## Step 5: bigger learners (example 18)
 
 A linear policy can only learn simple rules. The 3D arm (example 19) shows its limit: each joint's best

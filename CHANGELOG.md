@@ -32,6 +32,12 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `funground_physics.stand_in_controller`: a trained stand-in controller as a plain JSON file (weights, units,
+  scaling, 30 decisions a second), and `Controller`, which runs it with no physics engine and gives the
+  simulation's servo angles bit for bit. `Link` and `tick` are the seam for the board link: neither waits.
+  `examples/controllers/stand_in.json` is one trained with the gaps' size drawn per episode too, so it holds on
+  the exact stand-in and at the full guessed gaps. Simulation; real hardware not tested
+  (FP-114, FP-ADR-0044).
 - `ServoStand` and `Gaps` in `funground_physics.learn`: the 3-week outline's one-servo stand-in (a printed body on
   an SG90, on a rocker foot), and the gaps to real hardware as knobs drawn per episode by the seed.
   `tools/servo_stand_gaps.py` trains CEM with the gaps off and on and tests both with them on. Simulation; real
