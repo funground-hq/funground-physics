@@ -32,6 +32,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- The learner ladder for learning agents, [docs/learn/ladder/learning/](docs/learn/ladder/learning/README.md): 30
+  minutes, 3 hours and 3 days, with every snippet run by the tests (FP-111).
 - `YourEnvironment`, `Score` and `Ends` in `funground_physics.learn`: an environment from a scene function and four
   named parts (what the agent sees, what it can do, how it is scored, when it ends), no subclass; the score's
   sentence must give every number it quotes. Example 28 keeps a ball in a cup (FP-109, FP-ADR-0042).
