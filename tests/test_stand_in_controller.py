@@ -44,7 +44,7 @@ def test_the_runner_gives_the_simulations_servo_angles_bit_for_bit(gaps):
     env = ServoStand(gaps=gaps)
     policy = LinearPolicy.for_env(env, controller.weights)
     decisions = 0
-    for seed in (1, 2, 3, 7):
+    for seed in (1, 2, 3, 4, 5, 6, 7, 8):                   # with the gaps off it falls sooner: 8 episodes, not 4
         readings, asked = recorded(env, policy, seed)
         controller.reset()
         out = [controller.step(lean, speed) for lean, speed in readings]
