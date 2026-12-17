@@ -56,7 +56,7 @@ print(evaluate(env, policy))                # 500.0: a perfect score
 | 07 – 09 games | platformer · pinball · slingshot |
 | 10 – 12 3D | first 3D world · 3D-printable parts from Manifold · robot arm |
 | 13 – 19 learning | balance by hand · write a controller · train with CEM · Q-learning · your own environment · Gymnasium · reaching in 3D |
-| 20 – 23 exploring | print and drop · change one value · predict, run, explain · on-off, P and PID controllers |
+| 20 – 24 exploring | print and drop · change one value · predict, run, explain · on-off, P and PID controllers · balance three ways |
 
 ## Develop
 
@@ -73,7 +73,7 @@ git clone https://github.com/funground-hq/funground-physics && cd funground-phys
 # on Linux first: sudo apt-get install libcairo2-dev pkg-config python3-dev   (pycairo is built there)
 python -m pip install "funground @ git+https://github.com/funground-hq/funground@main"   # FunGround 0.3 (main)
 python -m pip install -e ".[dev]"           # Python 3.12 or newer
-python -m pytest                            # 320 tests, about 30 s
+python -m pytest                            # 328 tests, about 30 s
 python tools/record_example.py examples/08_pinball.py out.gif 4     # record without a window
 ```
 

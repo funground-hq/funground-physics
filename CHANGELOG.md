@@ -23,6 +23,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- A second 3-hour path on the learner ladder: balance a pole by hand, with a PID controller, then trained, all on
+  the same starts ([example 24](examples/24_balance_three_ways.py), FP-89).
 - Controllers: `funground_physics.control` has on-off, proportional and PID, each keeping its error step by
   step; `world.on_step` runs your code before every fixed step; [example 23](examples/23_controllers.py) plots
   the three (FP-88).
