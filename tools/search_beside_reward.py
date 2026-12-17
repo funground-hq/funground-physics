@@ -1,7 +1,7 @@
 """SIM-28 (FP-107): search beside reward learning, on one 2D movement task. Crawl right: by hand, random search,
 CEM, an evolution strategy that extends CEM, and PPO.
 
-    python tools/search_beside_reward.py            # everything; PPO needs Stable-Baselines3 and PyTorch
+    python tools/search_beside_reward.py            # everything; PPO is tools/_ppo.py, numpy (no PyTorch)
     python tools/search_beside_reward.py --no-ppo   # PPO's row says "not run"
 
 Everything below was fixed before the comparison was run.
@@ -22,8 +22,10 @@ Preparing uses seeds from 1000: tuning 1000-1009, learners' episodes 1000 onward
             (CEM throws them away and keeps only their mean), and the spread grows or shrinks by the one-fifth rule
             (CEM refits it to the best 4). The same linear policy and the same number of episodes a generation as
             CEM: 17 new plus 4 survivors, each played on that generation's 2 seeds, so 42, as CEM's 20 + its best.
-  PPO       reward learning: Stable-Baselines3's PPO, a small neural network that learns from every step's reward,
-            not only each episode's total. It gets as many agent steps as CEM used (CEM's median over its runs).
+  PPO       reward learning: PPO, a small neural network that learns from every step's reward, not only each
+            episode's total. It gets as many agent steps as CEM used (CEM's median over its runs). First run with
+            Stable-Baselines3; since 17 Dec it is tools/_ppo.py, numpy, with SB3's settings (FP-ADR-0048). Each
+            run's first episode is seed 100000 + 10000 × run, and the rest follow on from it.
 
 CEM and ES only see each episode's total: they are searches. PPO uses every step's reward: it is reward learning.
 
@@ -160,18 +162,14 @@ def learned(way):
 
 
 def ppo(budget):
-    from stable_baselines3 import PPO
+    from _ppo import PPO
     policies = []
     for run in RUNS:
-        env = Crawl("PPO", unseeded_from=100000 + run * 10000)
-        model = PPO("MlpPolicy", env.as_gymnasium(), n_steps=1024, batch_size=256, seed=run, verbose=0, device="cpu")
-        model.learn(total_timesteps=budget)
-
-        def act(observation, model=model):
-            import numpy as np
-            action, _ = model.predict(np.array(observation, dtype=np.float32), deterministic=True)
-            return [float(a) for a in action]
-        policies.append(act)
+        first = 100000 + run * 10000
+        model = PPO(lambda first=first: Crawl("PPO", unseeded_from=first + 1), n_envs=1, first_seed=first, seed=run,
+                    n_steps=1024, batch=256, processes=False)     # in this process, so its steps are counted
+        model.learn(budget)
+        policies.append(model.act)
     return policies, f"{budget:,} agent steps a run, 5 runs"
 
 
@@ -202,7 +200,7 @@ def main():
     budget = None
     if with_ppo:
         try:
-            import stable_baselines3  # noqa: F401
+            import numpy  # noqa: F401
         except ImportError:
             with_ppo = False
     if with_ppo:
