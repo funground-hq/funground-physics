@@ -7,6 +7,11 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Behaviour change
 
+- **The honest model is core's** (FP-116, FP-ADR-0045). `Assumption`, `Explanation` and `Value` are
+  `funground.core_contracts`' own classes when FunGround is installed (FunGround from main), and `traceable()` is
+  core's `untraced()`. Without FunGround, a copy of core's module gives the same lines. With FunGround installed,
+  `import funground_physics` now loads it (about 0.1 s).
+
 - **`cross_entropy` returns what it learned, not a lucky early sample** (FP-96). It now compares on the same seeds:
   each generation re-plays the best so far, and at the end the best and the final mean each play 10 more
   episodes (seeds 1500 to 1509, `check=`) and the better is returned. Training plays a few more episodes, and

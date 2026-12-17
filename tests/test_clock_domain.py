@@ -1,6 +1,6 @@
 """FP-85: a physics world as a domain of core's simulation clock (core's ADR-P2, funground PR #40).
 
-The tests run against core's own Clock when funground has it (`funground._simulation`, PR #40), and always against
+The tests run against core's own Clock (`funground.core_contracts.Clock`, funground #48 and ADR-013), and against
 a stand-in that keeps ADR-P2's contract: add(domain); h and t = n × h; each step calls every domain's
 advance_to(t), then publish(); tick(frame) runs at most 8 steps and sets alpha; pause(), resume() and step().
 """
@@ -65,8 +65,8 @@ class StandIn:
 
 
 def core_clock(step=H):
-    simulation = pytest.importorskip("funground._simulation", reason="core's Clock is funground PR #40, not merged")
-    return simulation.Clock(step=step)
+    contracts = pytest.importorskip("funground.core_contracts", reason="needs FunGround from main (funground #48)")
+    return contracts.Clock(step=step)
 
 
 CLOCKS = [pytest.param(StandIn, id="stand-in"), pytest.param(core_clock, id="core")]
@@ -127,8 +127,6 @@ def test_a_joined_world_resets_with_its_clock_and_not_on_its_own(make):
     clock.tick(H * 3)
     with pytest.raises(RuntimeError, match="reset the clock, which resets every world on it"):
         w.reset()
-    if not hasattr(clock, "reset"):
-        pytest.skip("core's Clock has no reset() yet (an ADR-P2 question with core)")
     clock.reset()
     assert w.steps == 0 and w.time == 0.0 and w.state_hash() == start
 

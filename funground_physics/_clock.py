@@ -9,7 +9,7 @@
   * Paused (`running` False), `update()` empties the accumulator and draws the latest step (alpha 1), so nothing
     jumps when it runs again. `step()` still takes one step.
 
-On core's simulation clock (FP-85; core's ADR-P2, funground PR #40), a world is a **domain**: `world.join(clock)`
+On core's simulation clock (FP-85; core's ADR-013, `funground.core_contracts.Clock`), a world is a **domain**: `world.join(clock)`
 adds it, the clock calls `advance_to(t)` and `publish()` at each of its steps, and drawing blends by the clock's
 alpha. The clock keeps one step size for the whole run and owns time, so while joined, setting `step_size` or
 `time`, and `update()`, `step()`, `reset()` and `restore()`, refuse with a sentence saying what to do instead.
