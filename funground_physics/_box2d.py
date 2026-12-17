@@ -329,6 +329,16 @@ def touching(body) -> list:
     return found
 
 
+def pressing(body) -> dict:
+    """The native bodies this one touches now, each with the impulse its contacts carried in the last step (N·s)."""
+    found: dict = {}
+    for contact in body.contact_data:
+        a, b = contact.shape_a.body, contact.shape_b.body
+        other = b if a is body else a
+        found[other] = found.get(other, 0.0) + sum(p.total_normal_impulse for p in contact.manifold.points)
+    return found
+
+
 def world_point(body, x: float, y: float) -> tuple[float, float]:
     p = body.get_world_point((x, y))
     return p.x, p.y

@@ -87,6 +87,32 @@ Example 06 drives both wheels with `motor_speed` while an arrow key is held, and
 *camera*: `f.translate(f.width / 3 - car.x, ...)` before `world.draw()` slides the whole world so the car
 stays put on screen.
 
+## Sensors: what a robot can know
+
+A robot does not see the world; it reads sensors, and each reads like a real part, with its limits.
+
+```python
+from funground_physics.sensing import DistanceSensor, TiltSensor, TouchSensor, WheelSensor
+
+eyes = DistanceSensor(car, 25, 0)      # an HC-SR04 on the nose: centimetres ahead, or None (no echo)
+tilt = TiltSensor(car)                 # an MPU-6050: (tilt °, turning °/s)
+bumper = TouchSensor(front)            # a microswitch: True when pressed with 0.5 N or more
+rolled = WheelSensor(wheel, car)       # a 20-slot wheel: counts, 40 a turn, up whichever way it turns
+```
+
+| Sensor | Its range (always) | Its noise (`noise=True`) |
+|---|---|---|
+| distance (HC-SR04) | 2 to 400 cm: nearer or further, None | 0.3 cm; `respond=True`: one measurement every 60 ms |
+| tilt (MPU-6050) | ±250 °/s and ±2 g: past them it stops | 6.4 mg and 0.08 °/s |
+| touch (microswitch) | pressed from 0.5 N | its bounce is shorter than a step: not modelled |
+| wheel turns (slot sensor) | it cannot tell which way it turns | the beam's edge, 0.5° |
+
+The range is always on: a real sensor never reads past it. Noise is off until you ask for it, from a `seed`, so
+a run repeats. `world.assumptions()` lists each sensor's figures and where they come from: the same as
+funground-circuits' sensors, so a sensor reads alike there and here. [Example 28](../../examples/28_car_stops_before_a_wall.py)
+drives a car at a wall and brakes when the distance sensor reads under 25 cm. **Predict:** what would the car do
+if it started 1 cm from the wall? (The HC-SR04 reads None under 2 cm.)
+
 ## Things to try
 
 1. Make a chain: ten small boxes, each hinged to the next, the first to the world. Drag the end.
@@ -94,4 +120,5 @@ stays put on screen.
 3. In example 06, give the car a third wheel, or `suspension=1` (very soft).
 
 **In short:** joints tie bodies together - hinge, rod, rope, spring, slider, weld, wheel. Hinges and
-wheels can have motors (a target speed and a strength) and limits; every joint reports its force.
+wheels can have motors (a target speed and a strength) and limits; every joint reports its force. Sensors read
+distance, tilt, touch and wheel turns as real parts do: their range always, their noise when asked.

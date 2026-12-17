@@ -73,6 +73,7 @@ class World(FixedClock):
         self._drag = None                   # (mouse joint, body) while the mouse drags a body
         self.smooth = True                  # draw bodies between the last two steps (FP-ADR-0021)
         self._previous: dict = {}           # body -> its Box2D pose before the last step, for smooth drawing
+        self._sensors: list = []            # simulated sensors (sensing.py, PHY-16): each looks after every step
 
     # ---- the world's own settings
     @property
@@ -386,7 +387,8 @@ class World(FixedClock):
     def assumptions(self) -> list:
         """What this world leaves out, a line each (honest.Assumption): soft contact, the step size, how it is
         drawn, and numbers nobody gave. Every 2D body collides as exactly what is drawn, so bodies add none."""
-        return _honest2d.world_lines(self) + [line for drive in self._drives for line in drive.lines()]
+        return (_honest2d.world_lines(self) + [line for drive in self._drives for line in drive.lines()]
+                + [line for sensor in self._sensors for line in sensor.lines()])
 
     # ---- time
     def step(self) -> None:
@@ -417,6 +419,8 @@ class World(FixedClock):
             body._apply_pending()
         self._engine.step(self.step_size)
         self.steps += 1
+        for sensor in self._sensors:
+            sensor._after_step()
         begun = self._pairs(self._engine.touches_begun())
         sensed = self._pairs(self._engine.sensed_begun())
         self._touches.extend(begun)
