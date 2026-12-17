@@ -108,3 +108,18 @@ def test_the_comparison_tool_runs_and_says_it_is_simulation():
                          text=True, check=True).stdout
     assert out.count("real hardware not tested") >= 2
     assert "Sign tests, two-sided" in out and "scale 0.5, gaps on against gaps off" in out
+
+
+def test_a_drawn_scale_draws_the_gaps_size_per_episode_inside_the_full_ranges():
+    from funground_physics.learn._servo_stand import EXACT
+    env = ServoStand(gaps=Gaps.drawn_scale(0.0, 1.0))
+    seen = []
+    for seed in range(1, 9):
+        env.reset(seed=seed)
+        knobs = env.knobs
+        env.reset(seed=seed)
+        assert env.knobs == knobs                                     # the same seed, the same stand-in
+        for name, (low, high) in ((n, getattr(Gaps(), n)) for n in ("servo_speed", "friction", "sensor_delay")):
+            assert min(low, EXACT[name]) <= knobs[name] <= max(high, EXACT[name])
+        seen.append(knobs["sensor_delay"])
+    assert len(set(seen)) == len(seen)

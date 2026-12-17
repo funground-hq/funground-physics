@@ -44,7 +44,11 @@ why randomisation matters before real hardware."
   (median 79.5 for the full-gaps learners; 135.5 with the sensor at the top).
 - **Follow-up, 17 Dec:** the sensor moved to the body block's centre; held still and the full gaps re-run
   (`--full-only`); DD-017 names three things not modelled: how often the sensor is read, the gyroscope's range, the
-  accelerometer shaken by the swing (circuits' CIR-30). With the first, guessed masses the full-gaps result was weaker: neither coped (DD-017
+  accelerometer shaken by the swing (circuits' CIR-30).
+- **Follow-up, 17 Dec (2):** the sensor's mount (solids' #68, 1.59 g) added; the full gaps re-run: 36 of 40 against
+  0 (40 wins, 0 losses, p 1.8e-12). `Gaps.drawn_scale(0, 1)`: each episode draws the gaps' size too. Against always
+  full, tested at scales 0, 0.5 and 1: 40, 40, 34 of 40 against 15, 40, 36 (scale 0: 25 wins, 0 losses, p 6e-08;
+  no difference shown at 0.5 or 1). It holds most starts at all three; always-full does not. With the first, guessed masses the full-gaps result was weaker: neither coped (DD-017
   keeps both).
 - A bug found on the way: with the play model's extra body, the body and the foot collided, and holding still
   "stood" with the gaps on. The stand-in's parts are now on a layer that ignores itself.

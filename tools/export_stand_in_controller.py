@@ -2,10 +2,13 @@
 tested.
 
     python tools/export_stand_in_controller.py                     # writes examples/controllers/stand_in.json
-    python tools/export_stand_in_controller.py --check FILE        # its score on starts 1-40, gaps off and on
+    python tools/export_stand_in_controller.py --full              # trained at the full gaps only (the first file)
+    python tools/export_stand_in_controller.py --check FILE        # its score on starts 1-40, gaps at 0, 0.5 and 1
 
 The learner is DD-017's: the package's cross_entropy, 25 generations of 20, the best 5 kept, 5 episodes each,
-training seed 0, with the gaps drawn afresh each episode (`Gaps()`, the full guessed ranges). The file is
+training seed 0, with the gaps drawn afresh each episode, their size too (`Gaps.drawn_scale(0, 1)`: each episode
+draws a scale from 0 to 1, then the knobs at that scale; DD-017's drawn-scale comparison). `--full` trains with the
+gaps always at the full guessed ranges (`Gaps()`), as the first file was. The file is
 `funground_physics.stand_in_controller`'s format; `Controller` runs it with no physics.
 """
 import statistics
@@ -21,7 +24,8 @@ TEST = range(1, 41)
 
 def check(path):
     controller = Controller.load(str(path))
-    for name, env in (("gaps off", ServoStand()), ("gaps on", ServoStand(gaps=Gaps()))):
+    for name, env in (("gaps off", ServoStand()), ("gaps at half", ServoStand(gaps=Gaps.scaled(0.5))),
+                      ("gaps on", ServoStand(gaps=Gaps()))):
         scores = []
         for seed in TEST:
             controller.reset()
@@ -36,10 +40,12 @@ def check(path):
 def main():
     if "--check" in sys.argv:
         return check(sys.argv[sys.argv.index("--check") + 1])
-    env = ServoStand(gaps=Gaps())
+    full = "--full" in sys.argv
+    gaps, said = (Gaps(), "Gaps()") if full else (Gaps.drawn_scale(0.0, 1.0), "Gaps.drawn_scale(0, 1)")
+    env = ServoStand(gaps=gaps)
     policy = cross_entropy(env, generations=25, population=20, elite=5, episodes=5, seed=0)
-    export(policy, env, str(OUT), trained="cross_entropy on ServoStand(gaps=Gaps()): 25 generations of 20, the best 5 "
-           "kept, 5 episodes each, training seed 0 (tools/export_stand_in_controller.py, FP-114). Simulation; real "
+    export(policy, env, str(OUT), trained=f"cross_entropy on ServoStand(gaps={said}): 25 generations of 20, the best "
+           "5 kept, 5 episodes each, training seed 0 (tools/export_stand_in_controller.py, FP-114). Simulation; real "
            "hardware not tested")
     print(f"wrote {OUT.relative_to(OUT.parent.parent.parent)}")
     check(OUT)
