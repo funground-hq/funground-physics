@@ -1,10 +1,10 @@
-# Sprint 20: lane B: your own environment; where training runs
+# Sprint 20: lane B: your own environment; where training runs; the learning ladder
 
 | | |
 |---|---|
 | Dates | 2026-12-17 |
-| Goal | Let a learner make an environment by naming what the agent sees, what it can do and how it is scored, on a world they build, without subclassing; then recommend where each task should train |
-| Capacity | 3 points (coordination, 17 Dec: "SIM-9, your own environment, on the Python side only", on #33; then SIM-29, "an explore of where training runs, as a design note only", on #34) |
+| Goal | Let a learner make an environment by naming what the agent sees, what it can do and how it is scored, on a world they build, without subclassing; then recommend where each task should train; then the learner ladder for learning agents |
+| Capacity | 5 points (coordination, 17 Dec: "SIM-9, your own environment, on the Python side only", on #33; then SIM-29, "an explore of where training runs, as a design note only", on #34; then "lane B's learner ladder pages", on #35) |
 | Status | done, on branches; stopped for review |
 
 ## Stories
@@ -56,3 +56,31 @@ if you can cite them, or else mark it "unknown"."
 - From public prices (AWS c7i.xlarge about $0.18 an hour; Hetzner CCX13 about €0.069 an hour), the computer time is
   cents. The real costs are the account and the set-up.
 - No code; no tests.
+
+### FP-111: Lane B's learner ladder (points: 2)
+
+Scope, from coordination: "learner-facing consolidation, in docs and examples only. Write lane B's learner ladder
+pages, matching what solids did for lane A (funground #55 and #56): 30 minutes: balance by hand, then on-off
+(example 24). 3 hours: PID versus learned, including "time held alone is a weak score" (SIM-11), and your own
+environment, the ball in the cup (example 28). 3 days: the Crawler four ways, plus why stages lost (SIM-21) and
+when to move to the desktop (DD-016). Each page needs runnable, tested snippets, honest "how true is it" boxes, and
+the predict, run, compare rhythm."
+
+**Acceptance criteria**
+- [x] [docs/learn/ladder/learning/](../learn/ladder/learning/README.md): 30 minutes, 3 hours, 3 days, and an index
+- [x] every snippet runs in `tests/test_ladder_learning.py`, and prints what its page quotes (a computer's speed
+  compared with the numbers left out); example 28's quoted lines too
+- [x] "How true is it?" boxes on every page; predict, run, compare at every step
+- [x] the crawler with five ways (random search included, as DD-015 now has)
+
+**Status:** done; stopped for review
+
+**Done notes:**
+- New measured answers on the pages: a switch (on-off, band 0°) keeps the pole up 3.9 s against doing nothing's
+  3.0, and a 4° band 1.8 s; a slower cup (`SPEED = 150`) learns to 169.5 of 240, not 211.9; one in-stages run and
+  one direct run (seed 10) both hold 40 of 40, which is why DD-013 counted 20 runs.
+- Checked, and real: 15 px cup sides also give a learned 211.9, because once the ball lands in the cup the learned
+  policies keep it there and never touch a side (test seeds 1-20: 0 side contacts, 0 falls), so the score only
+  counts steps after the ball first lands. The change does reach the scene (a still cup scores 62.25, not 41.5) and
+  the learned weights differ; a policy trained with tall sides also scores 211.9 with low ones. No code fix.
+- No package change. Tests: 9 new in `tests/test_ladder_learning.py`, about 95 s.

@@ -2,6 +2,9 @@
 
 Three rungs (the 3-hour one has two paths: physics or learning), each with something you make and a way to know you have done it. Each one builds on the one before.
 
+**Learning agents have their own ladder:** [30 minutes, 3 hours, 3 days](learning/README.md): balance by hand and
+with a switch; a controller against a learner, and your own environment; one task five ways, and where to train.
+
 | Rung | You | You have done it when | Start here |
 |---|---|---|---|
 | [30 minutes](30_minutes.md) | make one thing work, change one value, see the effect | you can show two runs side by side and say which value made the difference | example 21 |
