@@ -113,6 +113,37 @@ funground-circuits' sensors, so a sensor reads alike there and here. [Example 28
 drives a car at a wall and brakes when the distance sensor reads under 25 cm. **Predict:** what would the car do
 if it started 1 cm from the wall? (The HC-SR04 reads None under 2 cm.)
 
+## Three robots to start from
+
+`funground_physics.robots` puts joints, servos and sensors together into three robots, each with one task, a small
+program that does it, and a check that measures how well it did:
+
+```
+ Arm (2D)                      Car (2D)                            Walker (3D)
+   ○──────○                     ┌──────────┐▮ bumper (touch)         ┌──────────┐
+  /  lower  ◎ ← the point       │ chassis  │◁ HC-SR04 (distance)     │   body   │
+ ○ upper                        └─◉────◉───┘                         ╱╲ ╱╲  ╱╲ ╱╲  hip and knee motors
+ ▉ base                          slot sensor on a wheel              trot: diagonal legs together
+ tip within 1 cm               nose within 5 cm of a mark          1 m in 10 s, upright
+```
+
+```python
+from funground_physics.robots import Arm, Car, Walker
+
+arm = Arm(world, 200, 300)     # two links, each turned by an SG90 servo
+arm.reach(300, 200)            # works out the two angles by plane geometry; False if out of reach
+check = arm.run(2.0)           # steps the world, its program before each step, then checks
+check.done, check.text         # True, "the tip is 0.049 cm from the point: within 1 cm"
+arm.describe()                 # its parts, joints, sensors and task, by name
+```
+
+The car counts slots on a wheel to know how far it has gone (**odometry**: distance from counting wheel turns),
+and stops when the count says it is at the mark; the check measures where its nose really is. Wheels slip a
+little, so the count runs ahead of the car. The walker reads no sensor: its program is a fixed rhythm (a sine
+wave for each hip). Examples [29](../../examples/29_arm_reaches_a_point.py),
+[30](../../examples/30_car_drives_to_a_mark.py) and [31](../../examples/31_walker_walks_a_metre.py) show one each.
+**Predict:** if the car's wheels were smaller than it thinks, would it stop short of the mark or past it?
+
 ## Things to try
 
 1. Make a chain: ten small boxes, each hinged to the next, the first to the world. Drag the end.
@@ -121,4 +152,5 @@ if it started 1 cm from the wall? (The HC-SR04 reads None under 2 cm.)
 
 **In short:** joints tie bodies together - hinge, rod, rope, spring, slider, weld, wheel. Hinges and
 wheels can have motors (a target speed and a strength) and limits; every joint reports its force. Sensors read
-distance, tilt, touch and wheel turns as real parts do: their range always, their noise when asked.
+distance, tilt, touch and wheel turns as real parts do: their range always, their noise when asked. Three
+robots (an arm, a car, a walker) each have a task and a check that measures it.

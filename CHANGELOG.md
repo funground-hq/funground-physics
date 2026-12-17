@@ -7,6 +7,10 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `funground_physics.robots`: three robots to start from, each with named parts, one task, its own program and a
+  check that measures the task. `Arm` (2D, two SG90 servos): its tip within 1 cm of a point. `Car` (2D, the four
+  sensors): its nose within 5 cm of a mark, by counting wheel slots. `Walker` (3D, a trotting four-legged
+  stand-in): 1 m in 10 s, upright. Examples 29, 30 and 31 (PHY-17, FP-118, FP-ADR-0047).
 - `funground_physics.sensing`: simulated sensors for 2D worlds that read like their real parts: `DistanceSensor`
   (HC-SR04: 2 to 400 cm, else None), `TiltSensor` (MPU-6050: ±250 °/s and ±2 g, saturating at its counts),
   `TouchSensor` (a microswitch: pressed from 0.5 N) and `WheelSensor` (a 20-slot wheel: counts up either way).

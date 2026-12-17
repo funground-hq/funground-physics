@@ -39,6 +39,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [18](sprint-18.md) | Lane B: a fair cross-entropy method, then PPO | 5 | in progress (branches) |
 | [24](sprint-24.md) | Core's contracts: the honest model and the Clock from `funground.core_contracts` (sprints 19-23 are on open branches) | 2 | done (branch) |
 | [25](sprint-25.md) | Lane B: simulated sensors (distance, touch, tilt, wheel turns) and a car that stops before a wall | 3 | done (branch) |
+| [26](sprint-26.md) | Lane B: three robots to start from (an arm, a car, a walker), each with a task and a check | 3 | done (branch) |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 

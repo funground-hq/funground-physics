@@ -58,6 +58,7 @@ FP-ADR-0001…0018 were made in Sprint 1 and recorded after the fact. They were 
 | [FP-ADR-0040](0040-a-figures-servos-are-mounted-to-fit-its-joints.md) | A figure's servos are mounted to fit its joints; poses come from a stand-in timeline | Proposed | 16 |
 | [FP-ADR-0045](0045-physics-imports-cores-contracts-with-a-copy-for-a-bare-python.md) | physics imports core's contracts, with a copy of core's honest module for a bare Python | Proposed | 24 |
 | [FP-ADR-0046](0046-simulated-sensors-read-like-their-real-parts.md) | Simulated sensors read like their real parts: range always, noise and response when asked | Proposed | 25 |
+| [FP-ADR-0047](0047-three-robots-each-with-a-task-a-program-and-a-check.md) | Three robots to start from, each with one task, its own program and a check that measures it | Proposed | 26 |
 
 **In short:** one decision per file, numbered, with a status. Change a decision by superseding it, never by
 deleting it.
