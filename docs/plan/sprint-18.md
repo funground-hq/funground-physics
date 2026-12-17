@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Dates | 2026-12-16 |
-| Goal | Fix `cross_entropy`'s choice of what to return, for every learner using it; then try PPO on standing |
-| Capacity | 5 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21) |
-| Status | done, on branches; PPO ties standing still |
+| Goal | Fix `cross_entropy`'s choice of what to return, for every learner using it; try PPO on standing; then ask whether the body can stand at all |
+| Capacity | 7 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23) |
+| Status | done, on branches; PPO ties standing still; push 5 needs a step |
 
 ## Stories
 
@@ -69,4 +69,29 @@ know whether the learner or the body is the limit.
 - The training curve climbs from about 125 to about 150 steps an episode in a million steps; standing still lasts 192.
 - Next, proposed: a hand-written controller that tries to recover from push 5, to learn whether the figure can.
 - Tests: 3 new. The whole suite: 362 passed, 21 skipped.
+
+### FP-98: Can the figure recover at all? A hand-written test of the body (points: 2)
+
+Scope, from coordination: "a hand-written recovery controller for push 5 … PHY-14 PID controllers in an
+ankle-then-hip strategy … if no reasonable controller beats it, write DD-009's conclusion … then propose a fair
+SIM-27 done line".
+
+**As** whoever sets SIM-27's test, **I want** to know whether the body can pass it, **so that** a learner is not
+asked for the impossible.
+
+**Acceptance criteria**
+- [x] `tools/recover_stand.py`: an ankle-then-hip recovery controller from `control.PID`, tuned on seeds 500 to 519,
+  tested on 1 to 40; the strongest response at full travel; push 4 with the heel as built
+- [x] DD-009's conclusion: "push 5 needs a step; the test as written asks too much"
+- [x] a proposed SIM-27 done line: push 4, the heel as built, beat standing still (3 of 10)
+
+**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** done, on its own branch
+
+**Done notes:**
+- 0 of 90 recovery controllers beat standing still on the tuning seeds; the best ties on unseen ones (16 against
+  15 of 40).
+- At full travel, all 54 runs on the 6 fatal pushes fall; the best lasts at most 0.1 s longer. No servo stalls.
+- The fatal pushes are along the feet, forward or backward; sideways it never falls.
+- Push 4, 4 cm heel: standing still 3, the hand rule 5: recoverable, so a fair test.
+- Tests: `tests/test_stand.py`, 11 (one more: full travel cannot catch seed 2's push).
 

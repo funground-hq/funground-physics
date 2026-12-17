@@ -27,6 +27,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `tools/recover_stand.py`: hand-written ankle-then-hip recovery controllers for the stand-in (FP-98). At push 5
+  none beats standing still: a push along its feet needs a step ([DD-009](docs/design/DD-009-learn-to-stand.md)).
 - `tools/train_stand_ppo.py`: PPO on learning to stand, with `tools/_ppo.py`, a small PPO in numpy: no PyTorch
   (FP-97, FP-ADR-0048). Measured in [DD-009](docs/design/DD-009-learn-to-stand.md): a tie with standing still.
 - `stand_in(heel=...)` and `Stand(heel=...)`: a longer heel, a stated change to the figure that its lines name
