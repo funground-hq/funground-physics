@@ -38,7 +38,7 @@ def by_step(name, agent_steps, seed=11):
 @pytest.mark.parametrize("name", list(ENVIRONMENTS))
 def test_the_clock_and_step_give_the_same_episodes(name, make_clock):
     env = make(name)
-    clock = make_clock()
+    clock = make_clock(env.step_size)                         # the environment's own physics step
     env.join(clock, chooser(env), seed=11)
     on_clock = []
     for _ in range(60 * env.frame_skip):                      # 60 agent steps, one clock step at a time
