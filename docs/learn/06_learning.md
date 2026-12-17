@@ -281,6 +281,9 @@ controller.step(lean=2.0, lean_speed=-10.0)      # degrees and °/s in; the serv
 
 The file says it decides 30 times a second. A board link plugs in through `tick(controller, link)`: the link gives
 the newest reading it already has and takes the servo angle, and neither waits.
+`examples/controllers/uno_link.py` is one such link, on core's `uno` module (fg_link 2): an MPU-6050 on the Uno's
+I2C pins for the lean, an SG90 on pin 9 (FP-115). It **needs funground #64** (not merged yet) and has **not been
+tried on a real board**; its test runs against a fake board that answers as fg_link 2 does.
 
 ## Step 5: bigger learners (example 18)
 

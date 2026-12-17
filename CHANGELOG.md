@@ -32,6 +32,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `examples/controllers/uno_link.py`: `UnoLink`, the stand-in controller's `Link` on core's `uno` module (fg_link 2):
+  the lean from an MPU-6050 over I2C (accelerometer only, no filter), the servo angle as `SERVO 9 <0-180>`; neither
+  waits. **Needs funground #64** (DEV-26), not merged; its test skips without it. Not tried on a real board (FP-115).
 - `funground_physics.stand_in_controller`: a trained stand-in controller as a plain JSON file (weights, units,
   scaling, 30 decisions a second), and `Controller`, which runs it with no physics engine and gives the
   simulation's servo angles bit for bit. `Link` and `tick` are the seam for the board link: neither waits.
