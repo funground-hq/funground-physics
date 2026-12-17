@@ -34,10 +34,10 @@
     "how": "low + (tanh(sum) + 1) / 2 \u00d7 (high - low), then \u00d7 multiply_by"
   },
   "weights": [
-    -9.720961138402652,
-    -2.7947706947464193,
-    0.8671092524768019,
-    -0.07977642656873127
+    -10.347774564655762,
+    -2.7240363570193926,
+    0.42784054563805507,
+    -0.2234633024058541
   ],
   "weights_mean": "sum = weights[3] + weights[0] \u00d7 input 0 + weights[1] \u00d7 input 1 + weights[2] \u00d7 input 2, each input divided by its divide_by first",
   "trained": "cross_entropy on ServoStand(gaps=Gaps()): 25 generations of 20, the best 5 kept, 5 episodes each, training seed 0 (tools/export_stand_in_controller.py, FP-114). Simulation; real hardware not tested"

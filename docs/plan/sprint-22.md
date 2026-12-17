@@ -25,9 +25,12 @@
 **Status:** done; stopped for review
 
 **Done notes:**
-- The exported controller (CEM, gaps on at the full guesses, training seed 0) holds 38 of 40 unseen starts with the
-  gaps on (median 180) and 20 of 40 on the exact stand-in (median 176), on starts 1-40. As DD-017 found, training
-  for the gaps costs something on the exact stand-in.
+- The exported controller (CEM, gaps on at the full guesses, training seed 0) holds 35 of 40 unseen starts with the
+  gaps on (median 180) and 0 of 40 on the exact stand-in (median 58), on starts 1-40. As DD-017 found, training
+  for the gaps costs something on the exact stand-in, and more with the sensor at the body's centre.
+- **Re-exported, 17 Dec**, after the lean sensor moved to the body block's centre (FP-113's follow-up). The first
+  export, trained with the sensor at the top, held 38 of 40 with the gaps on and 20 of 40 exact; on the moved
+  sensor it holds 34 of 40 and 4 of 40. The bit-identical test is unchanged and passes on the new file.
 - Not connected: fg_link (DEV-26) is being built. The seam is named and tested with a stand-in link only.
 - Not done: the Uno-side code (the outline's policy-to-sketch tool); circuits' CIR-30 runs its own simple
   controller on the board.
