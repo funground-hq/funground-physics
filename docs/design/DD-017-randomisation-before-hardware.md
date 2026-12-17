@@ -60,6 +60,8 @@ and our 2 g lean sensor. At 100% infill #60's figure is 257.4 g.
 17 Dec, with circuits' CIR-30, funground-circuits #63: the gyroscope reads the same anywhere on a stiff body; nearer
 the ankle the accelerometer feels about half the swing; the wires are shorter). Before, it sat at the top, 200 mm
 above the ankle. The body's inertia about the ankle is now about 6630 g·cm², as circuits has it (about 7250 before).
+**Its mount is solids' funground #68** (not merged): 1.59 g at `FILL`, its centre of mass 66.1 mm above the ankle,
+put on the body's centre line (its offset forward or back in solids' frame is a few millimetres at most).
 
 Before #60, the masses were guesses (a 50 g body whose centre was 111 mm above the ankle, a 60 g rocker centred on
 the ankle). Those results are kept below, marked "guessed masses". An earlier #60 (and #59) put the ankle 40 mm up,
@@ -125,22 +127,55 @@ each difference alone and it passes every test; the real stand-in has every diff
 afresh each episode), 5 runs each. Tested with the gaps on, on starts 1-40, which training never used. Fixed in
 advance: a two-sided sign test over the 40 starts, p below 0.05 / 2.
 
-With solids' parts (#60) as the nominal masses and **the sensor at the body block's centre**: the full gaps only,
-re-run (`--full-only`, the same threshold, 0.05 / 2):
+With solids' parts (#60) as the nominal masses, **the sensor at the body block's centre on its mount (#68)**: the
+full gaps only, re-run (`--full-only`, the same threshold, 0.05 / 2):
 
 | Gap size | Trained with the gaps | Median steps held (of 180) | Starts held all 180 | Mean |
 |---|---|---|---|---|
-| 1 (the guesses) | off | 71 | 1 of 40 | 81.0 |
-| 1 | on | 180 | **35 of 40** | **172.9** |
+| 1 (the guesses) | off | 67.5 | 0 of 40 | 72.8 |
+| 1 | on | 180 | **36 of 40** | **174.9** |
 | 1 | still, no controller (reference) | 29 | 0 of 40 | 29.0 |
 
 | Gap size | Gaps on against gaps off | p | Verdict |
 |---|---|---|---|
-| 1 | 38 wins, 1 loss, 1 tie | 1.5e-10 | trained with the gaps on holds longer |
+| 1 | 40 wins, 0 losses, 0 ties | 1.8e-12 | trained with the gaps on holds longer |
 
-Tested back on the stand-in as simulated (gaps off), the gaps-on learners hold a median 79.5: training for the full
-gaps cost more on the exact stand-in than with the sensor at the top (135.5). Trained with the gaps off, the learners
-still hold a median 180 there. Time: 456 s for the 5 gaps-off runs, 599 s for the gaps-on runs.
+Tested back on the stand-in as simulated (gaps off), the gaps-on learners hold a median 164 (15 of 40 starts all
+180); trained with the gaps off, a median 180. Time: 483 s for the 5 gaps-off runs, 607 s for the gaps-on runs.
+
+Without the mount (the sensor at the centre, the run before): gaps on 35 of 40, gaps off 1 of 40 (38 wins, 1 loss,
+p 1.5e-10); the gaps-on learners held a median 79.5 on the exact stand-in. 1.59 g, 29 mm below the body's centre,
+moved that figure a long way: how much it moves from one learning run to the next was not measured.
+
+## The gaps' size drawn per episode
+
+The trouble with training only at the full guesses: the real gaps' sizes are unknown until the outline's week 3,
+and may be smaller. A learner who first tries such a controller on the exact simulated stand-in may see it fall (the
+first exported file held 0 of 40 there). `Gaps.drawn_scale(0, 1)` draws each episode's scale from 0 to 1, then
+its knobs at that scale: it trains for gaps of any size up to the guesses.
+
+`python tools/servo_stand_gaps.py --drawn-scale`, fixed before the run: the same CEM and budget, 5 runs each,
+trained with the gaps always full or with the scale drawn; tested on starts 1-40 at scales 0, 0.5 and 1; a start's
+score is the median of the 5 runs; a sign test at each scale, p below 0.05 / 3; "holds most starts" is all 180
+steps on at least 21 of 40 at every scale. With the sensor on its mount:
+
+| Tested at scale | Trained with the gaps | Median steps held (of 180) | Starts held all 180 | Mean |
+|---|---|---|---|---|
+| 0 (exact) | always full | 164 | 15 of 40 | 152.6 |
+| 0 | scale drawn | 180 | **40 of 40** | **180.0** |
+| 0.5 | always full | 180 | 40 of 40 | 180.0 |
+| 0.5 | scale drawn | 180 | 40 of 40 | 180.0 |
+| 1 | always full | 180 | 36 of 40 | 174.9 |
+| 1 | scale drawn | 180 | 34 of 40 | 176.2 |
+
+| Scale | Drawn against full | p | Verdict |
+|---|---|---|---|
+| 0 | 25 wins, 0 losses, 15 ties | 6e-08 | the scale drawn holds longer |
+| 0.5 | 0 wins, 0 losses, 40 ties | 1 | no difference shown |
+| 1 | 3 wins, 3 losses, 34 ties | 1 | no difference shown |
+
+**Drawing the size too fixes the exact stand-in and costs nothing shown at the full guesses**: it holds most starts
+at all three scales (40, 40, 34 of 40); always-full does not (15 at scale 0). Time: 618 s and 624 s for the 5 runs.
 
 With the sensor at the top (the run before), both sizes:
 
@@ -174,14 +209,15 @@ With the guessed masses (the first run), for comparison:
   holding still is far from enough and no top mass is needed. CEM trained on the exact stand-in holds all 40 starts.
 - **Harder to leave alone, easier to train for its gaps.** Held still it falls sooner than with the guessed masses
   (29 against 56). But with the full guessed gaps, randomisation now works: the controller trained with them on holds
-  35 of 40 starts, against 1 of 40 for the one trained on the exact stand-in (38 wins, 1 loss; with the sensor at
+  36 of 40 starts, against 0 of 40 for the one trained on the exact stand-in (40 wins, 0 losses; with the sensor at
   the top it was 37 against 1). With the guessed
   masses, neither coped with the full gaps. The lighter foot and body, with the body's centre lower (95 mm above the
   ankle, not 111), is what changed; which of these matters most was not measured.
 - **Each gap alone is still nearly harmless, and all at once still are not**: 38 to 40 of 40 starts with any one
   gap, 1 of 40 with all of them.
-- **Randomisation has a cost on the exact stand-in.** Trained for the full gaps, CEM holds a median 79.5 there, not
-  180 (135.5 with the sensor at the top). A controller tuned for many stand-ins fits the exact one less well.
+- **Randomisation at the full guesses has a cost on the exact stand-in.** Trained for the full gaps, CEM holds 15 of
+  40 starts there (a median 164). **Drawing the gaps' size per episode removes it**: 40 of 40 on the exact
+  stand-in, 34 of 40 at the full guesses (36 for always-full; no difference shown).
 - **The sizes of the real gaps are unknown.** The ranges are guesses; the outline's week 3 measures them.
 - One learner (CEM with a linear policy) and one budget.
 - **Simulation; real hardware not tested.** Nothing here says how long a printed stand-in will stand.
@@ -192,8 +228,10 @@ With the guessed masses (the first run), for comparison:
   printed parts (funground #60), with the ankle at the rocker circle's centre.
 - Held still it falls (median 29 of 180 steps); CEM trained on the exact stand-in holds every start.
 - Each gap alone is nearly harmless; all of them together drop that controller to 1 start in 40.
-- Trained with the gaps drawn afresh each episode, CEM holds 35 of 40 starts with the full guessed gaps, against 1
-  (p 1.5e-10), with the sensor at the body's centre. With it at the top: 37 against 1, and 40 of 40 at half the
-  gaps, against 14 (p 3e-08). It costs steps on the exact stand-in.
+- Trained with the gaps drawn afresh each episode, CEM holds 36 of 40 starts with the full guessed gaps, against 0
+  (p 1.8e-12), with the sensor at the body's centre on its mount. With it at the top: 37 against 1, and 40 of 40 at
+  half the gaps, against 14 (p 3e-08).
+- Trained with the gaps' size drawn too (0 to 1), it holds 40, 40 and 34 of 40 at scales 0, 0.5 and 1: it no longer
+  fails on the exact stand-in (always-full held 15 of 40 there; p 6e-08).
 - Not modelled: gear play, how often the sensor is read, the gyroscope's range, the accelerometer shaken by the
   swing. Every range is a guess; real hardware not tested.

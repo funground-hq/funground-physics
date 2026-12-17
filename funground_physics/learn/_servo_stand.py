@@ -69,6 +69,10 @@ FOOT_PARTS = (("two runners", 7.8, 0.0, -85.8), ("deck", 4.7, 0.0, -74.5), ("hol
               ("SG90 bracket", 3.9, 5.5, -6.2),
               ("SG90", SG90_GRAMS, 5.0, -0.1))     # the SG90's place: what #60's whole-figure centre leaves for it
 BODY_PART = ("body block", 48.9, 0.0, 95.3)        # 30 wide × 220 tall × 20 thick
+# the lean sensor's mount (funground #68, at FILL; not merged): its board's middle at the body block's centre, the
+# mount's own centre of mass 66.1 mm above the ankle; put on the body's centre line (its offset forward or back in
+# solids' frame is a few millimetres at most)
+MOUNT_PART = ("sensor mount", 1.59, 0.0, 66.1)
 
 
 @dataclass(frozen=True)
@@ -95,6 +99,12 @@ class Gaps:
         return out
 
     @classmethod
+    def drawn_scale(cls, low: float = 0.0, high: float = 1.0) -> "DrawnScale":
+        """Gaps whose size each episode draws too: a scale from low to high, then every knob from Gaps.scaled(scale).
+        Trains for real gaps of any size up to the guesses, not only the guesses."""
+        return DrawnScale(low, high)
+
+    @classmethod
     def scaled(cls, scale: float) -> "Gaps":
         """Every range shrunk (or grown) about the stand-in as built: 0 closes every gap, 1 is Gaps()."""
         full, out = cls(), {}
@@ -106,6 +116,16 @@ class Gaps:
                 built = EXACT[f.name]
                 out[f.name] = tuple(built + (v - built) * scale for v in value)
         return cls(**out)
+
+
+@dataclass(frozen=True)
+class DrawnScale:
+    """Gaps.drawn_scale(low, high): each episode draws the gaps' scale, then the knobs at that scale."""
+    low: float = 0.0
+    high: float = 1.0
+
+    def draw(self, rng: random.Random) -> dict:
+        return Gaps.scaled(rng.uniform(self.low, self.high)).draw(rng)
 
 
 # the knobs with every gap closed: the simulated stand-in as built
@@ -164,6 +184,7 @@ class ServoStand(Environment):
         self.foot_grams = sum(part[1] for part in FOOT_PARTS) * k["mass"]
         self.body_grams = BODY_PART[1] * k["mass"]
         self.sensor_grams = SENSOR_GRAMS * k["mass"]
+        self.mount_grams = MOUNT_PART[1] * k["mass"]
         self.top_grams = self.TOP * k["mass"]
         x, floor = self.width / 2, self.FLOOR
         world.line(0, floor, self.width, floor, friction=k["friction"])
@@ -181,6 +202,7 @@ class ServoStand(Environment):
         # CIR-30: the gyroscope reads the same anywhere on a stiff body, and nearer the ankle the accelerometer feels
         # less of the swing)
         self.body.add_box(0, 0, 10, 10, density=self._density(self.sensor_grams, 10, 10))
+        self.body.add_box(MOUNT_PART[2], up - MOUNT_PART[3], 6, 6, density=self._density(self.mount_grams, 6, 6))
         if self.top_grams:
             self.body.add_box(0, -bh / 2 + 5, 10, 10, density=self._density(self.top_grams, 10, 10))
         spec = SG90 if (k["servo_speed"], k["servo_torque"]) == (1.0, 1.0) else MotorSpec(
@@ -255,11 +277,12 @@ class ServoStand(Environment):
                        f"in PLA at {PLA} g/cm³, the body {self.body_grams:.1f} g and the foot "
                        f"{self.foot_grams:.1f} g with its runners, deck, tower, bracket and SG90; each part is a small "
                        f"block at its centre of mass; the lean sensor adds {self.sensor_grams:.0f} g at the body block's centre, "
-                       f"{BODY_PART[3]:g} mm above the ankle" + (f", and {self.top_grams:.0f} g sits at the top"
+                       f"{BODY_PART[3]:g} mm above the ankle, on a {self.mount_grams:.1f} g mount (funground #68)" + (f", and {self.top_grams:.0f} g sits at the top"
                                                                   if self.top_grams else ""),
                        (Value("fill", FILL), Value("PLA density", PLA, "g/cm³"),
                         Value("body", self.body_grams, "g"), Value("foot", self.foot_grams, "g"),
-                        Value("sensor", self.sensor_grams, "g"), Value("top", self.top_grams, "g")), self.name),
+                        Value("sensor", self.sensor_grams, "g"), Value("mount", self.mount_grams, "g"),
+                        Value("top", self.top_grams, "g")), self.name),
             Assumption("model", "typical", f"an SG90 weighs {SG90_GRAMS:g} g and the lean sensor {SENSOR_GRAMS:g} g",
                        (Value("SG90", SG90_GRAMS, "g"), Value("sensor", SENSOR_GRAMS, "g")), self.name),
             Assumption("model", "simplified" if self.gaps is None else "typical",

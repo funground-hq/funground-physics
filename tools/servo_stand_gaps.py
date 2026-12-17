@@ -3,6 +3,7 @@
     python tools/servo_stand_gaps.py            # the comparison, about 20 minutes on a laptop
     python tools/servo_stand_gaps.py --each-gap # the gaps-off learners against each gap alone, about 6 minutes
     python tools/servo_stand_gaps.py --full-only  # the full gap size only (scale 1), the same threshold: 8 minutes
+    python tools/servo_stand_gaps.py --drawn-scale  # the gaps' size drawn per episode against always full: 25 min
     python tools/servo_stand_gaps.py --quick    # a small run of every step, for the tests (numbers mean nothing)
 
 Everything below was fixed before the comparison was run.
@@ -29,6 +30,15 @@ comparisons, one per gap size: a Bonferroni correction).
 
 --each-gap describes, and claims nothing: the gaps-off learners tested on starts 1-40 with one gap at a time open
 to its full range (scale 1), every other closed, and with all of them open.
+
+--drawn-scale (coordination, 17 Dec): the real gaps' sizes are unknown until the outline's week 3, and may be
+smaller than the guesses. A controller trained only at the full guesses may fail on smaller gaps, the exact
+stand-in included. Fixed before the run:
+  full     CEM trained with the gaps always at scale 1 (as above)
+  drawn    CEM trained with each episode's scale drawn from 0 to 1 (`Gaps.drawn_scale(0, 1)`), then its knobs
+  Same budget, 5 runs each, training seeds 0-4. Tested on starts 1-40 at scales 0 (exact), 0.5 and 1; a start's
+  score is the median of the 5 runs. Sign test, drawn against full, at each scale: p below 0.05 / 3.
+  "Holds most starts": all 180 steps on at least 21 of the 40, at every one of the three scales.
 """
 import math
 import statistics
@@ -99,9 +109,49 @@ def each_gap():
     print(f"\nAll of it: {UNTESTED}.")
 
 
+DRAWN_SCALES = (0.0, 0.5, 1.0)
+DRAWN_P = 0.05 / len(DRAWN_SCALES)
+MOST = 21
+
+
+def drawn_scale():
+    print(f"FP-113: CEM trained with the gaps' size drawn per episode against always full. {UNTESTED}.\n", flush=True)
+    trained = {}
+    for name, gaps in (("full", Gaps()), ("drawn", Gaps.drawn_scale(0.0, 1.0))):
+        trained[name], took = train(ServoStand(gaps=gaps))
+        print(f"{name}: {len(trained[name])} runs trained in {took:.0f} s", flush=True)
+    steps = ServoStand.max_steps
+    print("\n| Tested at scale | Trained with the gaps | Median steps held (of 180) | Starts held all 180 | Mean |")
+    print("|---|---|---|---|---|")
+    scores = {}
+    for scale in DRAWN_SCALES:
+        env = ServoStand(gaps=Gaps.scaled(scale)) if scale else ServoStand()
+        for name in trained:
+            s = scores[scale, name] = per_start(env, trained[name])
+            print(f"| {scale:g} | {name} | {statistics.median(s):g} | {sum(x >= steps for x in s)} of {len(s)} | "
+                  f"{statistics.mean(s):.1f} |", flush=True)
+    print(f"\nSign tests, drawn against full, two-sided, fixed in advance at p < 0.05 / {len(DRAWN_SCALES)} = "
+          f"{DRAWN_P:.4f}:")
+    for scale in DRAWN_SCALES:
+        a, b = scores[scale, "drawn"], scores[scale, "full"]
+        wins, losses = sum(x > y for x, y in zip(a, b)), sum(x < y for x, y in zip(a, b))
+        p = sign_test(wins, losses)
+        verdict = (("drawn holds longer" if wins > losses else "full holds longer") if p < DRAWN_P
+                   else "no difference shown")
+        print(f"  scale {scale:g}: {wins} wins, {losses} losses, {len(TEST) - wins - losses} ties; p {p:.2g}: {verdict}")
+    for name in trained:
+        held = [sum(x >= steps for x in scores[scale, name]) for scale in DRAWN_SCALES]
+        print(f"\n{name}: holds all 180 on {', '.join(map(str, held))} of {len(TEST)} at scales "
+              f"{', '.join(f'{s:g}' for s in DRAWN_SCALES)}: "
+              + ("holds most starts at all three" if min(held) >= MOST else "does not hold most starts at all three"))
+    print(f"\nAll of it: {UNTESTED}.")
+
+
 def main():
     if "--each-gap" in sys.argv:
         return each_gap()
+    if "--drawn-scale" in sys.argv:
+        return drawn_scale()
     print(f"FP-113: CEM trained with the gaps off against on, tested with them on. {UNTESTED}.\n", flush=True)
     exact = ServoStand()
     off, took_off = train(exact)
