@@ -4,7 +4,7 @@
 |---|---|
 | Dates | 2026-12-17 |
 | Goal | Let a learner make an environment by naming what the agent sees, what it can do and how it is scored, on a world they build, without subclassing; then recommend where each task should train; then the learner ladder for learning agents |
-| Capacity | 5 points (coordination, 17 Dec: "SIM-9, your own environment, on the Python side only", on #33; then SIM-29, "an explore of where training runs, as a design note only", on #34; then "lane B's learner ladder pages", on #35) |
+| Capacity | 6 points (coordination, 17 Dec: "SIM-9, your own environment, on the Python side only", on #33; then SIM-29, "an explore of where training runs, as a design note only", on #34; then "lane B's learner ladder pages", on #35; then "an outline of lane B's 3-week page, as a design note only", on #36) |
 | Status | done, on branches; stopped for review |
 
 ## Stories
@@ -83,3 +83,24 @@ the predict, run, compare rhythm."
   counts steps after the ball first lands. The change does reach the scene (a still cup scores 62.25, not 41.5) and
   the learned weights differ; a policy trained with tall sides also scores 211.9 with low ones. No code fix.
 - No package change. Tests: 9 new in `tests/test_ladder_learning.py`, about 95 s.
+
+### FP-112: An outline of lane B's 3-week page (points: 1)
+
+Scope, from coordination: "An outline of lane B's 3-week page, as a design note only, matching solids' funground #57.
+Propose a cross-lane project: the printed balance figure or stand-in (solids), real servos driven from the simulated
+Uno (circuits, SERVO), and a trained controller (physics), with sim-to-real honesty about what will differ. List the
+skills week by week, the APIs that don't exist yet with their owning lane, and the open questions."
+
+**Acceptance criteria**
+- [x] [3_weeks_outline.md](../learn/ladder/learning/3_weeks_outline.md): the project, week by week with skills and
+  predictions, and a table of what will differ between the simulation and the real figure
+- [x] what does not exist yet, each with its owning lane; open questions
+- [x] grounded in what exists: physics' `Figure`, `world.servo`, `learn.Stand`; circuits' `servo.rs` (in its Rust
+  engine, not yet a Python part, read on `main` 17 Dec); solids' outline in funground #57
+
+**Status:** done; stopped for review
+
+**Done notes:**
+- Recommends a one-servo stand-in first (the figure as one stiff piece on an ankle servo), because the full
+  figure's best learned controller survives 7 of 10 pushes in simulation (DD-009), and a real one will do worse.
+- No code; no tests.
