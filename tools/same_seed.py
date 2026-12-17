@@ -47,7 +47,10 @@ def world_run():
 
 
 def on_clock(env, agent_steps, seed=11):
-    from funground._simulation import Clock
+    try:
+        from funground.core_contracts import Clock       # core's Clock, as core's main ships it
+    except ImportError:
+        from funground._simulation import Clock          # before core moved it to core_contracts
     clock = Clock(step=env.world.step_size if getattr(env, "world", None) else 1 / 60)
     env.join(clock, chooser(env), seed=seed)
     trace = []
