@@ -27,6 +27,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `tools/four_ways.py`: balance a pole four ways on the same 40 unseen starts: a model of a person, on-off, PID and
+  learned, with doing nothing as a floor (FP-103). PID holds every start and survives the hardest kicks; the
+  learner holds every start at a sixth of PID's tuning time. [DD-012](docs/design/DD-012-the-same-task-four-ways.md).
 - `tools/body_what_ifs.py`: what-if bodies for a step, one change at a time, each labelled "what-if, not the built
   figure" (FP-102). None lets one scripted step catch half the falls; a 6 cm heel stops the falls instead.
   [DD-011](docs/design/DD-011-what-if-bodies-for-a-step.md) ends with a question for the maintainer.
