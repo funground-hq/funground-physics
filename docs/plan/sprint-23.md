@@ -23,6 +23,16 @@
   with the reason "needs funground #64" when `uno` cannot be imported (`FUNGROUND_BOARD_DIR` points at core's
   `examples/lessons/board`)
 
+**Follow-up (coordination, 17 Dec, after circuits' CIR-30, funground-circuits #63):**
+- [x] the gyroscope at ±500 °/s: register 27 (GYRO_CONFIG) written 8 at wake, 65.5 counts per °/s (a snap reaches
+  about 360 °/s; the power-up ±250 °/s clips)
+- [x] a complementary filter for the lean (`LeanFilter`, time constant 0.5 s): the gyroscope's turn added up, the
+  accelerometer trusted slowly (a swinging body shakes it, up to 3.5 g)
+- [x] read faster than it decides: `latest_lean()` can be polled at 300 Hz while `tick()` decides at 30 Hz; the
+  filter runs on every reading
+- [x] the sensor at the body block's centre, 95.3 mm above the ankle (coordination's decision)
+- [x] tests: 6 (2 more: the filter, and polling at 300 Hz with 30 decisions a second)
+
 **Status:** done; stopped for review
 
 **Done notes:**
@@ -32,4 +42,6 @@
   came a tick late. `latest_lean()` now calls `listen()` after asking, which writes the request at once. Still
   no waiting.
 - Not tried: a real board, the MPU-6050's register numbers (from its register map, not a board), the servo's
-  direction and middle on the build, a gyroscope filter for the lean.
+  direction and middle on the build, how fast readings really come over the serial line, the filter's time
+  constant on a real stand-in (0.5 s is a choice, not tuned). dt is the time between readings' arrivals, to the
+  millisecond, so serial jitter goes into it.
