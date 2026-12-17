@@ -223,6 +223,10 @@ figure.angles()                                       # each joint's angle, degr
 The stand-in is there until FunGround's animation tools make rigs; its lines say so. Nothing drives its joints
 yet, so dropped, it folds and falls, but no knee bends the wrong way. [Example 26](../../examples/26_figure_falls.py).
 
+Give every joint a servo and it can hold itself up, and move: `Figure(world, stand_in(), servos=MG996R)`, then
+`figure.pose({"knee left": 40, ...})`. A `Timeline` of poses moves it smoothly; [example 27](../../examples/27_figure_servos.py)
+squats it, and shows which servos are strong enough, and that a pose reached too fast knocks it over.
+
 ## In the browser
 
 The same 3D world runs in a web page: Python (Pyodide) steps it in the background, and three.js draws it with

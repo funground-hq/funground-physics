@@ -55,6 +55,7 @@ FP-ADR-0001…0018 were made in Sprint 1 and recorded after the fact. They were 
 | [FP-ADR-0037](0037-a-real-motor-drives-a-plain-hinge.md) | A real motor drives a plain hinge, every step, within its datasheet's limits | Proposed | 15 |
 | [FP-ADR-0038](0038-concave-shapes-convex-pieces-today-rapier-to-be-evaluated.md) | Concave shapes: convex pieces today, made once and used everywhere; Rapier next, not MuJoCo's SDF | Proposed | 15 |
 | [FP-ADR-0039](0039-a-figure-is-built-from-a-small-rig-interface.md) | A figure is built from a small rig interface; a stand-in rig until the animation tools make one | Proposed | 16 |
+| [FP-ADR-0040](0040-a-figures-servos-are-mounted-to-fit-its-joints.md) | A figure's servos are mounted to fit its joints; poses come from a stand-in timeline | Proposed | 16 |
 
 **In short:** one decision per file, numbered, with a status. Change a decision by superseding it, never by
 deleting it.

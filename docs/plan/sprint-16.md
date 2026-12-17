@@ -42,3 +42,35 @@ own branch
 - "Mass from the solid" is the rig's mass for now: the stand-in's masses are given in code, and say so. When rigs
   come from solids (PHY-10), the measured mass fills the same field.
 - Tests: `tests/test_figure.py`, 10. The whole suite: 336 passed, 20 skipped.
+
+### FP-93 (PHY-24): Motors at every joint, driven by targets (points: 2)
+
+Scope, from the queue row ("Motors at every joint, driven by targets, with their limits from the rig"; done when
+"each joint motor follows a target angle with a top speed and turning force; a pose from the timeline can drive the
+body"):
+1. A servo (FP-90's model) on every joint of a figure, its travel the joint's limits from the rig.
+2. Targets by joint name; past a limit, the target stops at it and says so.
+3. A stand-in timeline of poses that drives the body, until the animation tools have one.
+
+**As** an animator, **I want** my figure's poses to drive real motors, **so that** I see which moves a real robot
+could make, and which are too fast or too heavy.
+
+**Acceptance criteria**
+- [x] `Figure(world, rig, servos=spec | {joint: spec})`; each servo's travel is its joint's limits; a line says so
+- [x] `figure.pose({joint: angle})` returns the targets it stopped at a limit; unknown joints are refused
+- [x] `figure.stalled`; a stall is a diagnostic, as FP-90's
+- [x] `Timeline([(t, pose), ...], loop)` and `at(t)`: keys blended joint by joint
+- [x] [example 27](../../examples/27_figure_servos.py): a squat on a timeline, MG996R or SG90
+
+**Design:** [FP-ADR-0040](../adr/0040-a-figures-servos-are-mounted-to-fit-its-joints.md) · **Status:** done, on
+its own branch
+
+**Done notes:**
+- MG996R servos: it stands 10 s, and squats 40° over a second; the torso drops 0.17 m × (1 − cos 40°) = 4.0 cm,
+  measured to 2 mm.
+- SG90 servos: a 30° squat holds with the knees at exactly their stall torque, 0.177 N·m; at 40° the knees and
+  ankles stall and it collapses.
+- Sent straight to a 40° squat, it tips over (80° of lean) with no servo stalled: too fast, not too weak. 20° and
+  30° survive the jump.
+- The servo figures are FP-90's: labelled typical, not yet checked against a datasheet file.
+- Tests: `tests/test_figure_servos.py`, 8. The whole suite: 345 passed, 20 skipped.

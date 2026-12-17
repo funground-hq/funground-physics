@@ -23,6 +23,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- A servo at every joint of a figure: `Figure(world, rig, servos=MG996R)`, `figure.pose({...})`, and a stand-in
+  `Timeline` of poses ([example 27](examples/27_figure_servos.py), FP-93).
 - A figure in 3D physics: `Figure(world, rig)` makes each bone a body and each joint a hinge with its limits,
   from a small rig interface; `stand_in()` is a two-legged robot built in code until the animation tools make rigs
   ([example 26](examples/26_figure_falls.py), FP-92).
