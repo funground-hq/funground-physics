@@ -27,9 +27,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
-- `tools/train_stand_ppo.py` and the `ppo` extra: PPO (Stable-Baselines3) on learning to stand; desktop only,
-  about 4 GB with PyTorch (FP-97). Measured in [DD-009](docs/design/DD-009-learn-to-stand.md): a tie with
-  standing still.
+- `tools/train_stand_ppo.py`: PPO on learning to stand, with `tools/_ppo.py`, a small PPO in numpy: no PyTorch
+  (FP-97, FP-ADR-0048). Measured in [DD-009](docs/design/DD-009-learn-to-stand.md): a tie with standing still.
 - `stand_in(heel=...)` and `Stand(heel=...)`: a longer heel, a stated change to the figure that its lines name
   (FP-95). With 6 cm, standing still survives the training push on 10 of 10 seeds
   ([DD-009](docs/design/DD-009-learn-to-stand.md)).
