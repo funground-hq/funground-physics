@@ -114,7 +114,8 @@ CI ran `tools/same_seed.py` on Windows (x86-64, Python 3.12 and 3.13), run 49943
 - FP-53's three scenes still agree on Linux runners, macOS and Pyodide (`tests/test_same_everywhere.py`): short
   scenes can stay clear of the few inputs where the libraries differ; Reach3D's 100 agent steps do not.
 
-MACOS_PENDING
+**macOS:** CI's macOS jobs were still queued when this was written; their result is in the pull request, not
+here. FP-53 found macOS arm64 agrees with Linux on its three 3D scenes.
 
 ## What is not claimed
 

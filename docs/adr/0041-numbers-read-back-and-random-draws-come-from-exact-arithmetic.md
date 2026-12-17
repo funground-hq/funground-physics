@@ -40,8 +40,8 @@
   checked by `node tools/same_seed.mjs`, in `ci/run_checks.sh --browser`.
 
 **Consequences.**
-- 2D environments, a `World` and the learners give the same bits on Linux, Windows and in Pyodide (DD-014 has
-  macOS).
+- 2D environments, a `World` and the learners give the same bits on Linux, Windows and in Pyodide (macOS was
+  not yet seen: DD-014).
 - No pinned result changed: our functions agree with glibc on 82 % to 99 % of inputs, and in the cases measured
   the episodes did not move.
 - A little slower: Python versions of these functions cost about 1 µs a call. An agent step calls a few.
