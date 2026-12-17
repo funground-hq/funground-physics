@@ -25,10 +25,14 @@
 **Status:** done; stopped for review
 
 **Done notes:**
-- The exported controller (CEM, gaps on at the full guesses, training seed 0) holds 35 of 40 unseen starts with the
-  gaps on (median 180) and 0 of 40 on the exact stand-in (median 58), on starts 1-40. As DD-017 found, training
-  for the gaps costs something on the exact stand-in, and more with the sensor at the body's centre.
-- **Re-exported, 17 Dec**, after the lean sensor moved to the body block's centre (FP-113's follow-up). The first
+- **The exported controller** (CEM, training seed 0, with the gaps' size drawn per episode too:
+  `Gaps.drawn_scale(0, 1)`), on unseen starts 1-40: 30 of 40 exact, 40 of 40 at half the gaps, 36 of 40 at the full
+  guesses (median 180 at each). Re-exported, 17 Dec (2), after DD-017's drawn-scale comparison won; the rule, fixed
+  before it was run: replace the file only if the export holds at least 21 of 40 at all three.
+- The file before it, trained always at the full guesses, holds 0, 38 and 34 of 40 on the same physics (the sensor
+  on its mount): it fell on every exact start, which a learner trying it first in the perfect simulation would see.
+  `--full` still trains that one.
+- **Re-exported, 17 Dec (1)**, after the lean sensor moved to the body block's centre (FP-113's follow-up). The first
   export, trained with the sensor at the top, held 38 of 40 with the gaps on and 20 of 40 exact; on the moved
   sensor it holds 34 of 40 and 4 of 40. The bit-identical test passes on the new file; it now compares 8 episodes,
   not 4, because with the gaps off the new controller falls sooner and 4 gave fewer than its 300 decisions.
