@@ -46,7 +46,7 @@ def test_p_alone_falls_within_seconds():
 
 def test_the_trained_policy_was_tested_on_starts_it_never_trained_on(as_shipped):
     lines = " ".join(as_shipped["lines"])
-    assert "from 1000 to 1078" in lines and "630 of 720 episodes failed" in lines
+    assert "from 1000 to 1509" in lines and "659 of 762 episodes failed" in lines   # FP-96: 1500+ are its check
     assert as_shipped["SEED"] == 1                                         # the test starts: 1, 2, 3, ...
 
 

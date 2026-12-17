@@ -7,6 +7,10 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Behaviour change
 
+- **`cross_entropy` returns what it learned, not a lucky early sample** (FP-96). It now compares on the same seeds:
+  each generation re-plays the best so far, and at the end the best and the final mean each play 10 more
+  episodes (seeds 1500 to 1509, `check=`) and the better is returned. Training plays a few more episodes, and
+  its lines say so. Example 17's lander now lands 19 of 20, not 20; example 19 reaches −106, not −137.
 - **3D: `bounce` is now the share of its speed a body keeps, as in 2D** (FP-84). Before, a 3D bounce kept about
   the square root of its value: `bounce=0.6` kept 0.76 of the speed, `bounce=0.3` kept 0.56. Now 0.6 keeps
   0.6, give or take 0.07 at 60 steps a second, so **every 3D scene with a bounce bounces lower than before**:
