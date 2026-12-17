@@ -37,7 +37,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [16](sprint-16.md) | Lane B, B2: a figure in physics, driven, learning to stand | 6 | done (branches); FP-95 open |
 | [17](sprint-17.md) | Lane B: learn to stand, the rest | 3 | four steps (branches); met by the figure, not by learning |
 | [18](sprint-18.md) | Lane B: a fair cross-entropy method, then PPO | 13 | done (branches); SIM-27 done; a scripted step falls short, on every body tried |
-| [19](sprint-19.md) | Lane B: the same task four ways; learning in stages | 4 | done (branches) |
+| [19](sprint-19.md) | Lane B: the same task four ways; learning in stages; same seed, same result | 6 | done (branches) |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 

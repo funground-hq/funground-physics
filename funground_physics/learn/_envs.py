@@ -16,6 +16,7 @@ try:                                       # only draw_extras() needs FunGround 
 except ImportError:
     f = None
 
+from .._exact import atan2 as _atan2, cos_sin_radians
 from ..honest import Value
 from ._env import Environment
 from ._spaces import Box, Discrete
@@ -25,6 +26,14 @@ def _norm_angle(degrees: float) -> float:
     """An angle in degrees brought to -180..180."""
     return (degrees + 180.0) % 360.0 - 180.0
 
+
+
+def _cos(radians: float) -> float:            # the same bits on every machine (FP-105, _exact)
+    return cos_sin_radians(radians)[0]
+
+
+def _sin(radians: float) -> float:
+    return cos_sin_radians(radians)[1]
 
 class Balance(Environment):
     """Keep a pole standing on a cart. +1 for every step it stays up; over if it leans 30 degrees or the cart
@@ -55,7 +64,7 @@ class Balance(Environment):
         top = y - 12
         length = 130
         a = math.radians(lean)
-        self.pole = world.box(self.middle + math.sin(a) * length / 2, top - math.cos(a) * length / 2, 8, length,
+        self.pole = world.box(self.middle + _sin(a) * length / 2, top - _cos(a) * length / 2, 8, length,
                               angle=lean, density=0.5)
         self.pole.fill = "darkorange"
         self.hinge = world.hinge(self.pole, self.cart, self.middle, top)
@@ -133,7 +142,7 @@ class Drone(Environment):
         dx, dy = self._offset()
         vx, vy = self.drone.velocity
         a = math.radians(self.drone.angle)
-        return [dx / 300, dy / 300, vx / 300, vy / 300, math.sin(a), math.cos(a), self.drone.spin / 360]
+        return [dx / 300, dy / 300, vx / 300, vy / 300, _sin(a), _cos(a), self.drone.spin / 360]
 
     def reward(self) -> float:
         if self.done():
@@ -196,10 +205,10 @@ class Reacher(Environment):
         start1 = self.random.uniform(-180, 180)
         start2 = self.random.uniform(-120, 120)
         a1 = math.radians(start1)
-        elbow = (cx + math.cos(a1) * self.UPPER, cy + math.sin(a1) * self.UPPER)
+        elbow = (cx + _cos(a1) * self.UPPER, cy + _sin(a1) * self.UPPER)
         self.upper = world.capsule((cx + elbow[0]) / 2, (cy + elbow[1]) / 2, self.UPPER + 14, 14, angle=start1)
         a2 = math.radians(start1 + start2)
-        tip = (elbow[0] + math.cos(a2) * self.LOWER, elbow[1] + math.sin(a2) * self.LOWER)
+        tip = (elbow[0] + _cos(a2) * self.LOWER, elbow[1] + _sin(a2) * self.LOWER)
         self.lower = world.capsule((elbow[0] + tip[0]) / 2, (elbow[1] + tip[1]) / 2, self.LOWER + 12, 12,
                                    angle=start1 + start2)
         self.upper.fill, self.lower.fill = "steelblue", "lightsteelblue"
@@ -208,7 +217,7 @@ class Reacher(Environment):
         self.elbow = world.hinge(self.lower, self.upper, *elbow, motor_speed=0, strength=200)
         reach = self.random.uniform(60, self.UPPER + self.LOWER - 10)
         aim = self.random.uniform(0, 2 * math.pi)
-        self.target = (cx + math.cos(aim) * reach, cy + math.sin(aim) * reach)
+        self.target = (cx + _cos(aim) * reach, cy + _sin(aim) * reach)
         self.effort = 0.0
 
     def tip(self) -> tuple[float, float]:
@@ -223,7 +232,7 @@ class Reacher(Environment):
         a1 = math.radians(self.upper.angle)
         a2 = math.radians(self.elbow.angle)
         tx, ty = self.tip()
-        return [math.sin(a1), math.cos(a1), math.sin(a2), math.cos(a2),
+        return [_sin(a1), _cos(a1), _sin(a2), _cos(a2),
                 self.upper.spin / self.SPEED, self.elbow.speed / self.SPEED,
                 (self.target[0] - tx) / 200, (self.target[1] - ty) / 200]
 
@@ -281,7 +290,7 @@ class Crawler(Environment):
     def observe(self) -> list[float]:
         a1, a2 = math.radians(self.shoulder.angle), math.radians(self.elbow.angle)
         vx, vy = self.body.velocity
-        return [math.sin(a1), math.cos(a1), math.sin(a2), math.cos(a2), vx / 200, vy / 200,
+        return [_sin(a1), _cos(a1), _sin(a2), _cos(a2), vx / 200, vy / 200,
                 _norm_angle(self.body.angle) / 90]
 
     def reward(self) -> float:
@@ -350,7 +359,7 @@ class Reach3D(Environment):
                                  limits=(-150, 150))
         r = self.random
         aim, reach, height = r.uniform(-math.pi, math.pi), r.uniform(0.45, 0.85), r.uniform(0.2, 1.1)
-        self.target = (math.cos(aim) * reach, math.sin(aim) * reach, height)
+        self.target = (_cos(aim) * reach, _sin(aim) * reach, height)
         self.marker = world.ball(self.target, 0.1, scripted=True, color="crimson")
 
     def tip(self) -> tuple[float, float, float]:
@@ -369,7 +378,7 @@ class Reach3D(Environment):
         # each motor mostly answers one of the three numbers.
         tx, ty, tz = self.tip()
         gx, gy, gz = self.target
-        turn = math.atan2(gy, gx) - math.atan2(ty, tx)
+        turn = _atan2(gy, gx) - _atan2(ty, tx)
         turn = (turn + math.pi) % (2 * math.pi) - math.pi
         return [math.radians(self.base.angle) / math.pi, math.radians(self.shoulder.angle) / math.pi,
                 math.radians(self.elbow.angle) / math.pi, self.base.speed / self.SPEED,

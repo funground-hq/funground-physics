@@ -16,6 +16,8 @@ if [[ "${1:-}" == "--browser" ]]; then
   : "${BOX2D_WHEEL:?set BOX2D_WHEEL to the Box2D Pyodide wheel}"
   echo "== 2D in Pyodide"
   node wasm/smoke.mjs "$PYODIDE_DIR" "$BOX2D_WHEEL" .
+  echo "== same seed, same result in Pyodide (FP-105): the reference fingerprint, bit for bit"
+  BOX2D_WHEEL="$BOX2D_WHEEL" PYODIDE_DIR="$PYODIDE_DIR" node tools/same_seed.mjs
   if [[ -n "${MUJOCO_WHEEL:-}" && -f wasm/three_smoke.mjs ]]; then
     echo "== 3D in Pyodide"
     node wasm/three_smoke.mjs "$PYODIDE_DIR" "$MUJOCO_WHEEL" .

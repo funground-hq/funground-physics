@@ -7,6 +7,11 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Behaviour change
 
+- **The same seed now gives the same 2D episode and the same learned weights on Linux, Windows, macOS and in the browser** (FP-105).
+  Angles read back from 2D bodies, the environments' trigonometry, continuous actions (`tanh`) and the learners'
+  random draws no longer use the platform's maths library, which rounds the last bit differently on different
+  machines. A run may differ from before in its last bits; no result pinned in the tests changed. MuJoCo's 3D runs
+  still replay exactly only on the machine that made them ([DD-014](docs/design/DD-014-same-seed-same-result.md)).
 - **`cross_entropy` returns what it learned, not a lucky early sample** (FP-96). It now compares on the same seeds:
   each generation re-plays the best so far, and at the end the best and the final mean each play 10 more
   episodes (seeds 1500 to 1509, `check=`) and the better is returned. Training plays a few more episodes, and
@@ -27,6 +32,8 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `tools/same_seed.py` and `tools/same_seed.mjs`: fingerprints of runs on core's Clock, natively and in Pyodide,
+  against `tests/same_seed_reference.json`; CI checks every platform (FP-105).
 - `tools/stages.py`: learning in stages (a curriculum) against learning the hard stage directly, for the same
   number of episodes, with a printed stage log (FP-104). On a pole kicked 240 °/s, learning directly is better
   (20 runs each, p 0.0042). [DD-013](docs/design/DD-013-learning-in-stages.md).
