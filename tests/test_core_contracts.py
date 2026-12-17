@@ -1,6 +1,7 @@
 """FP-116: physics uses core's contracts (funground.core_contracts): the honest model's types and test, and the Clock.
 With FunGround installed they are core's own; without it, a copy of core's honest module (FP-ADR-0024, FP-ADR-0045)."""
 import importlib.util
+import os
 import pathlib
 import subprocess
 import sys
@@ -50,7 +51,9 @@ w.walls(400, 300)
 w.ball(100, 50, 30)
 print(sorted((str(line), tuple(line.values)) for line in w.assumptions()))
 """
-    bare = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT)
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}        # the lines hold °, √ ...: Windows' console code page has not
+    bare = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", cwd=ROOT,
+                          env=env)
     assert bare.returncode == 0, bare.stderr
     from funground_physics import World
     w = World()
