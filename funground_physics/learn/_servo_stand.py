@@ -4,8 +4,9 @@
 (docs/learn/ladder/learning/3_weeks_outline.md): the figure's legs and torso printed as one stiff piece on one SG90
 servo at the ankle, tilting forwards and back only. Seen from the side, in 2D:
 
-          ┌──┐  ◀── the lean sensor
+          ┌──┐
           │  │
+          │▪ │  ◀── the lean sensor, at the body block's centre
           │  │  the body: one stiff printed piece, 22 cm tall; masses from solids' parts (funground #60)
           │  │
         ╭─●─╮  ◀── the ankle: an SG90 servo; the agent sets its angle, the body against the foot
@@ -162,7 +163,8 @@ class ServoStand(Environment):
         bw, bh, bd = self.BODY
         self.foot_grams = sum(part[1] for part in FOOT_PARTS) * k["mass"]
         self.body_grams = BODY_PART[1] * k["mass"]
-        self.top_grams = (self.TOP + SENSOR_GRAMS) * k["mass"]
+        self.sensor_grams = SENSOR_GRAMS * k["mass"]
+        self.top_grams = self.TOP * k["mass"]
         x, floor = self.width / 2, self.FLOOR
         world.line(0, floor, self.width, floor, friction=k["friction"])
         r = self.ROCKER
@@ -175,7 +177,12 @@ class ServoStand(Environment):
         up = BODY_PART[3]                                      # the body's centre, above the ankle
         self.body = world.box(x, ankle - up, bw, bh, density=self._density(self.body_grams, bw, bh),
                               layer="stand-in")
-        self.body.add_box(0, -bh / 2 + 5, 10, 10, density=self._density(self.top_grams, 10, 10))
+        # the lean sensor at the body block's centre, where the build mounts it (coordination, 17 Dec, with circuits'
+        # CIR-30: the gyroscope reads the same anywhere on a stiff body, and nearer the ankle the accelerometer feels
+        # less of the swing)
+        self.body.add_box(0, 0, 10, 10, density=self._density(self.sensor_grams, 10, 10))
+        if self.top_grams:
+            self.body.add_box(0, -bh / 2 + 5, 10, 10, density=self._density(self.top_grams, 10, 10))
         spec = SG90 if (k["servo_speed"], k["servo_torque"]) == (1.0, 1.0) else MotorSpec(
             SG90.name, SG90.stall_torque * k["servo_torque"], SG90.top_speed * k["servo_speed"], SG90.travel,
             SG90.volts, f"{SG90.source}; × {k['servo_torque']:.2f} torque and × {k['servo_speed']:.2f} speed, "
@@ -247,10 +254,12 @@ class ServoStand(Environment):
             Assumption("model", "typical", f"the masses are {SOLIDS}: printed at {FILL} of solid (walls and infill) "
                        f"in PLA at {PLA} g/cm³, the body {self.body_grams:.1f} g and the foot "
                        f"{self.foot_grams:.1f} g with its runners, deck, tower, bracket and SG90; each part is a small "
-                       f"block at its centre of mass; the lean sensor adds {self.top_grams:.0f} g at the top",
+                       f"block at its centre of mass; the lean sensor adds {self.sensor_grams:.0f} g at the body block's centre, "
+                       f"{BODY_PART[3]:g} mm above the ankle" + (f", and {self.top_grams:.0f} g sits at the top"
+                                                                  if self.top_grams else ""),
                        (Value("fill", FILL), Value("PLA density", PLA, "g/cm³"),
                         Value("body", self.body_grams, "g"), Value("foot", self.foot_grams, "g"),
-                        Value("top", self.top_grams, "g")), self.name),
+                        Value("sensor", self.sensor_grams, "g"), Value("top", self.top_grams, "g")), self.name),
             Assumption("model", "typical", f"an SG90 weighs {SG90_GRAMS:g} g and the lean sensor {SENSOR_GRAMS:g} g",
                        (Value("SG90", SG90_GRAMS, "g"), Value("sensor", SENSOR_GRAMS, "g")), self.name),
             Assumption("model", "simplified" if self.gaps is None else "typical",

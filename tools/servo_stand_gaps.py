@@ -2,6 +2,7 @@
 
     python tools/servo_stand_gaps.py            # the comparison, about 20 minutes on a laptop
     python tools/servo_stand_gaps.py --each-gap # the gaps-off learners against each gap alone, about 6 minutes
+    python tools/servo_stand_gaps.py --full-only  # the full gap size only (scale 1), the same threshold: 8 minutes
     python tools/servo_stand_gaps.py --quick    # a small run of every step, for the tests (numbers mean nothing)
 
 Everything below was fixed before the comparison was run.
@@ -45,7 +46,8 @@ RUNS = range(2) if QUICK else range(5)
 CEM = dict(generations=2, population=6, elite=2, episodes=1, check=2) if QUICK else \
     dict(generations=25, population=20, elite=5, episodes=5)
 SCALES = (1.0, 0.5)
-P = 0.05 / len(SCALES)
+P = 0.05 / len(SCALES)                  # fixed for both sizes, also when --full-only runs one of them
+RUN_SCALES = SCALES[:1] if "--full-only" in sys.argv else SCALES
 UNTESTED = "simulation; real hardware not tested"
 
 
@@ -106,7 +108,7 @@ def main():
     print(f"gaps off: {len(off)} runs trained in {took_off:.0f} s", flush=True)
     as_built = per_start(exact, off)
     results = []
-    for scale in SCALES:
+    for scale in RUN_SCALES:
         gapped = ServoStand(gaps=Gaps.scaled(scale))
         on, took_on = train(gapped)
         print(f"gaps on, scale {scale:g}: {len(on)} runs trained in {took_on:.0f} s", flush=True)
