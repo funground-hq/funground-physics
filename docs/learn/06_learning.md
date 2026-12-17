@@ -207,6 +207,46 @@ Three tips that decide whether learning works:
    change in closeness, so hovering in place earns nothing.
 3. **Keep the action simple.** A few motors, each from -1 to 1.
 
+### Without a class: a scene and four parts (example 28)
+
+You can also make an environment without subclassing anything. Build the scene in a function, then name what the
+agent sees, what it can do, how it is scored and, if you like, when an episode ends:
+
+```python
+from funground_physics.honest import Value
+from funground_physics.learn import Ends, Score, YourEnvironment
+
+def scene(world, random):                       # a new world each episode; random is seeded per episode
+    cup = world.box(300, 330, 90, 10, scripted=True)
+    ball = world.ball(300 + random.uniform(-200, 200), 60, 24)
+    return {"cup": cup, "ball": ball}           # the parts, by name: it.cup, it.ball below
+
+env = YourEnvironment("cup", scene,
+    sees={"ball left or right of the cup": lambda it: (it.ball.x - it.cup.x) / 100},
+    does={"slide the cup": lambda it, a: setattr(it.cup, "velocity", (a * 300, 0))},
+    score=Score("+1 for every step the ball is in the cup", lambda it: ..., Value("reward a step", 1)),
+    ends=Ends("the ball reached the floor", lambda it: it.ball.y > 360),
+    max_steps=240)
+```
+
+| Part | What you give | What the agent gets |
+|---|---|---|
+| `sees` | a name and a function giving one number, for each thing it sees | an observation, in this order, with these names |
+| `does` | a name and what one number from -1 to 1 does, for each thing it can do | an action of that many numbers |
+| `score` | a sentence and a function; every number in the sentence as a `Value` | the reward; the sentence goes into the training lines |
+| `ends` | (optional) a sentence and a function that says the episode is over | episodes that end early, said in the training lines |
+
+Two things are checked when you make it, so mistakes show up at once and not mid-training:
+- **The score must say itself honestly.** A sentence that quotes a number no `Value` gives ("+2 a step" with no
+  `Value(..., 2)`) is refused. A learner learns exactly what it is paid for, so the sentence is the first training
+  line.
+- **Every part runs once**, on a scene built with seed 0. A typo (`it.bal.x`) or a part that gives two numbers
+  instead of one is named in the error.
+
+It is an `Environment`, so every learner, `Player`, `as_gymnasium()` and `join(clock, policy)` take it. Example
+28 trains it with CEM: the ball stays in the cup about 212 of 240 steps on 20 new episodes, against about 42 for a
+cup that never moves. When you need more (drawing extras, discrete actions, a 3D world), subclass as in example 17.
+
 ## Step 5: bigger learners (example 18)
 
 A linear policy can only learn simple rules. The 3D arm (example 19) shows its limit: each joint's best
@@ -227,8 +267,9 @@ model.learn(total_timesteps=50_000)
 | 15: balance, CEM | 9 – 40 | 500 (perfect) | ~3 s |
 | 16: balance, Q-learning | ~20 | 500 | ~4 s |
 | 17: lander, CEM | crashes | lands 19 times in 20 | ~5 s |
+| 28: ball in the cup, CEM | 42 of 240 steps | 212 of 240 | ~10 s |
 | 19: 3D reach, CEM | −267 | about −106 (hand-written: −43) | ~30 s |
 
 **In short:** an agent's policy turns observations into actions; the environment answers with a reward;
 learning means finding a policy with a bigger total. Try it by hand, write a rule, then let CEM or
-Q-learning find better ones; make your own environment with five methods; use Gymnasium for big learners.
+Q-learning find better ones; make your own environment from a scene and four parts, or with five methods; use Gymnasium for big learners.

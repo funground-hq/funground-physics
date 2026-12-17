@@ -32,6 +32,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `YourEnvironment`, `Score` and `Ends` in `funground_physics.learn`: an environment from a scene function and four
+  named parts (what the agent sees, what it can do, how it is scored, when it ends), no subclass; the score's
+  sentence must give every number it quotes. Example 28 keeps a ball in a cup (FP-109, FP-ADR-0042).
 - `tools/search_beside_reward.py`: one crawling task solved by hand, by random search, by CEM, by an evolution strategy
   and by PPO, compared on unseen grounds with sign tests (FP-107, [DD-015](docs/design/DD-015-search-beside-reward-learning.md)).
 - [RESULTS.md](RESULTS.md): measured numbers, starting with training steps per second on desktop and in Pyodide;
