@@ -23,6 +23,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `stand_in(heel=...)` and `Stand(heel=...)`: a longer heel, a stated change to the figure that its lines name
+  (FP-95). With 6 cm, standing still survives the training push on 10 of 10 seeds
+  ([DD-009](docs/design/DD-009-learn-to-stand.md)).
 - `Stand(shaped=True)`: a reward that pays less for lean and lean speed, and says so (FP-95). Measured in
   [DD-009](docs/design/DD-009-learn-to-stand.md): no gain, because the learner never uses it.
 - `Stand(knees=True)`: the crouch as a fifth action (FP-95). Measured in

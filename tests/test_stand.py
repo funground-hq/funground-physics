@@ -84,3 +84,25 @@ def test_the_shaped_reward_pays_less_for_leaning_and_says_so():
     assert env.steps < Stand.max_steps and total < env.steps - 5
     calm = Stand(push=0, shaped=True)
     assert run_episode(calm, STILL, seed=1) > Stand.max_steps - 3   # standing still, it pays almost 1 a step
+
+
+def test_a_longer_heel_is_a_stated_change_to_the_figure():
+    from funground_physics import three
+    from funground_physics.figure import Figure, stand_in
+    from funground_physics.honest import traceable as trace
+    assert stand_in().changes == ()
+    world = three.World()
+    world.ground()
+    figure = Figure(world, stand_in(heel=0.06))
+    stated = [line for line in figure.lines() if "stated change" in line.text]
+    assert len(stated) == 1 and "6 cm" in stated[0].text and "4 cm" in stated[0].text
+    assert trace(stated[0]) == []
+    assert figure.mass == pytest.approx(Figure(three.World(), stand_in()).mass)
+
+
+def test_with_a_6_cm_heel_standing_still_survives_the_training_push():
+    def stood(seed):
+        env = Stand(push=4, heel=0.06)
+        run_episode(env, STILL, seed=seed)
+        return env.steps == Stand.max_steps and not env.done()
+    assert sum(stood(s) for s in SEEDS) == 10            # DD-009 step 4: 10 of 10, where the 4 cm heel stands 3
