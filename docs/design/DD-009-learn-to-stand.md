@@ -364,3 +364,42 @@ already survives everything else. SIM-27's 9 of 10 at push 5 is not a learning p
 The hand rule shows that 5 is reachable; whether more is, nobody has shown. Once a figure can take a step, a second
 line can ask for push 5 again. "9 of 10" should come back only when something, written or learned, has shown it can
 be done.
+
+## FP-99: SIM-27 against its new done line (measured 16 Dec 2026)
+
+The line adopted after FP-98: *at push 4, with the stand-in as built, on unseen seeds 1 to 10, the trained policy
+stands more episodes than standing still (3), with honest lines*; then the same on seeds 1 to 40. Fixed before
+running: **"clearly better" on 40 means a one-sided sign test below 0.05.** Of the seeds where exactly one of the
+two stands, the trained policy must win so many that a fair coin would do as well less than 5% of the time.
+
+| Push 4, heel as built | seeds 1 to 10 | seeds 1 to 40 | only it stands / only standing still stands | sign test |
+|---|---|---|---|---|
+| standing still | 3 | 13 | | |
+| **CEM** (fixed, FP-96), the run picked on seeds 500 to 539 | **7** | **23** | 13 / 3 | **0.011** |
+| PPO (numpy, FP-ADR-0048), 1 000 000 steps, training seed 0 (464 s) | 4 | 17 | 7 / 3 | 0.17 |
+| PPO (numpy), training seed 1 (406 s) | **5** | **20** | 8 / 1 | **0.020** |
+| PPO (numpy), training seed 2 (400 s) | **5** | **19** | 7 / 1 | **0.035** |
+| *first run, 16 Dec: PPO (Stable-Baselines3), one run (643 s)* | *5* | *20* | *7 / 0* | *0.008* |
+
+**CEM's procedure beats standing still clearly. SIM-27 is done against its adopted line.**
+
+PPO was first run once with Stable-Baselines3, and passed. With PyTorch out (FP-ADR-0048) it was run again with
+numpy PPO, on three training seeds, because one run had proved unreliable for CEM: two pass (0.020, 0.035) and one
+does not (0.17). **One PPO run is not reliable either**; SIM-27's "done" rests on CEM's procedure, which did not
+change.
+
+How the CEM row was chosen, because it matters: three runs (seeds 0, 1, 2) score 23, 15 and 5 on seeds 1 to 40.
+Picking the best of those by its test score would be choosing on the test. So `tools/check_sim27.py` picks on seeds
+500 to 539, which neither training nor the test uses (19, 10 and 9 of 40; standing still 11), and only then tests
+the pick. It picked run 0. **One CEM run alone is not reliable**: one of three beat standing still. The procedure
+(three runs and a pick on held-out seeds) is what passes. numpy PPO's training curve (seed 0) rose from 144 steps an
+episode to about 180 over a million steps, where at push 5 it had stayed below standing still.
+
+Reproduce: `python tools/check_sim27.py` (3 minutes) and
+`python tools/train_stand_ppo.py --push=4 --heel=built 1000000 SEED` (about 7 minutes on 4 cores; numpy, no
+PyTorch).
+
+What is still not claimed:
+- 9 of 10: the best here is 7. It returns as a line only once something has shown it can be done.
+- Push 5: it needs a step (FP-98).
+- The servo figures are still FP-90's typical ones, not checked against a datasheet file.
