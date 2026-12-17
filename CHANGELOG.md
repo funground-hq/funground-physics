@@ -54,12 +54,12 @@ What changes for someone using funground-physics, newest first. Each entry names
 - `tools/step_spike.py`: a first try at a scripted recovery step (FP-100). It catches 1 of the 6 pushes that need
   one; [DD-010](docs/design/DD-010-a-recovery-step.md) plans the cheapest way to a real step.
 - `tools/check_sim27.py`: SIM-27's adopted done line, checked: at push 4 the trained policy stands 23 of 40
-  against standing still's 13 (sign test 0.011); PPO stands 20 (0.008). SIM-27 is done (FP-99).
+  against standing still's 13 (sign test 0.011); numpy PPO stands 17, 20 and 19 in three runs (two of
+  them pass). SIM-27 is done (FP-99).
 - `tools/recover_stand.py`: hand-written ankle-then-hip recovery controllers for the stand-in (FP-98). At push 5
   none beats standing still: a push along its feet needs a step ([DD-009](docs/design/DD-009-learn-to-stand.md)).
-- `tools/train_stand_ppo.py` and the `ppo` extra: PPO (Stable-Baselines3) on learning to stand; desktop only,
-  about 4 GB with PyTorch (FP-97). Measured in [DD-009](docs/design/DD-009-learn-to-stand.md): a tie with
-  standing still.
+- `tools/train_stand_ppo.py`: PPO on learning to stand, with `tools/_ppo.py`, a small PPO in numpy: no PyTorch
+  (FP-97, FP-ADR-0048). Measured in [DD-009](docs/design/DD-009-learn-to-stand.md): a tie with standing still.
 - `stand_in(heel=...)` and `Stand(heel=...)`: a longer heel, a stated change to the figure that its lines name
   (FP-95). With 6 cm, standing still survives the training push on 10 of 10 seeds
   ([DD-009](docs/design/DD-009-learn-to-stand.md)).
