@@ -33,7 +33,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [12](sprint-12.md) | The learner ladder: physics' rungs | 5 | in progress (branches) |
 | [13](sprint-13.md) | 3D says what 2D says; the world on core's clock | 3 | done, in review (branches) |
 | [14](sprint-14.md) | Lane B: learning, said honestly and on the core clock | 6 | done (branches) |
-| [15](sprint-15.md) | Lane B: balance three ways, real motors, solids to collide with | 6 | in progress (branches) |
+| [15](sprint-15.md) | Lane B: balance three ways, real motors, solids to collide with | 6 | done (branches) |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 
