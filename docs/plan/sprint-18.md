@@ -105,7 +105,9 @@ done in its PR."
 - [x] the line: push 4, the stand-in as built, seeds 1 to 10 never trained on: more than standing still's 3; then
   seeds 1 to 40, "clearly" being a one-sided sign test below 0.05, fixed before running
 - [x] CEM (fixed): 7 of 10, 23 of 40 against 13; sign test 0.011. Three runs, the pick made on seeds 500 to 539
-- [x] PPO: 5 of 10, 20 of 40 against 13; sign test 0.008. One run, a million steps
+- [x] PPO, numpy (re-run 17 Dec, FP-ADR-0048), a million steps, three training seeds: 4, 5 and 5 of 10; 17, 20
+  and 19 of 40 against 13; sign tests 0.17, 0.020 and 0.035. Two of three runs pass. (First run, Stable-Baselines3,
+  one run: 5 of 10, 20 of 40; 0.008.)
 - [x] honest lines: the training lines print with the result (`tools/check_sim27.py`)
 
 **Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** done: **SIM-27 is done against its adopted
@@ -113,5 +115,6 @@ line**
 
 **Done notes:**
 - A single CEM run is not reliable: runs score 23, 15 and 5 of 40. Three runs and a pick on held-out seeds pass.
+- Nor is a single PPO run: one of numpy PPO's three does not pass. SIM-27's done rests on CEM's procedure.
 - Tests: none new; the tool is the check.
 
