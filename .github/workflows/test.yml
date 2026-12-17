@@ -26,20 +26,6 @@ jobs:
       # funground-physics follows FunGround's main branch (0.3 development); PyPI has only 0.2.
       - run: python -m pip install "funground @ git+https://github.com/funground-hq/funground@main"
       - run: python -m pip install -e ".[dev]"
-      # Temporary (FP-105): core's pyproject.toml does not list funground._simulation among its packages, so an
-      # installed funground has no Clock. Copy core's folder in until core ships it; reported to coordination.
-      - name: Put core's Clock into the installed funground (until core packages funground._simulation)
-        shell: bash
-        run: |
-          git clone -q --depth 1 https://github.com/funground-hq/funground "$RUNNER_TEMP/core"
-          python - "$RUNNER_TEMP/core/funground/_simulation" <<'PY'
-          import os, shutil, sys, funground
-          target = os.path.join(os.path.dirname(funground.__file__), "_simulation")
-          if not os.path.isdir(target):
-              shutil.copytree(sys.argv[1], target)
-          import funground._simulation.clock
-          print("core's Clock:", funground._simulation.clock.__file__)
-          PY
       - run: python -m pytest -q
       - name: Same seed, same result (SIM-3, FP-105); this machine's fingerprint, against the Linux reference
         run: python tools/same_seed.py
