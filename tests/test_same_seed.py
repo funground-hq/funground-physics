@@ -14,7 +14,10 @@ import pytest
 
 from test_ladder import ROOT
 
-pytest.importorskip("funground._simulation", reason="core's Clock")
+try:                                                     # core's Clock: core_contracts on core's main, or the
+    import funground.core_contracts  # noqa: F401           # older funground._simulation
+except ImportError:
+    pytest.importorskip("funground._simulation", reason="core's Clock")
 
 spec = importlib.util.spec_from_file_location("same_seed", ROOT / "tools" / "same_seed.py")
 same = importlib.util.module_from_spec(spec)
