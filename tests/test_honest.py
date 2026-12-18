@@ -3,8 +3,8 @@ import math
 
 import pytest
 
+three = pytest.importorskip("funground_physics.three")  # 3D needs numpy: without it these tests skip
 from funground_physics import World
-from funground_physics import three
 from funground_physics.honest import Assumption, Explanation, Value, sig, traceable, worst
 from funground_physics.three import Mesh
 from funground_physics.three._mesh import unit_box

@@ -5,8 +5,9 @@ Both must be the same message: the binary one, with its buffers put back as base
 import base64
 import json
 
-import numpy as np
 import pytest
+
+np = pytest.importorskip("numpy")  # 3D needs numpy: without it (a 2D-only install) these tests skip
 
 pytest.importorskip("mujoco")
 

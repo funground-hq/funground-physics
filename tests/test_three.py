@@ -6,8 +6,9 @@ import pathlib
 
 os.environ.setdefault("FUNGROUND_HEADLESS", "1")
 
-import numpy as np
 import pytest
+
+np = pytest.importorskip("numpy")  # 3D needs numpy: without it (a 2D-only install) these tests skip
 
 pytest.importorskip("mujoco")
 
