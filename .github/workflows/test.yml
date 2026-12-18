@@ -1,12 +1,24 @@
 # Continuous integration (ADR-0028): the tests and the docs' links on Linux, Windows and macOS, Python 3.12 and
 # 3.13. The browser checks need a Pyodide distribution and the WebAssembly wheels, so they run by hand at each
 # sprint's close: ci/run_checks.sh --browser.
+#
+# Once a sprint (D-236, funground S-490): a pull request is tested when it gets the `sprint-run` label (at the sprint
+# review, before the merge ask; or when an expedited story is done), and again only if its branch changes. A push to
+# main is tested (a newer push cancels an older run); a push to another branch is not. Stories are tested on the
+# maintainer's machine in the meantime (funground S-488's environments, locks/).
 name: test
 on:
   push:
+    branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]    # "labeled": the sprint-run label starts it
+  workflow_dispatch:
+concurrency:
+  group: test-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   test:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'sprint-run')
     strategy:
       fail-fast: false
       matrix:
