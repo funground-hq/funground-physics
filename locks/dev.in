@@ -1,0 +1,4 @@
+# The full physics environment: funground-physics and its dev extra (3D, learning, tests).
+# funground itself is installed from its own checkout (pip install --no-deps -e), so it is left out of the lock.
+-c pins.txt
+-e ..[dev]

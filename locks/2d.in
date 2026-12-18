@@ -1,0 +1,5 @@
+# The 2D physics environment: what a learner installs (no numpy), plus pytest to run the tests.
+# funground itself is installed from its own checkout (pip install --no-deps -e), so it is left out of the lock.
+-c pins.txt
+-e ..
+pytest>=8
