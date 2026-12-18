@@ -3,6 +3,7 @@ dist/
 __pycache__/
 *.egg-info/
 .venv/
+.venv-2d/
 node_modules/
 _site/
 MUJOCO_LOG.TXT
