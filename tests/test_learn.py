@@ -1,4 +1,5 @@
 """The learning layer: spaces, the Gymnasium-shaped API, determinism, the learners and the player."""
+import importlib.util
 import os
 
 os.environ.setdefault("FUNGROUND_HEADLESS", "1")
@@ -7,6 +8,13 @@ import pytest
 
 from funground_physics.learn import (ENVIRONMENTS, Balance, Box, Discrete, LinearPolicy, Player, cross_entropy,
                                      evaluate, hill_climb, make, q_learning, random_search, run_episode)
+
+# These two build a 3D world, which needs numpy; a 2D-only install has none, so there they skip. A new 3D
+# environment left off this list fails in the 2D-only environment (.venv-2d), so the list cannot go stale quietly.
+NEEDS_3D = {"reach3d", "stand"}
+HAS_NUMPY = importlib.util.find_spec("numpy") is not None
+NAMES = [pytest.param(n, marks=pytest.mark.skipif(n in NEEDS_3D and not HAS_NUMPY, reason="3D needs numpy"))
+         for n in ENVIRONMENTS]
 
 
 def test_spaces_sample_and_contain():
@@ -20,7 +28,7 @@ def test_spaces_sample_and_contain():
         Box([0, 1], [1], 2)
 
 
-@pytest.mark.parametrize("name", list(ENVIRONMENTS))
+@pytest.mark.parametrize("name", NAMES)
 def test_every_environment_follows_the_gymnasium_shape(name):
     env = make(name)
     obs, info = env.reset(seed=3)
@@ -33,7 +41,7 @@ def test_every_environment_follows_the_gymnasium_shape(name):
             break
 
 
-@pytest.mark.parametrize("name", list(ENVIRONMENTS))
+@pytest.mark.parametrize("name", NAMES)
 def test_the_same_seed_gives_the_same_episode(name):
     def episode():
         env = make(name)
@@ -122,6 +130,8 @@ def test_the_player_runs_episodes_in_a_sketch(tmp_path):
 
 def test_random_and_keyboard_players():
     for name in ENVIRONMENTS:
+        if name in NEEDS_3D and not HAS_NUMPY:
+            continue
         for policy in ("random", None):
             player = Player(make(name), policy=policy, seed=1)
             player.advance(0.5)

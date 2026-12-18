@@ -13,6 +13,7 @@ import pytest
 
 from funground_physics.learn import ENVIRONMENTS, Balance, evaluate, make
 from test_clock_domain import CLOCKS, H
+from test_learn import NAMES  # every environment; the 3D ones skip without numpy
 
 
 def chooser(env, seed=5):
@@ -35,7 +36,7 @@ def by_step(name, agent_steps, seed=11):
 
 
 @pytest.mark.parametrize("make_clock", CLOCKS)
-@pytest.mark.parametrize("name", list(ENVIRONMENTS))
+@pytest.mark.parametrize("name", NAMES)
 def test_the_clock_and_step_give_the_same_episodes(name, make_clock):
     env = make(name)
     clock = make_clock()

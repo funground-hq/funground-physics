@@ -2,21 +2,19 @@
 import pytest
 
 from funground_physics import World
-from funground_physics import three
 from funground_physics._clock import MAX_STEPS_PER_UPDATE
-
-
-def worlds():
-    w2 = World()
-    w2.ball(100, 100, 20)
-    w3 = three.World()
-    w3.ball((0, 0, 1), 0.2)
-    return [w2, w3]
 
 
 @pytest.fixture(params=["2d", "3d"])
 def world(request):
-    return worlds()[0 if request.param == "2d" else 1]
+    if request.param == "2d":
+        w = World()
+        w.ball(100, 100, 20)
+        return w
+    three = pytest.importorskip("funground_physics.three")  # 3D needs numpy: without it the 3D half skips
+    w = three.World()
+    w.ball((0, 0, 1), 0.2)
+    return w
 
 
 def test_time_is_steps_times_the_step_size(world):
