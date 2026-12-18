@@ -1,6 +1,6 @@
 """FP-85: a physics world as a domain of core's simulation clock (core's ADR-P2, funground PR #40).
 
-The tests run against core's own Clock when funground has it (`funground._simulation`, PR #40), and always against
+The tests run against core's own Clock (`funground.core_contracts`) when funground is installed, and always against
 a stand-in that keeps ADR-P2's contract: add(domain); h and t = n × h; each step calls every domain's
 advance_to(t), then publish(); tick(frame) runs at most 8 steps and sets alpha; pause(), resume() and step().
 """
@@ -65,7 +65,7 @@ class StandIn:
 
 
 def core_clock(step=H):
-    simulation = pytest.importorskip("funground._simulation", reason="core's Clock is funground PR #40, not merged")
+    simulation = pytest.importorskip("funground.core_contracts", reason="funground (core) is not installed")
     return simulation.Clock(step=step)
 
 
