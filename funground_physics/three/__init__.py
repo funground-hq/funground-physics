@@ -22,6 +22,14 @@ Units: metres, kilograms, seconds and degrees; z is up and the ground is at z = 
 """
 from __future__ import annotations
 
+import importlib.util
+import sys
+
+if sys.platform == "emscripten" and importlib.util.find_spec("mujoco") is None:
+    # Play loads the 2D engine only. The 3D demo page (web/) installs MuJoCo before it imports this, so it goes on.
+    raise ImportError("3D physics does not run in Play yet. 2D physics does: "
+                      "use World from funground_physics, not from funground_physics.three.")
+
 from ._mesh import Mesh
 from ._pieces import convex_pieces, load_pieces, save_pieces
 from ._render import View, draw_frame

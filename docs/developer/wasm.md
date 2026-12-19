@@ -51,6 +51,14 @@ interface: how compiled code calls Python).
 Box2D is plain C with no other libraries, so **no patches** are needed. The build takes about 14 s and is
 reproducible (two builds gave the same 424,327-byte wheel).
 
+**On GitHub (S-482).** The maintainer's PC cannot run Emscripten, so `.github/workflows/build-engine.yml` does these
+steps: put the `build-engine` label on a pull request and it builds the wheel with funground-cairo-wasm's toolchain (at
+one pinned commit, its Pyodide versions checked against `wasm/versions.env`), then uploads the wheel, its licences and
+`SHA256SUMS` as the artifact `box2d-wheel`. It has read-only permissions and publishes nothing. The first run (1 min 29 s)
+gave the same 424,327-byte wheel. To use the artifact in Play, unpack it and give funground-web's `tools/build_runtime.py`
+`--physics` (this checkout) and `--box2d` (the unpacked folder); once the wheel is a release, `PHYSICS_RELEASE` and
+`PHYSICS_ENGINE` there hold its address and sums.
+
 ## 3. Checking it
 
 ```bash
