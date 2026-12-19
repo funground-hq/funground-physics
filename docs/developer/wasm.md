@@ -56,7 +56,7 @@ steps: put the `build-engine` label on a pull request and it builds the wheel wi
 one pinned commit, its Pyodide versions checked against `wasm/versions.env`), then uploads the wheel, its licences and
 `SHA256SUMS` as the artifact `box2d-wheel`. It has read-only permissions and publishes nothing. The first run (1 min 29 s)
 gave the same 424,327-byte wheel. To use the artifact in Play, unpack it and give funground-web's `tools/build_runtime.py`
-`--physics` (this checkout) and `--engine` (the unpacked folder); once the wheel is a release, `PHYSICS_RELEASE` and
+`--physics` (this checkout) and `--box2d` (the unpacked folder); once the wheel is a release, `PHYSICS_RELEASE` and
 `PHYSICS_ENGINE` there hold its address and sums.
 
 ## 3. Checking it
