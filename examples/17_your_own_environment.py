@@ -9,6 +9,7 @@
 # pays for getting closer to resting on the pad, and touching down pays +10 if gentle and on the pad, else -10.
 # The script trains it with the cross-entropy method (about half a minute), then shows the result.
 # Ideas: add wind (a sideways thrust), make the pad move, give it fuel that runs out.
+# Example 28 makes an environment without a class: a scene function and four named parts.
 
 import math
 
