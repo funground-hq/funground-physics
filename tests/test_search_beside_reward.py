@@ -40,3 +40,18 @@ def test_the_evolution_strategy_returns_a_policy_and_keeps_the_budget():
     policy = sbr.es(sbr.Crawl("ES"), generations=2, offspring=3, parents=2, episodes_each=1, check=1)
     assert len(policy.weights) == sbr.LinearPolicy.for_env(sbr.Crawl()).size
     assert sbr.episodes["ES"] == (1 + 3) + (2 + 3) + 2              # gen 0 from one start, gen 1, the check
+
+
+def test_without_stable_baselines3_ppo_is_skipped_and_says_why(monkeypatch, capsys):
+    import builtins
+    real = builtins.__import__
+
+    def no_sb3(name, *args, **kwargs):
+        if name.split(".")[0] == "stable_baselines3":
+            raise ImportError(name)
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", no_sb3)
+    assert sbr.ppo_installed() is False
+    said = capsys.readouterr().out
+    assert "PPO: skipped" in said and "FP-ADR-0049" in said and "Optional: PPO" in said
