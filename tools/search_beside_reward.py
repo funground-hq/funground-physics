@@ -1,8 +1,12 @@
 """SIM-28 (FP-107): search beside reward learning, on one 2D movement task. Crawl right: by hand, random search,
 CEM, an evolution strategy that extends CEM, and PPO.
 
-    python tools/search_beside_reward.py            # everything; PPO needs Stable-Baselines3 and PyTorch
-    python tools/search_beside_reward.py --no-ppo   # PPO's row says "not run"
+    python tools/search_beside_reward.py            # the four built-in ways; PPO too, only if you installed it
+    python tools/search_beside_reward.py --no-ppo   # the four, even with Stable-Baselines3 installed
+
+PPO is left out of this repository for now (FP-ADR-0049): nothing here installs Stable-Baselines3 or PyTorch. Without
+them this runs the other four ways and says PPO was skipped. To run PPO too, desktop only, install them yourself:
+docs/learn/06_learning.md, "Optional: PPO".
 
 Everything below was fixed before the comparison was run.
 
@@ -188,6 +192,20 @@ def sign_test(wins, losses):
     return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
 
 
+SKIPPED = ("PPO: skipped. Stable-Baselines3 is not installed, and this repository leaves PPO out for now "
+           "(FP-ADR-0049).\n     To run it too, desktop only: docs/learn/06_learning.md, \"Optional: PPO\".")
+
+
+def ppo_installed():
+    """Whether Stable-Baselines3 can be imported; if not, say PPO is skipped and why. Never installs anything."""
+    try:
+        import stable_baselines3  # noqa: F401
+    except ImportError:
+        print(SKIPPED, flush=True)
+        return False
+    return True
+
+
 def main():
     with_ppo = "--no-ppo" not in sys.argv
     rows, per_start = {}, {}
@@ -200,11 +218,7 @@ def main():
         rows[way] = (how, took, runs)
         print(f"{way}: ready in {took:.0f} s ({how})", flush=True)
     budget = None
-    if with_ppo:
-        try:
-            import stable_baselines3  # noqa: F401
-        except ImportError:
-            with_ppo = False
+    with_ppo = with_ppo and ppo_installed()
     if with_ppo:
         budget = round(steps["CEM"] / len(RUNS))
         start = time.perf_counter()
@@ -222,7 +236,7 @@ def main():
         print(f"| {way} | {episodes[way]:,} | {steps[way]:,} | {took:.0f} s | {statistics.median(d):.0f} px "
               f"(from {min(d):.0f} to {max(d):.0f}) | {', '.join(f'{r:.0f}' for r in runs)} |")
     if not with_ppo:
-        print("| PPO | desktop, not run | | | | |")
+        print("| PPO | skipped: Stable-Baselines3 not installed (left out for now, FP-ADR-0049) | | | | |")
 
     print(f"\nSign tests, two-sided, fixed in advance at p < 0.05 / 10 = {P:.4f}:")
     for a, b in itertools.combinations(per_start, 2):

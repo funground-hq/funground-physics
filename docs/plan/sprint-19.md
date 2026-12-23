@@ -122,6 +122,10 @@ with sign tests fixed in advance."
 - [x] [DD-015](../design/DD-015-search-beside-reward-learning.md): the results and what is not claimed
 
 **Design:** [DD-015](../design/DD-015-search-beside-reward-learning.md) · **Status:** done; stopped for review
+**Later (23 Dec):** PPO is left out for now (FP-ADR-0049). Without Stable-Baselines3 the tool runs the other four
+ways and prints `PPO: skipped` with the reason; a test checks it. The team note
+([developer/ppo_left_out.md](../developer/ppo_left_out.md)) and the advanced users' optional path
+([06_learning.md](../learn/06_learning.md#optional-ppo-desktop-only-advanced)) are on this branch.
 
 **Done notes:**
 - PPO > CEM > ES on every one of the 40 starts (p 1.8e-12 each). PPO also beats the hand-written rhythm (39 of 40).

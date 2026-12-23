@@ -6,6 +6,12 @@
 | Status | Measured 17 Dec 2026 (`tools/search_beside_reward.py`: about 15 minutes, 10 of them PPO); random search added the same day |
 | Builds on | [DD-012](DD-012-the-same-task-four-ways.md) (SIM-11: unseen starts, counted costs, sign tests), [DD-013](DD-013-learning-in-stages.md) (several training runs, not one), [DD-009](DD-009-learn-to-stand.md) (FP-96: CEM re-plays its best) |
 
+> **PPO is left out for now** (decision, 23 Dec 2026, [FP-ADR-0049](../adr/0049-ppo-is-left-out-for-now-with-an-optional-path.md)).
+> Its numbers below were measured with Stable-Baselines3 and PyTorch, which this repository does not install. The
+> tool now runs the other four ways and says it skipped PPO, unless you installed Stable-Baselines3 yourself:
+> [Optional: PPO](../learn/06_learning.md#optional-ppo-desktop-only-advanced). For the team:
+> [PPO is left out for now](../developer/ppo_left_out.md).
+
 ## The question
 
 One movement task, solved five ways: written by hand, found by three kinds of search, and learned from reward. Which way covers
