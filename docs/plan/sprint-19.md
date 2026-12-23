@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Dates | 2026-12-17 |
-| Goal | Compare four ways of doing one task, fairly: the same unseen starts, the cost of each counted, a difference only with a sign test; then learning in stages against learning directly; then the same seed, the same result, on every platform |
-| Capacity | 6 points (coordination, 16 Dec: "SIM-11, the same task four ways, compared fairly", on #28; 17 Dec: "SIM-21, tasks in stages", on #29; then SIM-3, "same seed, same result", on #30) |
+| Goal | Compare four ways of doing one task, fairly: the same unseen starts, the cost of each counted, a difference only with a sign test; then learning in stages against learning directly; then the same seed, the same result, on every platform; then training steps a second, desktop and Pyodide |
+| Capacity | 7 points (coordination, 16 Dec: "SIM-11, the same task four ways, compared fairly", on #28; 17 Dec: "SIM-21, tasks in stages", on #29; then SIM-3, "same seed, same result", on #30; then SIM-5, "training steps per second", on #31) |
 | Status | done, on branches; stopped for review |
 
 ## Stories
@@ -83,3 +83,25 @@ browser (Pyodide ...), check they agree, add it to CI, and write up the Windows 
   installed funground had no Clock and every Clock test skipped there. CI copies core's folder in until core
   ships it; reported to coordination.
 - Tests: 5 new in `tests/test_same_seed.py`.
+
+### FP-106 (SIM-5): Training steps per second (points: 1)
+
+Scope, from coordination: "SIM-5, training steps per second ... measure desktop and Pyodide for a 2D task (Balance)
+and the 3D task (Reach3D). Write it into RESULTS.md with the machine, Python version and run count, and say plainly
+that Node/V8 is not a real browser page."
+
+**Acceptance criteria**
+- [x] `tools/steps_per_second.py` and `node tools/steps_per_second.mjs`: stepping alone, and training with every
+  step counted, 5 runs each, median and range
+- [x] [RESULTS.md](../../RESULTS.md): Balance and Reach3D, desktop and Pyodide, with the machine, the software and the
+  run count; Node/V8 is not a browser page, said plainly
+- [x] the Pyodide set-up shared by both Node tools (`tools/_pyodide.mjs`)
+
+**Design:** [RESULTS.md](../../RESULTS.md) (a measurement; no design decision) · **Status:** done; stopped for review
+
+**Done notes:**
+- Training: desktop about 14,000 agent steps a second on Balance and 4,600 on Reach3D. Pyodide under Node about
+  7,500 and 2,200, roughly half (54 % and 46 %).
+- Found on the way: in Pyodide, a string returned to Node after the 5-run MuJoCo measure came back as zero bytes.
+  The tool prints from Python instead; not investigated.
+- Tests: 2 new in `tests/test_steps_per_second.py`.

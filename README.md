@@ -62,6 +62,7 @@ print(evaluate(env, policy))                # 500.0: a perfect score
 
 * **[Developer docs](docs/developer/README.md)**: architecture, decision records, implementation notes,
   testing, the WebAssembly builds, and the roadmap.
+* [RESULTS.md](RESULTS.md): measured numbers, such as training steps per second on desktop and in Pyodide.
 * [docs/investigation.md](docs/investigation.md): the first investigation (integration points, versions,
   the browser, 3D options).
 
@@ -73,7 +74,7 @@ git clone https://github.com/funground-hq/funground-physics && cd funground-phys
 # on Linux first: sudo apt-get install libcairo2-dev pkg-config python3-dev   (pycairo is built there)
 python -m pip install "funground @ git+https://github.com/funground-hq/funground@main"   # FunGround 0.3 (main)
 python -m pip install -e ".[dev]"           # Python 3.12 or newer
-python -m pytest                            # 397 tests, about 30 s
+python -m pytest                            # 399 tests, about 30 s
 python tools/record_example.py examples/08_pinball.py out.gif 4     # record without a window
 ```
 
@@ -86,7 +87,8 @@ python tools/record_example.py examples/08_pinball.py out.gif 4     # record wit
 | `wasm/` | building the engines for the browser (Pyodide) |
 
 In the browser, the 2D engine runs as a 424 KB WebAssembly wheel for Pyodide, and gives results identical
-to the desktop. For 3D in the browser, see [docs/developer/wasm.md](docs/developer/wasm.md).
+to the desktop ([DD-014](docs/design/DD-014-same-seed-same-result.md)), at about half its speed
+([RESULTS.md](RESULTS.md)). For 3D in the browser, see [docs/developer/wasm.md](docs/developer/wasm.md).
 
 ## Licence
 
