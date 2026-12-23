@@ -41,8 +41,9 @@ class Stand(Environment):
     LEAN_SCALE, RATE_SCALE = 45.0, 200.0  # shaped: degrees, and degrees a second, at which each costs its most
 
     def __init__(self, push: float = 15.0, spec=None, knees: bool = False, shaped: bool = False,
-                 heel: float | None = None) -> None:
+                 heel: float | None = None, push_seconds: float | None = None) -> None:
         """push: the torso's acceleration during a push, m/s², for 0.1 s: a change of speed of push / 10 m/s.
+        push_seconds: how long each push lasts, 0.1 s unless given: a longer, gentler one is a shove (FP-101).
         knees: a fifth action, the crouch: hips and ankles bend d°, knees 2d°, so the torso stays upright (FP-95).
         shaped: each step's reward also loses up to 0.5 for lean (all of it at 45°) and up to 0.5 for lean speed
         (all of it at 200°/s), so the learner is told how close it came, not only when it fell (FP-95).
@@ -53,6 +54,10 @@ class Stand(Environment):
         self.knees = bool(knees)
         self.shaped = bool(shaped)
         self.heel = heel
+        if push_seconds is not None:
+            if not push_seconds > 0:
+                raise ValueError(f"a push lasts more than 0 s (push_seconds is {push_seconds!r})")
+            self.PUSH_SECONDS = float(push_seconds)
         if shaped:
             self.reward_text = (
                 "+1 for every step the figure stays up, less up to 0.5 for its lean (all of it at 45°) and up to "

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Stories | FP-100 (the portfolio's SIM-30, S-463), an explore |
-| Status | Explored 16 Dec 2026: a design note and one measured spike; nothing built into the package |
+| Stories | FP-100 (the portfolio's SIM-30, S-463), an explore; FP-101, path step 1 |
+| Status | Explored 16 Dec 2026: a design note and one measured spike. Path step 1 measured the same day: a planned scripted step does not reach half (FP-101) |
 | Builds on | [DD-009](DD-009-learn-to-stand.md) (FP-98: push 5 needs a step), [FP-ADR-0040](../adr/0040-a-figures-servos-are-mounted-to-fit-its-joints.md) (the servos) |
 
 ## The question
@@ -68,6 +68,103 @@ does not fix it.
    faster servos (a part with the speed, from a datasheet). These are figure changes and say so in its lines, as
    FP-95's heel did.
 
+## Path step 1, measured: a planned scripted step (FP-101, `tools/scripted_step.py`, 10 s)
+
+### The test case
+
+**SIM-27's push 4 with the heel as built (4 cm)**: a 0.1 s kick of 0.4 m/s to the torso at 2, 5 and 8 s, seeds 1 to
+40 for the test and 500 to 539 for tuning. Standing still falls on 27 of the 40 test seeds. Its falls come in two
+kinds: about 0.5 s after a kick, or 1.1 to 1.4 s after, and the slow ones leave room for two servo moves
+(about 0.2 s each).
+
+The slow-shove test that path step 1 first proposed was tried and dropped:
+
+- **A 6 cm heel never falls under a shove.** A slow fall needs the 4 cm heel.
+- **With the 4 cm heel, a shove that fells it is not a fair test of a step.** A shove of 1.5 m/s² for 1 s fells
+  13 of seeds 500-539. It is three times a push 5's change of speed, and it keeps pushing while the foot is in the
+  air. The step stands on **0 of the 13** at the MG996R's speed, and on 0 with servos four times faster
+  (`--shove`).
+- **What the traces show.** The whole figure tips back over its heels as one block. The swing foot gets about
+  3 cm before the stance foot lifts too.
+
+`Stand(push_seconds=)` makes that shove; it stays, and is tested, for whoever tries a slower push next.
+
+### The step
+
+**Capture point**: the balance point plus its speed × √(height ÷ g). It is where a foot would have to be to stop the
+fall; for this figure √(height ÷ g) is 0.13 s.
+
+The step's order:
+
+1. **Watch.** Before 1.9 s, note where the balance point rests.
+2. **Trigger.** Once the capture point is more than D from that rest point, take one step. It is the only step of
+   the episode.
+3. **Shift.** Hip rolls R° and ankle rolls −R° move the weight onto the leg the fall is not going toward.
+4. **Lift and swing.** The swing hip pitches toward a target K m from the foot, in the direction the capture point
+   moved. The knee bends LIFT° for T_LIFT s, and the ankle keeps the foot level.
+5. **Place.** The knee straightens and the foot goes down.
+
+There are no per-leg actions in `Stand` (path step 2). A script needs none, because `Figure.pose` already sets each
+leg on its own.
+
+### Results
+
+192 settings were tried on the 29 tuning seeds where standing still falls:
+
+| Setting | Values tried |
+|---|---|
+| R | 0, 8 |
+| T_SHIFT | 0, 0.05 s |
+| LIFT | 30°, 50° |
+| T_LIFT | 0.05, 0.1 s |
+| K | 4, 6, 8 cm |
+| roll sign | ± |
+| D | 5, 10 mm |
+
+The best setting outlasts the fatal kick on 10 of the 29. On the 27 unseen test fallers it does this:
+
+| Seeds 1-40, push 4, heel as built | Standing still | The scripted step |
+|---|---|---|
+| Stands to the end | 13 of 40 | **9 of 40** |
+| Of the 27 where standing still falls: outlasts the fatal kick | 0 | **6** (half would be 13.5) |
+| Of the 27 where standing still falls: stands to the end | 0 | **4** |
+| Of the 13 where standing still stands: falls | 0 | **8** |
+
+**It does not reach half; it does worse than standing still.** The reason is the trigger, and changing it does not
+help. Here is a sweep of D on the tuning seeds (`--sweep`), with the other settings fixed:
+
+```
+  D, when to step     early (5-10 mm)          late (20-30 mm)           too late (45 mm)
+  falls caught        4-5 of 29                3 of 29 or none           none
+  standers kept       5-6 of 11                4-8 of 11                 all 11
+                      ▲                                                  ▲
+                      every kick moves the capture point this much,      by the time it has moved this far,
+                      so it steps on kicks it would have stood through   a step is too late
+```
+
+The capture point moves just as far in the first tenth of a second after a kick it survives as after one that
+fells it. A trigger early enough to help also fires on harmless kicks. And on a figure this small, taking the weight
+off one leg is itself a push big enough to fell it.
+
+### The verdict for path step 1
+
+Within this family of scripted steps, on this figure, one step cannot catch half the unseen falls: 4 to 6 of 27
+against 13.5. This is shown by measurement, not proven for every step that could be written. Three things stand in
+the way, and none of them is a tuning problem:
+
+- **No early warning.** Nothing tells a fatal kick from a harmless one in time.
+- **Lifting a foot is itself a push.** It costs more falls than it saves.
+- **No time.** The fast falls (about 0.5 s) leave no room for shift, lift and place.
+
+That points at path step 4, the body, before path steps 2 and 3. The figure would need some of these:
+
+- feet that hold it longer (FP-95's 6 cm heel already turns every shove into a stand);
+- a lower balance point;
+- a wider stance;
+- faster servos.
+
+A learned step (path step 3) would meet the same three limits on this body.
+
 ## A proposed done line for SIM-30
 
 > One scripted step catches a push that standing still and every ankle-and-hip response do not survive, on at least
@@ -75,9 +172,12 @@ does not fix it.
 > scripted, what was learned, and which figure and servos it used.
 
 The spike's 1 of 6 is below that. Seed 10, the slowest fall, is caught, which fits the plan: give the step time first.
+Path step 1 (above) is below it too: 4 to 6 of 27.
 
 ## What is not claimed
 
 - The servos 4 times faster are a what-if, not a part. The MG996R figures are still FP-90's typical ones.
 - Six seeds is few. They are all the fatal pushes in seeds 1 to 15; more seeds come with the real test.
 - The scripted steps were a small grid, not a designed step: they show how far crude gets, not how far stepping can.
+- FP-101's step is one family: one step, triggered by the capture point. It does not cover a step planned before
+  the kick, more than one step, or a body changed to step. Its "can't" is for this figure and this family.

@@ -130,3 +130,32 @@ def test_a_push_5_along_the_feet_cannot_be_caught_with_ankles_and_hips():
         for hip in (-1, 1):
             steps, fell = lasts(FullTravel, ankle, hip)
             assert fell and steps <= still[0] + 3            # a tenth of a second longer, at best
+
+
+def test_a_push_can_last_longer_and_a_push_of_no_time_is_refused():
+    """FP-101: push_seconds makes a push a shove; the default stays SIM-27's 0.1 s kick."""
+    def pushed_at(env, t):
+        env.reset(seed=1)
+        while env.world.time < t:
+            _, _, _, _, info = env.step(STILL(None))
+        return info["pushed"]
+
+    assert not pushed_at(Stand(push=1.5), 2.5)
+    assert pushed_at(Stand(push=1.5, push_seconds=1.0), 2.5)
+    with pytest.raises(ValueError):
+        Stand(push_seconds=0)
+
+
+def test_one_scripted_step_catches_some_falls_and_causes_others():
+    """FP-101 (SIM-30 path step 1): the scripted step of tools/scripted_step.py, on SIM-27's push 4 with the heel as
+    built. Seed 2: standing still falls, the step stands. Seed 5: standing still stands, the step falls. On seeds
+    1-40 it stands on 4 of the 27 falls, far short of half, and falls on 8 of the 13 that stood (DD-010)."""
+    import importlib.util
+
+    from test_ladder import ROOT
+
+    spec = importlib.util.spec_from_file_location("scripted_step", ROOT / "tools" / "scripted_step.py")
+    step = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(step)
+    assert step.run(2)[1] and not step.run(2, step.SETTING)[1]
+    assert not step.run(5)[1] and step.run(5, step.SETTING)[1]
