@@ -9,6 +9,8 @@ import math
 
 import numpy as np
 
+from .._exact import asin as _asin, atan2 as _atan2
+
 from .._exact import cos_sin_degrees, cross, dot, mat_vec, norm
 
 
@@ -55,11 +57,11 @@ def quat_to_matrix(q) -> np.ndarray:
 
 def euler_from_quat(q) -> tuple[float, float, float]:
     """The (rx, ry, rz) in degrees that quat_from_euler would turn into q."""
-    w, x, y, z = np.asarray(q, dtype=float) / np.linalg.norm(q)
-    rx = math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y))
+    w, x, y, z = np.asarray(q, dtype=float) / norm(q)
+    rx = _atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y))
     s = max(-1.0, min(1.0, 2 * (w * y - z * x)))
-    ry = math.asin(s)
-    rz = math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+    ry = _asin(s)
+    rz = _atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
     return math.degrees(rx), math.degrees(ry), math.degrees(rz)
 
 
