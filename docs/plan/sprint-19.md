@@ -122,6 +122,10 @@ with sign tests fixed in advance."
 - [x] [DD-015](../design/DD-015-search-beside-reward-learning.md): the results and what is not claimed
 
 **Design:** [DD-015](../design/DD-015-search-beside-reward-learning.md) · **Status:** done; stopped for review
+**Later (23 Dec):** PPO is left out for now (FP-ADR-0049). Without Stable-Baselines3 the tool runs the other four
+ways and prints `PPO: skipped` with the reason; a test checks it. The team note
+([developer/ppo_left_out.md](../developer/ppo_left_out.md)) and the advanced users' optional path
+([06_learning.md](../learn/06_learning.md#optional-ppo-desktop-only-advanced)) are on this branch.
 
 **Done notes:**
 - PPO > CEM > ES on every one of the 40 starts (p 1.8e-12 each). PPO also beats the hand-written rhythm (39 of 40).
@@ -133,7 +137,4 @@ with sign tests fixed in advance."
   It covers 201 px on the median start: better than ES (35 of 40), worse than CEM (37 of 40). The threshold became
   0.05 / 10; every earlier verdict stands, and the re-run gave every earlier distance again to the pixel.
 - Backlog: FP-108, FP-106's zero-byte string in Pyodide, as a bug note (not investigated).
-- Re-run 17 Dec with numpy PPO (`tools/_ppo.py`), after Samir's Q-P1 answer, "Keep PyTorch out" (FP-ADR-0048). The
-  searches came out the same to the pixel. PPO: 732 px on the median start (Stable-Baselines3: 736); it still beats
-  every other way, on at least 38 of 40 starts; about twice CEM's computer time (184 s against 85 s).
 - Tests: 5 new in `tests/test_search_beside_reward.py`.

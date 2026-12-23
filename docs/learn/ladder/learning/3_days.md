@@ -57,11 +57,15 @@ weights. Try it.
 </details>
 
 **The full comparison** runs five ways, each learner trained 5 times, on 40 new grounds, with the tests fixed before
-the run. It takes about 8 minutes, 3 of them PPO (a small one in numpy, no PyTorch), so a desktop:
+the run. PPO is left out of this repository for now, so without it the script runs the other four ways (about 5
+minutes) and prints `PPO: skipped`. With Stable-Baselines3 installed yourself, on a desktop
+([Optional: PPO](../../06_learning.md#optional-ppo-desktop-only-advanced)), it runs all five in about 15 minutes:
 
 ```bash
-python tools/search_beside_reward.py          # --no-ppo skips PPO
+python tools/search_beside_reward.py          # four ways; five if you installed Stable-Baselines3
 ```
+
+The numbers below include PPO, from when it was run here.
 
 **Predict the order** before you read it: by hand, random search (try random rules, keep the best), CEM, an
 evolution strategy (CEM, but the best few survive) and PPO (a neural network learning from every step's reward).
@@ -70,13 +74,13 @@ evolution strategy (CEM, but the best few survive) and PPO (a neural network lea
 
 | Way | Agent steps to prepare | Computer time | Median distance, 40 new grounds |
 |---|---|---|---|
-| by hand | 73,113 | 7 s | 80 px |
-| random search | 833,849 | 83 s | 201 px |
-| CEM | 866,494 | 85 s | 278 px |
-| evolution strategy | 865,414 | 87 s | 46 px |
-| PPO | 870,400 | 184 s | 732 px |
+| by hand | 73,113 | 9 s | 80 px |
+| random search | 833,849 | 104 s | 201 px |
+| CEM | 866,494 | 109 s | 278 px |
+| evolution strategy | 865,414 | 105 s | 46 px |
+| PPO | 870,400 | 573 s | 736 px |
 
-PPO beats every other way on at least 38 of the 40 grounds, at about twice CEM's computer time. CEM beats random
+PPO beats every other way on 39 or 40 of the 40 grounds, at about five times CEM's computer time. CEM beats random
 search (37 of 40), and random search beats this evolution strategy (35 of 40). By hand shows no difference from the
 three searches. The full write-up, with every sign test: [DD-015](../../../design/DD-015-search-beside-reward-learning.md).
 
@@ -179,8 +183,8 @@ Then decide where each task trains. The lines below are choices, not measurement
 
 | If the training | Train it in |
 |---|---|
-| takes under about a minute in the browser | the browser worker (show progress over about 30 s) |
-| is a fair comparison of several runs, or PPO on the 3D figure | the desktop |
+| takes under about a minute in the browser, and needs no PyTorch | the browser worker (show progress over about 30 s) |
+| needs PyTorch (PPO, any neural network), or is a fair comparison of several runs | the desktop |
 | is a sweep of many runs, or takes more than about 30 minutes | a rented machine (not measured: it needs an account and a budget) |
 
 Fill this in for Day 1 and Day 2's runs:
@@ -208,6 +212,6 @@ Fill this in for Day 1 and Day 2's runs:
 | **median** | the middle value: half the results are above it, half below; one wild result does not move it much |
 | **WebAssembly** | a way to run compiled programs, such as Python itself, inside a web page |
 
-**In short:** on the crawler, reward learning (PPO) went furthest at twice the computer time; a sensible-sounding
+**In short:** on the crawler, reward learning (PPO) went furthest at five times the computer time; a sensible-sounding
 curriculum lost to learning directly once enough runs were counted; and where you train is a sum: your computer's
-speed, the task's steps, and how many runs you need.
+speed, the task's steps, and whether it needs PyTorch.
