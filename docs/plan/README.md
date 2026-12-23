@@ -30,13 +30,13 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [9](sprint-09.md) | One family of records, and a first draft of the core scene model | 5 | closed |
 | [10](sprint-10.md) | A solid falls, and big meshes cross as binary | 5 | closed |
 | [11](sprint-11.md) | The honest model: labels, assumptions and problems | 8 | in review (branch `sprint-11`) |
-| [12](sprint-12.md) | The learner ladder: physics' rungs | 5 | in progress (branches) |
+| [12](sprint-12.md) | The learner ladder: physics' rungs | 7 | done (branches); push 5 needs a step |
 | [13](sprint-13.md) | 3D says what 2D says; the world on core's clock | 3 | done, in review (branches) |
 | [14](sprint-14.md) | Lane B: learning, said honestly and on the core clock | 6 | done (branches) |
 | [15](sprint-15.md) | Lane B: balance three ways, real motors, solids to collide with | 6 | done (branches) |
 | [16](sprint-16.md) | Lane B, B2: a figure in physics, driven, learning to stand | 6 | done (branches); FP-95 open |
 | [17](sprint-17.md) | Lane B: learn to stand, the rest | 3 | four steps (branches); met by the figure, not by learning |
-| [18](sprint-18.md) | Lane B: a fair cross-entropy method, then PPO | 5 | in progress (branches) |
+| [18](sprint-18.md) | Lane B: a fair cross-entropy method, then PPO | 7 | done (branches); push 5 needs a step |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 
