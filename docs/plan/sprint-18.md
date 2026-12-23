@@ -52,23 +52,21 @@ Stable-Baselines3 example on Reach3D; this takes its place on the problem that n
 know whether the learner or the body is the limit.
 
 **Acceptance criteria**
-- [x] `tools/train_stand_ppo.py`: PPO on `Stand(push=5, heel=0.06)`, tested on seeds 1 to 10
-- [x] ~~desktop only, and said so: the `ppo` extra, 4.2 GB with PyTorch~~ Reworked 17 Dec after Samir's Q-P1 answer
-  ("Keep PyTorch out"): PPO is `tools/_ppo.py`, numpy only; no extra, no PyTorch, no Stable-Baselines3
-  (FP-ADR-0048)
-- [x] `tests/test_ppo.py`: the network's gradients, a small task learned the same each run, and `Stand` played as
-  it is
-- [ ] beat standing still's 4: **not met**. 4 of 10, and 15 against 15 on 40 seeds: a tie (with Stable-Baselines3,
-  first: 5 of 10, 17 against 15)
+- [x] `tools/train_stand_ppo.py`: PPO (Stable-Baselines3) on `Stand(push=5, heel=0.06)`, tested on seeds 1 to 10
+  (on #23 only, as the next two)
+- [x] desktop only, and said so: the `ppo` extra, 4.2 GB with PyTorch; not in Pyodide
+- [x] `tests/test_ppo.py`: `Stand` passes SB3's environment checks and trains (skipped without SB3)
+- [ ] beat standing still's 4: **not met**. 5 of 10, and 17 against 15 on 40 seeds: a tie
 
-**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** measured, not met; stopped for review
+**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** measured, not met; **left out for now**: "No
+PyTorch dependency for now => no PPO" (decision, 23 Dec; FP-ADR-0049). Its PR, #23, stays unmerged; none of its
+code is on the branches after it.
 
 **Done notes:**
-- Exploration noise of 1.0 (SB3's default): 0 or 1 of 10. A twentieth of it: 3 to 4. A million steps (6.5 minutes):
-  4. Every number measured again with numpy PPO; DD-009 keeps the first Stable-Baselines3 run beside it.
-- The training curve climbs from about 125 to about 150 steps an episode in a million steps; standing still lasts 192.
+- SB3's default exploration noise: 0 of 10. A twentieth of it: 4 to 5. A million steps (12 minutes): 5.
+- The training curve climbs from 127 to about 155 steps an episode in a million steps; standing still lasts 192.
 - Next, proposed: a hand-written controller that tries to recover from push 5, to learn whether the figure can.
-- Tests: 3 new. The whole suite: 362 passed, 21 skipped.
+- Tests: 1 new. The whole suite: 360 passed, 21 skipped (with Stable-Baselines3 installed).
 
 ### FP-98: Can the figure recover at all? A hand-written test of the body (points: 2)
 
@@ -105,9 +103,8 @@ done in its PR."
 - [x] the line: push 4, the stand-in as built, seeds 1 to 10 never trained on: more than standing still's 3; then
   seeds 1 to 40, "clearly" being a one-sided sign test below 0.05, fixed before running
 - [x] CEM (fixed): 7 of 10, 23 of 40 against 13; sign test 0.011. Three runs, the pick made on seeds 500 to 539
-- [x] PPO, numpy (re-run 17 Dec, FP-ADR-0048), a million steps, three training seeds: 4, 5 and 5 of 10; 17, 20
-  and 19 of 40 against 13; sign tests 0.17, 0.020 and 0.035. Two of three runs pass. (First run, Stable-Baselines3,
-  one run: 5 of 10, 20 of 40; 0.008.)
+- [x] PPO: 5 of 10, 20 of 40 against 13; sign test 0.008. One run, a million steps. Left out for now (decision,
+  23 Dec; FP-ADR-0049): a record, not reproducible from this repository; SIM-27's done rests on CEM
 - [x] honest lines: the training lines print with the result (`tools/check_sim27.py`)
 
 **Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** done: **SIM-27 is done against its adopted
@@ -115,7 +112,6 @@ line**
 
 **Done notes:**
 - A single CEM run is not reliable: runs score 23, 15 and 5 of 40. Three runs and a pick on held-out seeds pass.
-- Nor is a single PPO run: one of numpy PPO's three does not pass. SIM-27's done rests on CEM's procedure.
 - Tests: none new; the tool is the check.
 
 ### FP-100 (SIM-30, S-463): A recovery step, explored (points: 1, explore)
