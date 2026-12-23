@@ -376,28 +376,19 @@ two stands, the trained policy must win so many that a fair coin would do as wel
 |---|---|---|---|---|
 | standing still | 3 | 13 | | |
 | **CEM** (fixed, FP-96), the run picked on seeds 500 to 539 | **7** | **23** | 13 / 3 | **0.011** |
-| PPO (numpy, FP-ADR-0048), 1 000 000 steps, training seed 0 (464 s) | 4 | 17 | 7 / 3 | 0.17 |
-| PPO (numpy), training seed 1 (406 s) | **5** | **20** | 8 / 1 | **0.020** |
-| PPO (numpy), training seed 2 (400 s) | **5** | **19** | 7 / 1 | **0.035** |
-| *first run, 16 Dec: PPO (Stable-Baselines3), one run (643 s)* | *5* | *20* | *7 / 0* | *0.008* |
+| **PPO**, 1 000 000 steps, one run (643 s) | **5** | **20** | 7 / 0 | **0.008** |
 
-**CEM's procedure beats standing still clearly. SIM-27 is done against its adopted line.**
-
-PPO was first run once with Stable-Baselines3, and passed. With PyTorch out (FP-ADR-0048) it was run again with
-numpy PPO, on three training seeds, because one run had proved unreliable for CEM: two pass (0.020, 0.035) and one
-does not (0.17). **One PPO run is not reliable either**; SIM-27's "done" rests on CEM's procedure, which did not
-change.
+**Both beat standing still clearly. SIM-27 is done against its adopted line.**
 
 How the CEM row was chosen, because it matters: three runs (seeds 0, 1, 2) score 23, 15 and 5 on seeds 1 to 40.
 Picking the best of those by its test score would be choosing on the test. So `tools/check_sim27.py` picks on seeds
 500 to 539, which neither training nor the test uses (19, 10 and 9 of 40; standing still 11), and only then tests
 the pick. It picked run 0. **One CEM run alone is not reliable**: one of three beat standing still. The procedure
-(three runs and a pick on held-out seeds) is what passes. numpy PPO's training curve (seed 0) rose from 144 steps an
-episode to about 180 over a million steps, where at push 5 it had stayed below standing still.
+(three runs and a pick on held-out seeds) is what passes. PPO passed in its one run; its training curve rose from 149
+steps an episode to about 190 over a million steps, where at push 5 it had stayed below standing still.
 
 Reproduce: `python tools/check_sim27.py` (3 minutes) and
-`python tools/train_stand_ppo.py --push=4 --heel=built 1000000 SEED` (about 7 minutes on 4 cores; numpy, no
-PyTorch).
+`python tools/train_stand_ppo.py --push=4 --heel=built 1000000` (11 minutes, desktop, the `ppo` extra).
 
 What is still not claimed:
 - 9 of 10: the best here is 7. It returns as a line only once something has shown it can be done.

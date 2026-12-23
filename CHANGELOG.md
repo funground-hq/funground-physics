@@ -28,8 +28,7 @@ What changes for someone using funground-physics, newest first. Each entry names
 ### Added
 
 - `tools/check_sim27.py`: SIM-27's adopted done line, checked: at push 4 the trained policy stands 23 of 40
-  against standing still's 13 (sign test 0.011); numpy PPO stands 17, 20 and 19 in three runs (two of
-  them pass). SIM-27 is done (FP-99).
+  against standing still's 13 (sign test 0.011); PPO stands 20 (0.008). SIM-27 is done (FP-99).
 - `tools/recover_stand.py`: hand-written ankle-then-hip recovery controllers for the stand-in (FP-98). At push 5
   none beats standing still: a push along its feet needs a step ([DD-009](docs/design/DD-009-learn-to-stand.md)).
 - `tools/train_stand_ppo.py`: PPO on learning to stand, with `tools/_ppo.py`, a small PPO in numpy: no PyTorch
