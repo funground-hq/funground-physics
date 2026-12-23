@@ -1,8 +1,12 @@
 """SIM-28 (FP-107): search beside reward learning, on one 2D movement task. Crawl right: by hand, random search,
 CEM, an evolution strategy that extends CEM, and PPO.
 
-    python tools/search_beside_reward.py            # everything; PPO is tools/_ppo.py, numpy (no PyTorch)
-    python tools/search_beside_reward.py --no-ppo   # PPO's row says "not run"
+    python tools/search_beside_reward.py            # the four built-in ways; PPO too, only if you installed it
+    python tools/search_beside_reward.py --no-ppo   # the four, even with Stable-Baselines3 installed
+
+PPO is left out of this repository for now (FP-ADR-0049): nothing here installs Stable-Baselines3 or PyTorch. Without
+them this runs the other four ways and says PPO was skipped. To run PPO too, desktop only, install them yourself:
+docs/learn/06_learning.md, "Optional: PPO".
 
 Everything below was fixed before the comparison was run.
 
@@ -22,10 +26,8 @@ Preparing uses seeds from 1000: tuning 1000-1009, learners' episodes 1000 onward
             (CEM throws them away and keeps only their mean), and the spread grows or shrinks by the one-fifth rule
             (CEM refits it to the best 4). The same linear policy and the same number of episodes a generation as
             CEM: 17 new plus 4 survivors, each played on that generation's 2 seeds, so 42, as CEM's 20 + its best.
-  PPO       reward learning: PPO, a small neural network that learns from every step's reward, not only each
-            episode's total. It gets as many agent steps as CEM used (CEM's median over its runs). First run with
-            Stable-Baselines3; since 17 Dec it is tools/_ppo.py, numpy, with SB3's settings (FP-ADR-0048). Each
-            run's first episode is seed 100000 + 10000 × run, and the rest follow on from it.
+  PPO       reward learning: Stable-Baselines3's PPO, a small neural network that learns from every step's reward,
+            not only each episode's total. It gets as many agent steps as CEM used (CEM's median over its runs).
 
 CEM and ES only see each episode's total: they are searches. PPO uses every step's reward: it is reward learning.
 
@@ -162,14 +164,18 @@ def learned(way):
 
 
 def ppo(budget):
-    from _ppo import PPO
+    from stable_baselines3 import PPO
     policies = []
     for run in RUNS:
-        first = 100000 + run * 10000
-        model = PPO(lambda first=first: Crawl("PPO", unseeded_from=first + 1), n_envs=1, first_seed=first, seed=run,
-                    n_steps=1024, batch=256, processes=False)     # in this process, so its steps are counted
-        model.learn(budget)
-        policies.append(model.act)
+        env = Crawl("PPO", unseeded_from=100000 + run * 10000)
+        model = PPO("MlpPolicy", env.as_gymnasium(), n_steps=1024, batch_size=256, seed=run, verbose=0, device="cpu")
+        model.learn(total_timesteps=budget)
+
+        def act(observation, model=model):
+            import numpy as np
+            action, _ = model.predict(np.array(observation, dtype=np.float32), deterministic=True)
+            return [float(a) for a in action]
+        policies.append(act)
     return policies, f"{budget:,} agent steps a run, 5 runs"
 
 
@@ -186,6 +192,20 @@ def sign_test(wins, losses):
     return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
 
 
+SKIPPED = ("PPO: skipped. Stable-Baselines3 is not installed, and this repository leaves PPO out for now "
+           "(FP-ADR-0049).\n     To run it too, desktop only: docs/learn/06_learning.md, \"Optional: PPO\".")
+
+
+def ppo_installed():
+    """Whether Stable-Baselines3 can be imported; if not, say PPO is skipped and why. Never installs anything."""
+    try:
+        import stable_baselines3  # noqa: F401
+    except ImportError:
+        print(SKIPPED, flush=True)
+        return False
+    return True
+
+
 def main():
     with_ppo = "--no-ppo" not in sys.argv
     rows, per_start = {}, {}
@@ -198,11 +218,7 @@ def main():
         rows[way] = (how, took, runs)
         print(f"{way}: ready in {took:.0f} s ({how})", flush=True)
     budget = None
-    if with_ppo:
-        try:
-            import numpy  # noqa: F401
-        except ImportError:
-            with_ppo = False
+    with_ppo = with_ppo and ppo_installed()
     if with_ppo:
         budget = round(steps["CEM"] / len(RUNS))
         start = time.perf_counter()
@@ -220,7 +236,7 @@ def main():
         print(f"| {way} | {episodes[way]:,} | {steps[way]:,} | {took:.0f} s | {statistics.median(d):.0f} px "
               f"(from {min(d):.0f} to {max(d):.0f}) | {', '.join(f'{r:.0f}' for r in runs)} |")
     if not with_ppo:
-        print("| PPO | desktop, not run | | | | |")
+        print("| PPO | skipped: Stable-Baselines3 not installed (left out for now, FP-ADR-0049) | | | | |")
 
     print(f"\nSign tests, two-sided, fixed in advance at p < 0.05 / 10 = {P:.4f}:")
     for a, b in itertools.combinations(per_start, 2):

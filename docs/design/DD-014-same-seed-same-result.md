@@ -127,7 +127,7 @@ Each machine gave the same digests on both Python versions.
 - **Every environment.** Balance, a World and Reach3D are checked. The other environments use the same pieces
   (the adapter, `_exact`, the learners), but each is not fingerprinted.
 - **Other learners.** `random_search` and `hill_climb` draw through `_exact.gauss` too; only `cross_entropy` is
-  fingerprinted. PPO (FP-97, `tools/train_stand_ppo.py`, desktop only) uses its own libraries and is not covered.
+  fingerprinted. PPO (FP-97) is left out for now (FP-ADR-0049); it used its own libraries and was not covered.
 
 **In short:** the same seed gives the same 2D episode and the same learned weights on Linux and in Pyodide, bit
 for bit, on core's Clock or not. It took replacing the maths library's `sin`, `cos`, `atan2`, `tanh` and `log`
