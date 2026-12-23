@@ -59,6 +59,7 @@ FP-ADR-0001…0018 were made in Sprint 1 and recorded after the fact. They were 
 | [FP-ADR-0041](0041-numbers-read-back-and-random-draws-come-from-exact-arithmetic.md) | Numbers read back from the engines, and a learner's random draws, come from exact arithmetic too; MuJoCo's runs are bound to the machine | Proposed | 19 |
 | [FP-ADR-0042](0042-your-own-environment-is-a-scene-and-four-named-parts.md) | Your own environment is a scene function and four named parts, with a reward that says itself | Proposed | 20 |
 | [FP-ADR-0043](0043-the-gaps-to-real-hardware-are-knobs-drawn-by-seed.md) | The gaps to real hardware are knobs, drawn per episode by its seed, and labelled as guesses | Proposed | 21 |
+| [FP-ADR-0044](0044-a-trained-controller-leaves-as-a-plain-file-with-a-runner-that-never-waits.md) | A trained controller leaves the simulation as a plain file, run by a runner whose link never waits | Proposed | 22 |
 | [FP-ADR-0049](0049-ppo-is-left-out-for-now-with-an-optional-path.md) | PPO is left out for now; an optional path for advanced users, desktop only | Accepted | 18 |
 
 **In short:** one decision per file, numbered, with a status. Change a decision by superseding it, never by
