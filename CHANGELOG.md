@@ -27,6 +27,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `tools/body_what_ifs.py`: what-if bodies for a step, one change at a time, each labelled "what-if, not the built
+  figure" (FP-102). None lets one scripted step catch half the falls; a 6 cm heel stops the falls instead.
+  [DD-011](docs/design/DD-011-what-if-bodies-for-a-step.md) ends with a question for the maintainer.
 - `Stand(push_seconds=)`: a push can last longer than SIM-27's 0.1 s (FP-101).
 - `tools/scripted_step.py`: a planned scripted recovery step, from the capture point (FP-101). On SIM-27's push 4 it
   stands on 4 of the 27 seeds where standing still falls, and falls on 8 of the 13 where standing still stands. It

@@ -159,3 +159,33 @@ def test_one_scripted_step_catches_some_falls_and_causes_others():
     spec.loader.exec_module(step)
     assert step.run(2)[1] and not step.run(2, step.SETTING)[1]
     assert not step.run(5)[1] and step.run(5, step.SETTING)[1]
+
+
+def test_a_what_if_body_says_it_is_not_the_built_figure():
+    """FP-102: tools/body_what_ifs.py changes the stand-in in code, one thing (or two) at a time. Each change is a
+    line saying "what-if, not the built figure", with its numbers traceable; the built figure has none."""
+    import importlib.util
+    import sys
+
+    from test_ladder import ROOT
+
+    from funground_physics.figure import Figure
+    from funground_physics.three import World
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    spec = importlib.util.spec_from_file_location("body_what_ifs", ROOT / "tools" / "body_what_ifs.py")
+    what_ifs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(what_ifs)
+
+    def lines(what, value):
+        figure = Figure(World(gravity=9.8), what_ifs.rig(what, value))
+        return [line for line in figure.lines() if "what-if" in line.text]
+
+    assert lines("as built", None) == []
+    wide = lines("foot width + leg spacing", (0.08, 0.055))
+    assert [line.text.split(": ", 1)[1] for line in wide] == [
+        "what-if, not the built figure: the foot width is 8 cm, not 5 cm",
+        "what-if, not the built figure: the leg spacing is 5.5 cm, not 4.5 cm"]
+    assert all(traceable(line) == [] for line in wide)
+    bones = {b.name: b for b in what_ifs.rig("foot width + leg spacing", (0.08, 0.055)).bones}
+    assert bones["foot left"].size[1] == pytest.approx(0.08) and bones["foot right"].start[1] == pytest.approx(-0.055)
