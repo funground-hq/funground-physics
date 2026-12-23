@@ -6,6 +6,10 @@
 | Status | Proposed 17 Dec 2026, from numbers already measured; the rented machine is not measured |
 | Builds on | [RESULTS.md](../../RESULTS.md) (SIM-5: steps a second, desktop and Pyodide), [DD-015](DD-015-search-beside-reward-learning.md) (SIM-28: what each learner costs), FP-ADR-0023 (physics in a worker) |
 
+> **PPO is left out for now** (decision, 23 Dec 2026, FP-ADR-0049): nothing in this repository installs PyTorch. The
+> PPO rows below apply only to someone who installs it themselves, on the desktop:
+> [Optional: PPO](../learn/06_learning.md#optional-ppo-desktop-only-advanced).
+
 ## The question
 
 A learner trains an agent. Where should that run?
