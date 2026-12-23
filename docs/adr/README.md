@@ -58,7 +58,7 @@ FP-ADR-0001…0018 were made in Sprint 1 and recorded after the fact. They were 
 | [FP-ADR-0040](0040-a-figures-servos-are-mounted-to-fit-its-joints.md) | A figure's servos are mounted to fit its joints; poses come from a stand-in timeline | Proposed | 16 |
 | [FP-ADR-0041](0041-numbers-read-back-and-random-draws-come-from-exact-arithmetic.md) | Numbers read back from the engines, and a learner's random draws, come from exact arithmetic too; MuJoCo's runs are bound to the machine | Proposed | 19 |
 | [FP-ADR-0042](0042-your-own-environment-is-a-scene-and-four-named-parts.md) | Your own environment is a scene function and four named parts, with a reward that says itself | Proposed | 20 |
-| [FP-ADR-0048](0048-learning-code-is-numpy-only-pytorch-stays-out.md) | Learning code is numpy only; PyTorch and Stable-Baselines3 stay out | Proposed | 18 |
+| [FP-ADR-0049](0049-ppo-is-left-out-for-now-with-an-optional-path.md) | PPO is left out for now; an optional path for advanced users, desktop only | Accepted | 18 |
 
 **In short:** one decision per file, numbered, with a status. Change a decision by superseding it, never by
 deleting it.

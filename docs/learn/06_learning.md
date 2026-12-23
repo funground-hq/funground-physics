@@ -252,13 +252,82 @@ cup that never moves. When you need more (drawing extras, discrete actions, a 3D
 A linear policy can only learn simple rules. The 3D arm (example 19) shows its limit: each joint's best
 move depends on the others, and a hand-written controller beats the learned one. *Neural-network* learners
 such as PPO (proximal policy optimisation) learn rules of any shape; they need many more steps.
-`env.as_gymnasium()` gives a real Gymnasium environment for libraries like Stable-Baselines3:
+`env.as_gymnasium()` gives a real Gymnasium environment for libraries like Stable-Baselines3 (not installed
+here; see [Optional: PPO](#optional-ppo-desktop-only-advanced)):
 
 ```python
 from stable_baselines3 import PPO
 model = PPO("MlpPolicy", make("drone").as_gymnasium())
 model.learn(total_timesteps=50_000)
 ```
+
+## Optional: PPO (desktop only, advanced)
+
+This repository leaves PPO out for now ([FP-ADR-0049](../adr/0049-ppo-is-left-out-for-now-with-an-optional-path.md)):
+nothing here installs it, and nothing here needs it. If you want to try it yourself, on a desktop or laptop, here is
+the path. It does not work in the browser: PyTorch does not run in Pyodide.
+
+```
+  your Python environment
+  ├── funground-physics           pip install funground-physics      (a few MB)
+  ├── PyTorch, CPU-only build     from PyTorch's own download address  (much smaller; see below)
+  └── Stable-Baselines3           pip install stable-baselines3       (PPO itself, about 2 MB)
+```
+
+**1. A separate environment**, so nothing else you use changes:
+
+```bash
+python -m venv ppo-env
+source ppo-env/bin/activate          # Windows: ppo-env\Scripts\activate
+pip install funground-physics
+```
+
+**2. PyTorch, the CPU-only build, first.** A plain `pip install torch` on Linux also brings NVIDIA's CUDA libraries
+(the code that runs PyTorch on a graphics card), even with no such card: about 4.2 GB installed when measured here
+(1.2 GB PyTorch, 3.0 GB CUDA). The CPU-only build comes from PyTorch's separate download address and leaves the CUDA
+libraries out, so it is a fraction of that (its size was not measured here):
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+On Windows and on macOS a plain `pip install torch` is already CPU-only (on a Mac it uses Apple's graphics through
+"MPS", without CUDA). Installing PyTorch before Stable-Baselines3 matters: otherwise pip fetches the default build to
+satisfy it.
+
+**3. Stable-Baselines3:**
+
+```bash
+pip install stable-baselines3
+python -c "import stable_baselines3, torch; print(stable_baselines3.__version__, torch.__version__)"
+```
+
+**4. Train**, on any environment here, through `as_gymnasium()`:
+
+```python
+from stable_baselines3 import PPO
+from funground_physics.learn import make
+
+env = make("drone").as_gymnasium()
+model = PPO("MlpPolicy", env, device="cpu")
+model.learn(total_timesteps=50_000)
+```
+
+**5. Run the crawler comparison with PPO**, from a checkout of this repository (the script is a tool, not part of the
+installed package):
+
+```bash
+git clone https://github.com/funground-hq/funground-physics
+cd funground-physics
+python tools/search_beside_reward.py          # five ways, PPO among them: about 15 minutes, 10 of them PPO
+```
+
+Without Stable-Baselines3 the same command runs the other four ways and prints `PPO: skipped`; `--no-ppo` skips it
+even when it is installed. What it measured when it was run here: PPO 736 px median, CEM 278, random 201, by hand 80,
+ES 46, with PPO taking about five times CEM's computer time ([DD-015](../design/DD-015-search-beside-reward-learning.md)).
+
+**In short:** separate environment → CPU-only PyTorch from `download.pytorch.org/whl/cpu` → `stable-baselines3` →
+`as_gymnasium()`. Desktop only.
 
 ## What the examples measured
 
