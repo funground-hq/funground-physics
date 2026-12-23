@@ -103,7 +103,8 @@ done in its PR."
 - [x] the line: push 4, the stand-in as built, seeds 1 to 10 never trained on: more than standing still's 3; then
   seeds 1 to 40, "clearly" being a one-sided sign test below 0.05, fixed before running
 - [x] CEM (fixed): 7 of 10, 23 of 40 against 13; sign test 0.011. Three runs, the pick made on seeds 500 to 539
-- [x] PPO: 5 of 10, 20 of 40 against 13; sign test 0.008. One run, a million steps
+- [x] PPO: 5 of 10, 20 of 40 against 13; sign test 0.008. One run, a million steps. Left out for now (decision,
+  23 Dec; FP-ADR-0049): a record, not reproducible from this repository; SIM-27's done rests on CEM
 - [x] honest lines: the training lines print with the result (`tools/check_sim27.py`)
 
 **Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** done: **SIM-27 is done against its adopted

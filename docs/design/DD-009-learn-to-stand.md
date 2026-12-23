@@ -375,9 +375,11 @@ two stands, the trained policy must win so many that a fair coin would do as wel
 |---|---|---|---|---|
 | standing still | 3 | 13 | | |
 | **CEM** (fixed, FP-96), the run picked on seeds 500 to 539 | **7** | **23** | 13 / 3 | **0.011** |
-| **PPO**, 1 000 000 steps, one run (643 s) | **5** | **20** | 7 / 0 | **0.008** |
+| *PPO (Stable-Baselines3), 1 000 000 steps, one run (643 s): left out for now, see below* | *5* | *20* | *7 / 0* | *0.008* |
 
-**Both beat standing still clearly. SIM-27 is done against its adopted line.**
+**CEM's procedure beats standing still clearly. SIM-27 is done against its adopted line.** PPO passed too, in one
+run, but it is left out of the repository for now (decision, 23 Dec; FP-ADR-0049): its row is a record of what was
+measured, not something this repository can reproduce.
 
 How the CEM row was chosen, because it matters: three runs (seeds 0, 1, 2) score 23, 15 and 5 on seeds 1 to 40.
 Picking the best of those by its test score would be choosing on the test. So `tools/check_sim27.py` picks on seeds
@@ -386,8 +388,8 @@ the pick. It picked run 0. **One CEM run alone is not reliable**: one of three b
 (three runs and a pick on held-out seeds) is what passes. PPO passed in its one run; its training curve rose from 149
 steps an episode to about 190 over a million steps, where at push 5 it had stayed below standing still.
 
-Reproduce: `python tools/check_sim27.py` (3 minutes) and
-`python tools/train_stand_ppo.py --push=4 --heel=built 1000000` (11 minutes, desktop, the `ppo` extra).
+Reproduce: `python tools/check_sim27.py` (3 minutes). The PPO row needs Stable-Baselines3 and PyTorch, which this
+repository leaves out for now; its tool is on #23's branch, unmerged.
 
 What is still not claimed:
 - 9 of 10: the best here is 7. It returns as a line only once something has shown it can be done.
