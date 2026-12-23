@@ -15,6 +15,7 @@ the way. (Learners who *use* it start in [`docs/learn/`](../learn/).)
 | 6 | [browser.md](browser.md) | 3D in the browser: the worker, the wire messages, the three.js viewer, and their limits |
 | 7 | [mujoco_pyodide_spike.md](mujoco_pyodide_spike.md) | the MuJoCo-for-Pyodide experiment (written by the spike) |
 | 8 | [roadmap.md](roadmap.md) | open questions and what to do next |
+| 9 | [ppo_left_out.md](ppo_left_out.md) | why PPO is left out for now, what it measured, and what bringing it back would take |
 
 The earlier research, written before most of the code, is in [`../investigation.md`](../investigation.md)
 (Deliverable A: where physics plugs into funground, versions, the first browser build, the 3D engine survey).
