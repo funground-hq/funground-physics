@@ -4,8 +4,8 @@
 |---|---|
 | Dates | 2026-12-16 |
 | Goal | Fix `cross_entropy`'s choice of what to return, for every learner using it; try PPO on standing; then ask whether the body can stand at all |
-| Capacity | 7 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23) |
-| Status | done, on branches; PPO ties standing still; push 5 needs a step |
+| Capacity | 8 points (coordination, 16 Dec: "fix cross_entropy's selection bug", then "FP-54, PPO, against the done test you proposed"; each its own PR on #21; then FP-98, a hand-written recovery controller, on #23; then FP-99, SIM-27 against its adopted line, on #24) |
+| Status | done, on branches; push 5 needs a step; SIM-27 done against its adopted line |
 
 ## Stories
 
@@ -92,4 +92,25 @@ asked for the impossible.
 - The fatal pushes are along the feet, forward or backward; sideways it never falls.
 - Push 4, 4 cm heel: standing still 3, the hand rule 5: recoverable, so a fair test.
 - Tests: `tests/test_stand.py`, 11 (one more: full travel cannot catch seed 2's push).
+
+### FP-99 (SIM-27): Learn to stand, against its adopted done line (points: 1)
+
+Scope, from coordination: "run SIM-27 against that line with the fixed cross_entropy (#22) and with PPO (#23,
+desktop). Report both, on seeds 1–10 and then on 1–40 … If either beats standing still clearly on 40, mark SIM-27
+done in its PR."
+
+**Acceptance criteria**
+- [x] the line: push 4, the stand-in as built, seeds 1 to 10 never trained on: more than standing still's 3; then
+  seeds 1 to 40, "clearly" being a one-sided sign test below 0.05, fixed before running
+- [x] CEM (fixed): 7 of 10, 23 of 40 against 13; sign test 0.011. Three runs, the pick made on seeds 500 to 539
+- [x] PPO: 5 of 10, 20 of 40 against 13; sign test 0.008. One run, a million steps. Left out for now (decision,
+  23 Dec; FP-ADR-0049): a record, not reproducible from this repository; SIM-27's done rests on CEM
+- [x] honest lines: the training lines print with the result (`tools/check_sim27.py`)
+
+**Design:** [DD-009](../design/DD-009-learn-to-stand.md) · **Status:** done: **SIM-27 is done against its adopted
+line**
+
+**Done notes:**
+- A single CEM run is not reliable: runs score 23, 15 and 5 of 40. Three runs and a pick on held-out seeds pass.
+- Tests: none new; the tool is the check.
 
