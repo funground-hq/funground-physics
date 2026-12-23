@@ -39,6 +39,10 @@ What changes for someone using funground-physics, newest first. Each entry names
   sentence must give every number it quotes. Example 28 keeps a ball in a cup (FP-109, FP-ADR-0042).
 - `tools/search_beside_reward.py`: one crawling task solved by hand, by random search, by CEM, by an evolution strategy
   and by PPO, compared on unseen grounds with sign tests (FP-107, [DD-015](docs/design/DD-015-search-beside-reward-learning.md)).
+  PPO is left out for now (FP-ADR-0049): without Stable-Baselines3 the tool runs the other four ways and says it
+  skipped PPO.
+- Docs: why PPO is left out and what bringing it back would take ([developer/ppo_left_out.md](docs/developer/ppo_left_out.md));
+  the optional path for advanced users, desktop only, with CPU-only PyTorch ([06_learning.md](docs/learn/06_learning.md#optional-ppo-desktop-only-advanced)).
 - [RESULTS.md](RESULTS.md): measured numbers, starting with training steps per second on desktop and in Pyodide;
   `tools/steps_per_second.py` and `.mjs` make them (FP-106).
 - `tools/same_seed.py` and `tools/same_seed.mjs`: fingerprints of runs on core's Clock, natively and in Pyodide,
@@ -59,12 +63,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 - `tools/step_spike.py`: a first try at a scripted recovery step (FP-100). It catches 1 of the 6 pushes that need
   one; [DD-010](docs/design/DD-010-a-recovery-step.md) plans the cheapest way to a real step.
 - `tools/check_sim27.py`: SIM-27's adopted done line, checked: at push 4 the trained policy stands 23 of 40
-  against standing still's 13 (sign test 0.011); numpy PPO stands 17, 20 and 19 in three runs (two of
-  them pass). SIM-27 is done (FP-99).
+  against standing still's 13 (sign test 0.011). SIM-27 is done (FP-99).
 - `tools/recover_stand.py`: hand-written ankle-then-hip recovery controllers for the stand-in (FP-98). At push 5
   none beats standing still: a push along its feet needs a step ([DD-009](docs/design/DD-009-learn-to-stand.md)).
-- `tools/train_stand_ppo.py`: PPO on learning to stand, with `tools/_ppo.py`, a small PPO in numpy: no PyTorch
-  (FP-97, FP-ADR-0048). Measured in [DD-009](docs/design/DD-009-learn-to-stand.md): a tie with standing still.
 - `stand_in(heel=...)` and `Stand(heel=...)`: a longer heel, a stated change to the figure that its lines name
   (FP-95). With 6 cm, standing still survives the training push on 10 of 10 seeds
   ([DD-009](docs/design/DD-009-learn-to-stand.md)).
