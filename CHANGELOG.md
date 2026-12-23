@@ -32,6 +32,12 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `tools/search_beside_reward.py`: one crawling task solved by hand, by random search, by CEM, by an evolution strategy
+  and by PPO, compared on unseen grounds with sign tests (FP-107, [DD-015](docs/design/DD-015-search-beside-reward-learning.md)).
+  PPO is left out for now (FP-ADR-0049): without Stable-Baselines3 the tool runs the other four ways and says it
+  skipped PPO.
+- Docs: why PPO is left out and what bringing it back would take ([developer/ppo_left_out.md](docs/developer/ppo_left_out.md));
+  the optional path for advanced users, desktop only, with CPU-only PyTorch ([06_learning.md](docs/learn/06_learning.md#optional-ppo-desktop-only-advanced)).
 - [RESULTS.md](RESULTS.md): measured numbers, starting with training steps per second on desktop and in Pyodide;
   `tools/steps_per_second.py` and `.mjs` make them (FP-106).
 - `tools/same_seed.py` and `tools/same_seed.mjs`: fingerprints of runs on core's Clock, natively and in Pyodide,
