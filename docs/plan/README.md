@@ -39,6 +39,7 @@ The work is organised as **epics** (big goals) → **sprints** (one working sess
 | [18](sprint-18.md) | Lane B: a fair cross-entropy method, then PPO | 13 | done (branches); SIM-27 done; a scripted step falls short, on every body tried |
 | [19](sprint-19.md) | Lane B: the same task four ways; learning in stages; same seed, same result; steps a second; search beside reward learning | 9 | done (branches) |
 | [20](sprint-20.md) | Lane B: your own environment; where training runs; the learning ladder; a 3-week outline | 6 | done (branches) |
+| [21](sprint-21.md) | Lane B: the one-servo stand-in, its gaps to real hardware, and why randomisation matters | 3 | done (branches) |
 
 The [backlog](backlog.md) holds stories not yet planned into a sprint.
 
