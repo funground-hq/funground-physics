@@ -133,7 +133,4 @@ with sign tests fixed in advance."
   It covers 201 px on the median start: better than ES (35 of 40), worse than CEM (37 of 40). The threshold became
   0.05 / 10; every earlier verdict stands, and the re-run gave every earlier distance again to the pixel.
 - Backlog: FP-108, FP-106's zero-byte string in Pyodide, as a bug note (not investigated).
-- Re-run 17 Dec with numpy PPO (`tools/_ppo.py`), after Samir's Q-P1 answer, "Keep PyTorch out" (FP-ADR-0048). The
-  searches came out the same to the pixel. PPO: 732 px on the median start (Stable-Baselines3: 736); it still beats
-  every other way, on at least 38 of 40 starts; about twice CEM's computer time (184 s against 85 s).
 - Tests: 5 new in `tests/test_search_beside_reward.py`.
