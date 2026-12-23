@@ -57,11 +57,15 @@ weights. Try it.
 </details>
 
 **The full comparison** runs five ways, each learner trained 5 times, on 40 new grounds, with the tests fixed before
-the run. It takes about 15 minutes, 10 of them PPO, which needs PyTorch, so a desktop:
+the run. PPO is left out of this repository for now, so without it the script runs the other four ways (about 5
+minutes) and prints `PPO: skipped`. With Stable-Baselines3 installed yourself, on a desktop
+([Optional: PPO](../../06_learning.md#optional-ppo-desktop-only-advanced)), it runs all five in about 15 minutes:
 
 ```bash
-python tools/search_beside_reward.py          # --no-ppo skips PPO
+python tools/search_beside_reward.py          # four ways; five if you installed Stable-Baselines3
 ```
+
+The numbers below include PPO, from when it was run here.
 
 **Predict the order** before you read it: by hand, random search (try random rules, keep the best), CEM, an
 evolution strategy (CEM, but the best few survive) and PPO (a neural network learning from every step's reward).
