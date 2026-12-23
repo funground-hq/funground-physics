@@ -27,6 +27,9 @@ What changes for someone using funground-physics, newest first. Each entry names
 
 ### Added
 
+- `tools/stages.py`: learning in stages (a curriculum) against learning the hard stage directly, for the same
+  number of episodes, with a printed stage log (FP-104). On a pole kicked 240 °/s, learning directly is better
+  (20 runs each, p 0.0042). [DD-013](docs/design/DD-013-learning-in-stages.md).
 - `tools/four_ways.py`: balance a pole four ways on the same 40 unseen starts: a model of a person, on-off, PID and
   learned, with doing nothing as a floor (FP-103). PID holds every start and survives the hardest kicks; the
   learner holds every start at a sixth of PID's tuning time. [DD-012](docs/design/DD-012-the-same-task-four-ways.md).
